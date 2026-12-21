@@ -1,5 +1,5 @@
-# Genera favicon e immagine di anteprima (og-image.png) nella radice del repository.
-# Richiede Microsoft Edge (o Chrome) per il rendering headless: python render.py
+# Genera immagine di anteprima (og-image.jpg) e favicon nella radice del repository. Con "og" solo la prima.
+# Richiede Microsoft Edge (o Chrome) per il rendering headless: python render.py [og]
 import base64, math, os, struct, subprocess, sys, tempfile, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
@@ -16,21 +16,11 @@ def shot(html, out, w, h):
         '--virtual-time-budget=6000', f'--user-data-dir={TMP / "prof"}', f'--screenshot={out}',
         f'--window-size={w},{h}', f.as_uri()], check=True, capture_output=True)
 
-# Striscia in basso: la composizione dell'aula in ognuna delle 26 sedute, dai dati di index.html
-import re
-page = (ROOT / 'index.html').read_text(encoding='utf-8')
-gruppi = {m.group(1): (m.group(2), bool(m.group(3))) for m in re.finditer(r'(\w+):\{n:"[^"]*",c:"(#[0-9A-Fa-f]{6})"(,h:1)?', page[page.index('groups:{'):page.index('eras:[')])}
-strip = []
-for m in re.finditer(r'g:\[(\[.*?\])\],txt:', page):
-    col = ''
-    for gid, n in re.findall(r'\["?(\w+)"?,\s*(\d+)\]', m.group(1)):
-        c, assente = gruppi[gid]
-        if not assente: col += f'<i style="flex:{n} 1 0px;background:{c}"></i>'
-    strip.append(f'<div>{col}</div>')
-assert len(strip) == 26, len(strip)
-aug = 'data:image/jpeg;base64,' + (ROOT / 'src/assets/aug.b64').read_text().strip()
-og = (HERE / 'og.html').read_text(encoding='utf-8').replace('{{AUG}}', aug).replace('{{STRIP}}', ''.join(strip))
-shot(og, ROOT / 'og-image.png', 1200, 630)
+sala = 'data:image/webp;base64,' + base64.b64encode((ROOT / 'img/apertura.webp').read_bytes()).decode()
+og = (HERE / 'og.html').read_text(encoding='utf-8').replace('{{SALA}}', sala)
+shot(og, ROOT / 'og-image.jpg', 1200, 630)
+assert (ROOT / 'og-image.jpg').read_bytes()[:2] == b'\xff\xd8', 'il browser non ha scritto un JPEG'
+if 'og' in sys.argv[1:]: sys.exit('ok, solo og-image.jpg')
 
 # Favicon: SVG per i browser moderni, PNG per iOS/Android e ICO (PNG incorporati) per i vecchi
 svg = (HERE / 'favicon.svg').read_text(encoding='utf-8')

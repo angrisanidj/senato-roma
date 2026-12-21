@@ -2,104 +2,7 @@
 /* ================= NUOVE SEDUTE 79–45 a.C. ================= */
 function wrapT(t, n) { const w = t.split(' '), L = []; let c = ''; w.forEach(x => { if ((c + ' ' + x).trim().length > n) { L.push(c.trim()); c = x; } else c += ' ' + x; }); if (c.trim()) L.push(c.trim()); return L; }
 const CP = { pop: '#E0663A', opt: '#23845D', pomp: '#2F7FB8', ces: '#C8373A', tri: '#7F77DD', par: '#8E6FB8', gal: '#2F6A9E' };
-function chartSulla() {
-  let s = head('Il Senato di Silla', MOB ? '82–79 a.C.' : '82–79 a.C. · il dittatore raddoppia l\'assemblea');
-  const r = MOB ? 12.5 : 6, g = MOB ? 34 : 16;
-  const grid = (ox, oy, n, cols, fresh, d0) => { let o = ''; for (let i = 0; i < n; i++) { const x = ox + (i % cols) * g, y = oy + Math.floor(i / cols) * g, nw = fresh && i >= 30; o += `<circle class="pop" cx="${f1(x)}" cy="${f1(y)}" r="${r}" fill="${nw ? '#D99A12' : '#23845D'}" style="animation-delay:${(d0 + (nw ? (i - 30) * .04 + .6 : i * .012)).toFixed(2)}s"/>`; } return o; };
-  if (!MOB) {
-    s += `<text x="150" y="118" fill="${C.ink}" style="${CAP};font-size:15px;font-weight:700">Prima di Silla</text><text x="150" y="136" fill="#6F6356" style="font-size:12.5px">circa 300 senatori</text>` + grid(150, 160, 30, 6, false, .2);
-    s += `<text x="440" y="118" fill="${C.ink}" style="${CAP};font-size:15px;font-weight:700">Dopo Silla</text><text x="440" y="136" fill="#6F6356" style="font-size:12.5px">circa 600 senatori</text>` + grid(440, 160, 60, 10, true, .9);
-    s += `<path class="dr" pathLength="1" d="M258 200 C300 190 360 190 420 200" fill="none" stroke="#A87B2A" stroke-width="2.5" style="animation-delay:.7s"/><polygon class="pop" points="420,200 408,193 409,206" fill="#A87B2A" style="animation-delay:1.3s"/>`;
-    s += `<g class="pop" style="animation-delay:2.4s"><circle cx="156" cy="330" r="6" fill="#23845D"/><text x="168" y="334" fill="${C.ink}" style="font-size:12.5px">ogni punto: 10 senatori</text><circle cx="330" cy="330" r="6" fill="#D99A12"/><text x="342" y="334" fill="${C.ink}" style="font-size:12.5px">i circa 300 nuovi, scelti tra i cavalieri (Appiano I 100)</text></g>`;
-    s += `<text class="pop" x="400" y="380" text-anchor="middle" fill="#7A1F2B" style="animation-delay:2.8s;${CAP};font-size:14px;font-weight:700">Da ora i 20 questori eletti ogni anno entrano di diritto in Senato</text>`;
-  } else {
-    const gx = (W - 9 * g) / 2;
-    s += `<text x="${f1(gx - r)}" y="98" fill="${C.ink}" style="${CAP};font-size:${F(13.5)}px;font-weight:700">Prima di Silla: circa 300</text>` + grid(gx, 124, 30, 10, false, .2);
-    s += `<text x="${f1(gx - r)}" y="228" fill="${C.ink}" style="${CAP};font-size:${F(13.5)}px;font-weight:700">Dopo Silla: circa 600</text>` + grid(gx, 254, 60, 10, true, .9);
-    s += `<g class="pop" style="animation-delay:2.4s"><circle cx="${f1(gx)}" cy="458" r="7" fill="#23845D"/><text x="${f1(gx + 12)}" y="463" fill="${C.ink}" style="font-size:${F(11.5)}px">10 senatori</text><circle cx="${f1(W / 2 + 4)}" cy="458" r="7" fill="#D99A12"/><text x="${f1(W / 2 + 16)}" y="463" fill="${C.ink}" style="font-size:${F(11.5)}px">nuovi, dai cavalieri</text></g>`;
-    s += `<text class="pop" x="${W / 2}" y="492" text-anchor="middle" fill="#7A1F2B" style="animation-delay:2.8s;${CAP};font-size:${F(11.5)}px;font-weight:700">I 20 questori annui</text><text class="pop" x="${W / 2}" y="${f1(492 + F(15))}" text-anchor="middle" fill="#7A1F2B" style="animation-delay:2.8s;${CAP};font-size:${F(11.5)}px;font-weight:700">entrano di diritto in Senato</text>`;
-  }
-  return s;
-}
 function faceM(id, key, x, y, r, col, d) { return `<g class="pop" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="${f1(r + 4)}" fill="${col}"/><circle cx="${x}" cy="${y}" r="${f1(r + 1.2)}" fill="#FBF6EA"/><use href="#fg-face-${key}" transform="translate(${f1(x - r)} ${f1(y - r)}) scale(${f1(2 * r / 180 * 1000) / 1000})" clip-path="url(#${id})"/></g>`; }
-function initM(x, y, r, txt, d) { return `<g class="pop" style="animation-delay:${d}s"><circle cx="${x}" cy="${y}" r="${f1(r + 3)}" fill="#C99A3A"/><circle cx="${x}" cy="${y}" r="${r}" fill="#7A1F2B"/><text x="${x}" y="${f1(y + r * .3)}" text-anchor="middle" fill="#F1D99A" style="${CAP};font-size:${f1(r * .62)}px;font-weight:700">${txt}</text></g>`; }
-function chartCensors() {
-  const id = 'fgCe' + (MOB ? 'm' : 'd');
-  let s = head('La revisione dei censori, 70 a.C.', MOB ? 'l\'albo dei senatori viene ripulito' : 'Gellio Publicola e Lentulo Clodiano ripuliscono l\'albo dei senatori');
-  const cols = MOB ? 20 : 20, rows = 30, sx = MOB ? 30 : 60, sy = MOB ? 112 : 116, bw = MOB ? 15.5 : 13.5, bh = MOB ? 2.6 : 2.2, gx = MOB ? 19.5 : 16.5, gy = MOB ? 7.2 : 8.3;
-  const pw = cols * gx + 26, ph = rows * gy + 30;
-  s += `<defs><linearGradient id="${id}p" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E9DCBC"/><stop offset=".5" stop-color="#F6EDD6"/><stop offset="1" stop-color="#E4D5B2"/></linearGradient></defs>`;
-  s += `<g class="pop" style="animation-delay:.1s"><rect x="${sx - 13}" y="${sy - 20}" width="${pw}" height="${ph}" rx="3" fill="url(#${id}p)" stroke="#B89B64"/><rect x="${sx - 19}" y="${sy - 26}" width="${pw + 12}" height="10" rx="5" fill="#8C6420"/><rect x="${sx - 19}" y="${f1(sy - 26 + ph + 6)}" width="${pw + 12}" height="10" rx="5" fill="#8C6420"/><text x="${f1(sx - 13 + pw / 2)}" y="${sy - 4}" text-anchor="middle" fill="#6B4A1E" style="${CAP};font-size:${F(MOB ? 9.5 : 10.5)}px;font-weight:700;letter-spacing:.2em">ALBVM · SENATORIVM</text></g>`;
-  const Rn = (a => () => { a = (a * 9301 + 49297) % 233280; return a / 233280; })(11), picks = [];
-  while (picks.length < 64) { const k = Math.floor(Rn() * 600); if (!picks.includes(k)) picks.push(k); }
-  const order = new Map(picks.map((k, i) => [k, i]));
-  for (let i = 0; i < 600; i++) {
-    const c = i % cols, r = Math.floor(i / cols), x = f1(sx + c * gx), y = f1(sy + 8 + r * gy), w = f1(bw * (.6 + ((i * 37) % 10) / 25));
-    s += `<rect x="${x}" y="${y}" width="${w}" height="${bh}" rx="1" fill="#6F6356" opacity=".55"/>`;
-    if (order.has(i)) { const d = (1.0 + order.get(i) * .045).toFixed(2); s += `<line class="strike" x1="${f1(+x - 2)}" y1="${f1(+y + bh / 2)}" x2="${f1(+x + +w + 2)}" y2="${f1(+y + bh / 2)}" stroke="#C8373A" stroke-width="${MOB ? 2 : 1.8}" pathLength="1" style="animation-delay:${d}s"/>`; }
-  }
-  if (!MOB) {
-    const x0 = 440;
-    s += `<text x="${x0}" y="150" fill="#C8373A" style="${CAP};font-size:64px;font-weight:700" data-count="64" data-delay="1" data-dur="2900">0</text><text x="${x0 + 92}" y="128" fill="${C.ink}" style="font-size:14px;font-weight:600">senatori cancellati</text><text x="${x0 + 92}" y="147" fill="#6F6356" style="font-size:13px">su circa 600 (epitome di Livio 98)</text>`;
-    s += `<text class="pop" x="${x0}" y="192" fill="${C.ink}" style="animation-delay:.6s;font-size:13.5px">I censori non erano più stati eletti dall'86 a.C.</text><text class="pop" x="${x0}" y="211" fill="${C.ink}" style="animation-delay:.6s;font-size:13.5px">Con un segno accanto al nome, la nota censoria,</text><text class="pop" x="${x0}" y="230" fill="${C.ink}" style="animation-delay:.6s;font-size:13.5px">escludono chi ritengono indegno.</text>`;
-    s += `<g class="pop" style="animation-delay:4.4s"><rect x="${x0 - 6}" y="262" width="340" height="120" rx="6" fill="#FBF6EA" stroke="#C8373A" stroke-width="1.2"/>` + initM(x0 + 36, 322, 26, 'P·C·L·S', 0).replace('class="pop" style="animation-delay:0s"', '') + `<text x="${x0 + 76}" y="292" fill="#C8373A" style="${CAP};font-size:15px;font-weight:700">Lentulo Sura</text><text x="${x0 + 76}" y="313" fill="${C.ink}" style="font-size:12.5px">console nel 71, espulso nel 70;</text><text x="${x0 + 76}" y="331" fill="${C.ink}" style="font-size:12.5px">rientra da pretore nel 63 ed è tra</text><text x="${x0 + 76}" y="349" fill="${C.ink}" style="font-size:12.5px">i capi della congiura di Catilina:</text><text x="${x0 + 76}" y="367" fill="${C.ink}" style="font-size:12.5px">sarà giustiziato il 5 dicembre.</text></g>`;
-  } else {
-    const y0 = sy + ph + 6;
-    s += `<text x="24" y="${y0 + 46}" fill="#C8373A" style="${CAP};font-size:${F(34)}px;font-weight:700" data-count="64" data-delay="1" data-dur="2900">0</text><text x="${24 + F(56)}" y="${y0 + 30}" fill="${C.ink}" style="font-size:${F(12)}px;font-weight:600">senatori cancellati</text><text x="${24 + F(56)}" y="${f1(y0 + 30 + F(15))}" fill="#6F6356" style="font-size:${F(11)}px">su circa 600 (Livio, epitome 98)</text>`;
-    s += `<g class="pop" style="animation-delay:4.4s">` + initM(40, y0 + 88, 20, 'P·C·L·S', 0).replace('class="pop" style="animation-delay:0s"', '') + `<text x="70" y="${y0 + 80}" fill="#C8373A" style="${CAP};font-size:${F(12)}px;font-weight:700">Tra loro Lentulo Sura</text><text x="70" y="${f1(y0 + 80 + F(15))}" fill="${C.ink}" style="font-size:${F(11)}px">nel 63 tra i capi della congiura di Catilina</text></g>`;
-  }
-  return s;
-}
-function chartDebate() {
-  const id = 'fgDb' + (MOB ? 'm' : 'd');
-  let s = head('Il dibattito del 5 dicembre 63 a.C.', MOB ? 'che fare dei complici di Catilina?' : 'Che fare dei complici di Catilina arrestati?');
-  s += `<defs><clipPath id="${id}c" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>`;
-  const x0 = MOB ? 30 : 250, x1 = MOB ? W - 30 : W - 50, y = MOB ? 116 : 122;
-  s += `<rect x="${x0}" y="${y - 5}" width="${x1 - x0}" height="10" rx="5" fill="#E4DACA"/><text x="${x0}" y="${y + 30}" fill="#7A1F2B" style="${CAP};font-size:${F(13.5)}px;font-weight:700">Morte</text><text x="${x1}" y="${y + 30}" text-anchor="end" fill="#2F6A9E" style="${CAP};font-size:${F(13.5)}px;font-weight:700">Prigionia a vita</text>`;
-  const X = t => f1(x0 + (x1 - x0) * t);
-  s += `<style>@keyframes ${id}{0%{transform:translateX(${X(.5)}px)}14%{transform:translateX(${X(.08)}px)}28%{transform:translateX(${X(.08)}px)}46%{transform:translateX(${X(.8)}px)}62%{transform:translateX(${X(.8)}px)}80%{transform:translateX(${X(.1)}px)}100%{transform:translateX(${X(.1)}px)}}</style>`;
-  s += `<g style="animation:${id} 7s ease-in-out .3s both"><g transform="translate(0 ${y})"><circle r="12" fill="#7A1F2B" stroke="#FBF6EA" stroke-width="3"/><text y="-19" text-anchor="middle" fill="${C.ink}" style="font-size:${F(10.5)}px;font-weight:600">l'aula</text></g></g>`;
-  if (!MOB) {
-    s += faceM(`${id}c`, 'cicerone', 128, 262, 74, '#23845D', .2);
-    s += `<text class="pop" x="128" y="368" text-anchor="middle" fill="#1D6B4A" style="animation-delay:.4s;${CAP};font-size:16px;font-weight:700">Cicerone</text><text class="pop" x="128" y="387" text-anchor="middle" fill="${C.ink}" style="animation-delay:.4s;font-size:12.5px">console, presiede la seduta</text><text class="pop" x="128" y="404" text-anchor="middle" fill="#6F6356" style="animation-delay:.4s;font-size:12px;font-style:italic">(la quarta Catilinaria)</text>`;
-  } else {
-    s += faceM(`${id}c`, 'cicerone', 64, 206, 40, '#23845D', .2);
-    s += `<text class="pop" x="116" y="198" fill="#1D6B4A" style="animation-delay:.4s;${CAP};font-size:${F(13.5)}px;font-weight:700">Cicerone</text><text class="pop" x="116" y="${f1(198 + F(16))}" fill="${C.ink}" style="animation-delay:.4s;font-size:${F(11)}px">console, presiede la seduta</text>`;
-  }
-  const steps = [
-    [1.0, null, 'S', 'Silano, console designato', MOB ? 'propone la morte' : 'propone la pena di morte', '#7A1F2B'],
-    [2.9, 'cesare', '', 'Cesare', MOB ? 'prigionia e confisca: molti lo seguono' : 'propone prigionia a vita e confisca: molti cambiano idea', '#C8373A'],
-    [5.2, 'catone', '', 'Catone', MOB ? 'ribalta l\'aula: si vota la morte' : 'con il suo discorso ribalta l\'aula: si vota la morte', '#23845D'],
-    [6.6, null, '†', 'La sera stessa', MOB ? 'strangolati nel carcere Tulliano' : 'cinque congiurati sono strangolati nel carcere Tulliano', C.ink]
-  ];
-  const sx0 = MOB ? 34 : 262, sy0 = MOB ? 282 : 190, sg = MOB ? 50 : 52, rr = MOB ? 17 : 18;
-  steps.forEach((st, i) => {
-    const yy = sy0 + i * sg;
-    s += st[1] ? faceM(`${id}c`, st[1], sx0, yy, rr, st[5], st[0]) : `<g class="pop" style="animation-delay:${st[0]}s"><circle cx="${sx0}" cy="${yy}" r="${rr + 3}" fill="${st[5]}"/><text x="${sx0}" y="${f1(yy + rr * .38)}" text-anchor="middle" fill="#FBF6EA" style="${CAP};font-size:${f1(rr * 1.05)}px;font-weight:700">${st[2]}</text></g>`;
-    s += `<g class="pop" style="animation-delay:${st[0]}s"><text x="${sx0 + rr + 14}" y="${f1(yy - 3)}" fill="${st[5]}" style="${CAP};font-size:${F(13)}px;font-weight:700">${st[3]}</text><text x="${sx0 + rr + 14}" y="${f1(yy + F(14))}" fill="${C.ink}" style="font-size:${F(12.5)}px">${st[4]}</text></g>`;
-  });
-  s += `<text class="pop" x="${MOB ? W / 2 : 520}" y="${H - 14}" text-anchor="middle" fill="#6F6356" style="animation-delay:7s;font-size:${F(MOB ? 10 : 11.5)}px;font-style:italic">${MOB ? 'Fonti: Sallustio 50–55; Plutarco, Cicerone 20–22' : 'Fonti: Sallustio, La congiura di Catilina 50–55; Plutarco, Cicerone 20–22'}</text>`;
-  return s;
-}
-function chartTriumv2() {
-  let s = head('Il secondo triumvirato', MOB ? 'lex Titia, 27 novembre 43 a.C.' : 'Lex Titia, 27 novembre 43 a.C.: una magistratura legale per cinque anni');
-  s += `<defs><clipPath id="fgT2c${MOB ? 'm' : 'd'}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>`;
-  const cid = `fgT2c${MOB ? 'm' : 'd'}`;
-  const P = MOB ? { o: [150, 146], a: [104, 318], l: [W - 104, 318] } : { o: [400, 140], a: [230, 282], l: [570, 282] }, R0 = MOB ? 44 : 46;
-  const who = [['o', 'ottaviano', 'Ottaviano', '#D99A12', MOB ? ['Africa, Sicilia', 'e Sardegna'] : ['Africa, Sicilia e Sardegna', 'poi la guerra a Sesto Pompeo']], ['a', 'antonio', 'Antonio', '#C8373A', MOB ? ['la Gallia Cisalpina', 'e la Comata'] : ['La Gallia Cisalpina', 'e la Gallia Comata']], ['l', 'lepido', 'Lepido', '#6454C8', MOB ? ['la Narbonense', 'e le Spagne'] : ['La Gallia Narbonense', 'e le province di Spagna']]];
-  [['o', 'a'], ['a', 'l'], ['l', 'o']].forEach((e, i) => { const a = P[e[0]], b = P[e[1]]; s += `<line class="dr" pathLength="1" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#A87B2A" stroke-width="2.5" style="animation-delay:${(.4 + i * .3).toFixed(1)}s"/>`; });
-  who.forEach((w, i) => {
-    const [x, y] = P[w[0]], d = (.2 + i * .25).toFixed(2), top = w[0] === 'o';
-    s += faceM(cid, w[1], x, y, R0, w[3], d);
-    const nx = top ? x + R0 + 14 : x, ny = top ? y - F(14) : y + R0 + F(22), an = top ? 'start' : 'middle';
-    s += `<text class="pop" x="${nx}" y="${f1(ny)}" text-anchor="${an}" fill="${w[3] === '#D99A12' ? '#8A6208' : w[3]}" style="animation-delay:${d}s;${CAP};font-size:${F(16)}px;font-weight:700">${w[2]}</text>`;
-    w[4].forEach((l, j) => { s += `<text class="pop" x="${nx}" y="${f1(ny + F(20) + j * F(16))}" text-anchor="${an}" fill="${C.ink}" style="animation-delay:${(1.4 + i * .4).toFixed(1)}s;font-size:${F(12.5)}px">${l}</text>`; });
-  });
-  const mx = MOB ? W / 2 : 400, my = MOB ? 461 : 240;
-  s += MOB ? `<g class="stamp" style="animation-delay:2.8s"><text x="${mx}" y="${my}" text-anchor="middle" fill="#7A1F2B" style="${CAP};font-size:${F(12)}px;font-weight:700">Le proscrizioni: circa 300 senatori</text></g>` : `<g class="stamp" style="animation-delay:2.8s"><text x="${mx}" y="${my}" text-anchor="middle" fill="#7A1F2B" style="${CAP};font-size:13px;font-weight:700">Le proscrizioni:</text><text x="${mx}" y="${my + 17}" text-anchor="middle" fill="#7A1F2B" style="${CAP};font-size:13px;font-weight:700">circa 300 senatori</text></g>`;
-  s += `<text class="pop" x="${W / 2}" y="${H - (MOB ? 34 : 18)}" text-anchor="middle" fill="#6F6356" style="animation-delay:3.4s;font-size:${F(12)}px">${MOB ? 'Tra le vittime Cicerone, ucciso' : 'Tra le vittime Cicerone, ucciso il 7 dicembre 43: Antonio ne pretende la testa e le mani'}</text>` + (MOB ? `<text class="pop" x="${W / 2}" y="${H - 14}" text-anchor="middle" fill="#6F6356" style="animation-delay:3.4s;font-size:${F(12)}px">il 7 dicembre 43 su ordine di Antonio</text>` : '');
-  return s;
-}
 function fireBank(x0, x1, base, hMax, n, seed, o = {}) {
   let a = seed * 9301 + 49297; const rnd = () => { a = (a * 9301 + 49297) % 233280; return a / 233280; };
   const env = o.env || (t => 1 - Math.pow(Math.abs(t - .5) * 2, 2) * .55);
@@ -272,31 +175,12 @@ function sceneCuria() {
     Cc += `<text class="pop" x="${W / 2}" y="${py + pr + F(30)}" text-anchor="middle" fill="#F6E3A6" style="animation-delay:14.4s;${CAP};font-size:${F(17)}px;font-weight:700;letter-spacing:.06em">CONSVL SINE COLLEGA</text><text class="pop" x="${W / 2}" y="${f1(py + pr + F(48))}" text-anchor="middle" fill="#C9B7A2" style="animation-delay:14.8s;font-size:${F(11)}px;font-style:italic">Pompeo console senza collega, febbraio 52</text>`;
   }
   let s = `<g class="act" style="animation-delay:0s;animation-duration:9.0s">${painted('appia', MOB ? [[0, .22, .45, 1], [45, .6, .6, 1.12], [100, .66, .6, 1.12]] : [[0, .45, .5, 1], [50, .58, .6, 1.25], [100, .64, .6, 1.2]], 9.0, { cy: .56 })}</g><g class="act" style="animation-delay:8.7s;animation-duration:5.1s">${painted('curia', MOB ? [[0, .5, .4, 1.15], [100, .52, .5, 1]] : [[0, .5, .4, 1.28], [100, .5, .5, 1.02]], 5.1, { delay: 8.7 })}</g><g class="act last" style="animation-delay:13.5s">${Cc}</g>`;
-  s += `<rect x="0" y="0" width="${W}" height="${MOB ? 92 : 64}" fill="#07050A" opacity=".55"/>`;
-  s += `<text x="${MOB ? 16 : 26}" y="${MOB ? 32 : 34}" fill="#F1D99A" style="${CAP};font-size:${F(MOB ? 15 : 20)}px;font-weight:700">Clodio, la Curia, Pompeo</text><text x="${MOB ? 16 : 26}" y="${MOB ? f1(32 + F(17)) : 54}" fill="#C9B7A2" style="font-size:${F(MOB ? 10.5 : 12.5)}px">${MOB ? 'gennaio – febbraio 52 a.C.' : 'gennaio – febbraio 52 a.C. · dalla via Appia al Foro'}</text>`;
+  s += `<rect width="${W}" height="${MOB ? 120 : 130}" fill="url(#fg-vt)"/>`;
+  s += `${ttl(`Clodio, la Curia, Pompeo`, `${MOB ? 'gennaio – febbraio 52 a.C.' : 'gennaio – febbraio 52 a.C. · dalla via Appia al Foro'}`)}`;
   const beats = MOB ? [[.3, 2.4, '18 gennaio: sulla via Appia Milone incrocia Clodio'], [2.7, 1.3, 'Nello scontro Clodio è ferito da una lancia'], [4.0, 2.0, 'Portato in una taverna, viene stanato e ucciso'], [6.0, 2.7, 'Il corpo viene riportato a Roma su una lettiga'], [8.8, 2.3, '19 gennaio: la folla lo brucia nella Curia'], [11.1, 2.4, 'Bruciano la Curia e la Basilica Porcia'], [13.5, 2.8, 'Pompeo diventa console senza collega'], [16.3, 99, 'Ad aprile Milone, difeso da Cicerone, va in esilio']] : [[.3, 2.4, '18 gennaio 52: sulla via Appia Milone incrocia Clodio'], [2.7, 1.3, 'Nello scontro Clodio è ferito da una lancia'], [4.0, 2.0, 'I suoi lo portano in una taverna di Boville; Milone lo fa stanare e uccidere'], [6.0, 2.7, 'Il senatore Sesto Teidio riporta il corpo a Roma, sulla sua lettiga'], [8.8, 2.3, '19 gennaio: la folla porta il corpo nella Curia e lo brucia'], [11.1, 2.4, 'Nel rogo bruciano la Curia e la vicina Basilica Porcia'], [13.5, 2.8, 'Per riportare l\'ordine il Senato nomina Pompeo console senza collega'], [16.3, 99, 'Ad aprile Milone, difeso da Cicerone, è condannato e va in esilio a Marsiglia']];
   const bh2 = MOB ? 58 : 44;
   s += `<rect x="0" y="${H - bh2}" width="${W}" height="${bh2}" fill="#07050A" opacity=".8"/><rect x="0" y="${H - bh2}" width="${W}" height="1.5" fill="#A87B2A" opacity=".8"/>`;
   beats.forEach((b, i) => { const L = MOB ? wrapT(b[2], 40) : [b[2]]; L.forEach((l, j) => { s += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh2 / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${b[0]}s;animation-duration:${b[1]}s;${CAP};font-size:${F(MOB ? 11 : 14.5)}px;font-weight:700">${l}</text>`; }); });
-  return s;
-}
-function chartTriumv() {
-  let s = head('Il primo triumvirato', MOB ? 'un accordo privato, 60–59 a.C.' : 'Un accordo privato tra tre uomini, 60–59 a.C.');
-  const cid = `fgTrc${MOB ? 'm' : 'd'}`;
-  s += `<defs><clipPath id="${cid}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>`;
-  const P = MOB ? { c: [150, 146], p: [104, 318], k: [W - 104, 318] } : { c: [400, 140], p: [230, 282], k: [570, 282] }, R0 = MOB ? 44 : 46;
-  const who = [['c', 'cesare', 'Cesare', CP.ces, MOB ? ['il consolato del 59', 'e poi la Gallia'] : ['Il consolato del 59', 'e poi il comando in Gallia']], ['p', 'pompeo', 'Pompeo', CP.pomp, MOB ? ['terre ai veterani', 'e ratifica in Oriente'] : ['Terre ai veterani e ratifica', 'dei suoi ordinamenti in Oriente']], ['k', 'crasso', 'Crasso', CP.tri, MOB ? ['sconto agli appaltatori', 'delle tasse d\'Asia'] : ['Uno sconto agli appaltatori', 'delle tasse della provincia d\'Asia']]];
-  [['c', 'p'], ['p', 'k'], ['k', 'c']].forEach((e, i) => { const a = P[e[0]], b = P[e[1]]; s += `<line class="dr" pathLength="1" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#A87B2A" stroke-width="2.5" style="animation-delay:${(.4 + i * .3).toFixed(1)}s"/>`; });
-  who.forEach((w, i) => {
-    const [x, y] = P[w[0]], d = (.2 + i * .25).toFixed(2), top = w[0] === 'c';
-    s += faceM(cid, w[1], x, y, R0, w[3], d);
-    const nx = top ? x + R0 + 14 : x, ny = top ? y - F(14) : y + R0 + F(22), an = top ? 'start' : 'middle';
-    s += `<text class="pop" x="${nx}" y="${f1(ny)}" text-anchor="${an}" fill="${w[3]}" style="animation-delay:${d}s;${CAP};font-size:${F(16)}px;font-weight:700">${w[2]}</text>`;
-    w[4].forEach((l, j) => { s += `<text class="pop" x="${nx}" y="${f1(ny + F(20) + j * F(16))}" text-anchor="${an}" fill="${C.ink}" style="animation-delay:${(1.4 + i * .4).toFixed(1)}s;font-size:${F(12.5)}px">${l}</text>`; });
-  });
-  const mx = MOB ? W / 2 : 400, my = MOB ? 461 : 240;
-  s += MOB ? `<g class="stamp" style="animation-delay:2.8s"><text x="${mx}" y="${my}" text-anchor="middle" fill="#7A1F2B" style="${CAP};font-size:${F(12)}px;font-weight:700">Giulia, figlia di Cesare, sposa Pompeo</text></g>` : `<g class="stamp" style="animation-delay:2.8s"><text x="${mx}" y="${my}" text-anchor="middle" fill="#7A1F2B" style="${CAP};font-size:12.5px;font-weight:700">Giulia, figlia di Cesare,</text><text x="${mx}" y="${my + 16}" text-anchor="middle" fill="#7A1F2B" style="${CAP};font-size:12.5px;font-weight:700">sposa Pompeo</text></g>`;
-  s += `<text class="pop" x="${W / 2}" y="${H - (MOB ? 34 : 18)}" text-anchor="middle" fill="#6F6356" style="animation-delay:3.4s;font-size:${F(12)}px">${MOB ? 'Il collega Bibulo si chiude in casa' : 'Il collega di Cesare, Bibulo, si chiude in casa dichiarando di osservare il cielo: le leggi passano lo stesso'}</text>` + (MOB ? `<text class="pop" x="${W / 2}" y="${H - 14}" text-anchor="middle" fill="#6F6356" style="animation-delay:3.4s;font-size:${F(12)}px">e le leggi passano lo stesso</text>` : '');
   return s;
 }
 function sceneDictator() {
@@ -308,7 +192,7 @@ function sceneDictator() {
   s += `<rect width="${W}" height="${H}" fill="url(#${id}bg)"/><circle cx="${cxx}" cy="${cyy}" r="${f1(cs * .95)}" fill="url(#${id}gl)"/>`;
   s += `<ellipse cx="${cxx}" cy="${f1(cyy + cs * .56)}" rx="${f1(cs * .36)}" ry="${f1(cs * .05)}" fill="#000" opacity=".45"/>`;
   s += `<style>@keyframes ${id}flip{0%{transform:translate(${cxx}px,${cyy}px) scale(.05,.7) rotate(-8deg);opacity:0}25%{opacity:1}70%{transform:translate(${cxx}px,${cyy}px) scale(1.04,1.04) rotate(2deg)}100%{transform:translate(${cxx}px,${cyy}px) scale(1,1) rotate(0)}}@keyframes ${id}shine{0%{transform:translateX(${f1(-cs)}px)}100%{transform:translateX(${f1(cs)}px)}}</style>`;
-  s += `<g style="animation:${id}flip 2.2s cubic-bezier(.3,.1,.2,1) .2s both"><use href="#fg-coin-img" transform="translate(${f1(-cs / 2)} ${f1(-cs / 2)}) scale(${f1(cs / 380 * 1000) / 1000})"/></g>`;
+  s += `<g style="animation:${id}flip 2.2s cubic-bezier(.3,.1,.2,1) .2s both"><use href="#fg-pt-denario" transform="translate(${f1(-cs / 2)} ${f1(-cs / 2)}) scale(${f1(cs / 380 * 1000) / 1000})"/></g>`;
   s += `<g clip-path="url(#${id}cc)"><rect x="${f1(cxx - cs / 2 - 40)}" y="${f1(cyy - cs / 2)}" width="80" height="${cs}" fill="url(#${id}sh)" style="animation:${id}shine 1.6s ease-in-out 2.4s both" transform="rotate(18 ${cxx} ${cyy})"/></g>`;
   const T = (x, y, t, d, st, an) => `<text class="pop" x="${f1(x)}" y="${f1(y)}" text-anchor="${an || 'start'}" style="animation-delay:${d}s;${st}">${t}</text>`, CAPS = `${CAP};font-weight:700`;
   if (!MOB) {
@@ -332,7 +216,9 @@ function sceneDictator() {
 }
 function mapGallia() {
   const S = newScene('gal'); ProvBorders(S, 55); const R_ = '#8E1B24', BZ = { z: MOB ? .95 : .85, nopulse: 1, size: 11.5 };
-  Tint(S, [0.2, 44.4], 95, 55, '#D99A12', .1); Tint(S, [3.4, 50.3], 150, 55, '#2F6A9E', .1);
+  const reg = (lls, col, d) => { const Q = lls.map(l => pt(S.m, l)); S.under += `<g clip-path="url(#fg-land-gal${SUF})"><path class="pop" d="M${Q.map(p => p.join(' ')).join('L')}Z" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="1.2" stroke-opacity=".7" style="animation-delay:${d}s"/></g>`; };
+  reg([[-2.6, 43.3], [-1.75, 43.3], [-0.6, 42.8], [0.75, 42.7], [1.44, 43.6], [1.0, 44.1], [0.2, 44.45], [-0.5, 44.85], [-0.95, 45.35], [-2.6, 45.8]], '#D99A12', .1);
+  reg([[0.0, 49.45], [0.9, 49.4], [1.6, 49.05], [2.35, 48.85], [3.4, 49.05], [4.4, 48.95], [5.0, 48.5], [5.3, 47.95], [6.3, 48.1], [7.2, 48.6], [8.1, 49.0], [8.27, 50.0], [7.6, 50.36], [7.1, 50.73], [6.96, 50.94], [6.76, 51.43], [6.25, 51.83], [4.2, 52.1], [1.9, 51.2], [1.3, 50.1]], '#2F6A9E', .1);
   const RPc = '#7A1F2B', hid = 'fgRh' + (MOB ? 'm' : 'd');
   const NARB = [[0.9, 42.0], [0.9, 42.7], [1.44, 43.6], [2.2, 43.9], [3.4, 44.3], [3.9, 45.0], [4.6, 45.6], [5.5, 45.9], [6.1, 46.2], [6.95, 46.05], [6.95, 45.2], [6.95, 44.4], [7.2, 43.66], [7.3, 42.0]].map(l => pt(S.m, l));
   const ITA = [[7.2, 43.66], [6.95, 44.4], [6.95, 45.2], [6.95, 46.05], [7.9, 46.2], [8.5, 46.45], [9.6, 46.55], [11.0, 46.5], [11.0, 42.0], [7.3, 42.0]].map(l => pt(S.m, l));
@@ -340,60 +226,81 @@ function mapGallia() {
   S.under += `<defs><pattern id="${hid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${RPc}" fill-opacity=".16"/><line x1="0" y1="0" x2="0" y2="7" stroke="${RPc}" stroke-width="2.2" stroke-opacity=".45"/></pattern></defs>`;
   S.under += `<g clip-path="url(#fg-land-gal${SUF})" class="pop" style="animation-delay:.2s"><path d="${poly(NARB)}" fill="url(#${hid})" stroke="${RPc}" stroke-width="2" stroke-opacity=".8"/><path d="${poly(ITA)}" fill="url(#${hid})" stroke="${RPc}" stroke-width="2" stroke-opacity=".8"/></g>`;
   Prov(S, [8.2, 45.2], 'ITALIA|Gallia Cisalpina', { pri: MOB ? 3 : 2, max: 60, col: RPc });
-  Prov(S, [-0.4, 44.75], 'AQUITANI', { pri: 2, max: 60, col: '#9A6A08', size: 12 }); Prov(S, [3.2, 50.95], 'BELGI', { pri: 2, max: 90, col: '#1E5A8A', size: 12 }); Prov(S, [0.4, 48.2], MOB ? 'CELTI|o Galli' : 'CELTI|«che noi chiamiamo Galli»', { pri: 2, max: 110, col: '#6F5A3A', size: 12 });
-  Prov(S, [4.6, 43.75], 'PROVINCIA|romana dal 121 a.C.', { pri: MOB ? 3 : 2, max: 80, col: RPc }); Prov(S, [9.4, 51.3], 'GERMANIA'); Prov(S, [-1.8, 52.0], 'BRITANNIA'); Sea(S, [-4.6, 45.6], 'Oceano', { size: 13 });
-  Line(S, [[7.59, 47.56], [7.75, 48.58], [8.27, 50.0], [7.6, 50.36], [7.1, 50.73], [6.96, 50.94], [6.76, 51.43], [6.25, 51.83], [4.4, 51.95]], 0, { col: '#5E93C8', dash: '1 0', w: 2.2, name: 'Reno', lp: [8.55, 49.1] });
-  Line(S, [[-1.2, 45.6], [-0.5, 44.9], [0.6, 44.3], [1.4, 43.6]], 0, { col: '#5E93C8', dash: '1 0', w: 1.6, name: 'Garonna', lp: [-0.9, 45.2] });
-  Line(S, [[0.2, 49.45], [1.6, 49.1], [2.35, 48.85], [3.1, 48.55]], 0, { col: '#5E93C8', dash: '1 0', w: 1.6, name: 'Senna', lp: [1.0, 49.5] });
-  Line(S, [[6.1, 46.2], [5.5, 45.9], [4.83, 45.76], [4.8, 44.9], [4.63, 43.7]], 0, { col: '#5E93C8', dash: '1 0', w: 1.6, name: 'Rodano', lp: [5.5, 45.2] });
-  // 58
-  Arrow(S, [[6.1, 46.2], [5.2, 46.5], [4.2, 46.85]], CP.ces, .6, { w: 2.4, bend: .1 });
-  Battle(S, [4.03, 46.93], 'Bibracte 58', 1.5, { ...BZ, side: 'S' });
-  Arrow(S, [[4.3, 46.85], [5.8, 46.95], [7.1, 47.65]], CP.ces, 2.0, { w: 2.4, bend: 0 });
-  Battle(S, [7.3, 47.85], 'Ariovisto 58', 2.8, { ...BZ, side: 'SE' });
-  // 57
-  Arrow(S, [[7.1, 48.15], [6.0, 49.2], [4.2, 50.1]], CP.ces, 3.4, { w: 2.4 });
-  Battle(S, [3.97, 50.28], 'Sabis 57', 4.4, { ...BZ, side: 'W' });
-  // 56
-  Battle(S, [-3.0, 47.45], 'Veneti 56', 5.8, { ...BZ, side: 'S' });
-  // 55
-  City(S, [7.46, 50.43], 'Reno 55, 53', 7.6, { col: CP.ces, tcol: R_, side: 'E', size: 12 });
-  Arrow(S, [[2.9, 50.6], [2.0, 50.9], [1.5, 51.15]], CP.ces, 8.3, { w: 2.4, bend: .15 });
-  City(S, [1.40, 51.22], 'Britannia 55, 54', 9.0, { col: CP.ces, tcol: R_, side: 'N', size: 12 });
-  // 54
-  Battle(S, [5.46, 50.78], 'Atuatuca 54', 10.2, { ...BZ, side: 'N' });
-  // 52
-  Arrow(S, [[3.3, 43.9], [2.6, 45.5], [2.45, 46.9]], CP.ces, 13.1, { w: 2.6 });
-  Battle(S, [2.40, 47.08], 'Avarico 52', 14.0, { ...BZ, side: 'W' });
-  Battle(S, [3.12, 45.71], 'Gergovia 52', 14.8, { ...BZ, side: 'E' });
-  Arrow(S, [[3.3, 45.95], [4.0, 46.8], [4.4, 47.35]], CP.ces, 15.4, { w: 2.6 });
+  Prov(S, [-0.4, 44.75], 'AQUITANI', { pri: 2, max: 60, col: '#9A6A08', size: 12 }); Prov(S, [3.2, 50.95], 'BELGI', { pri: 2, max: 90, col: '#1E5A8A', size: 12 }); Prov(S, [0.4, 48.2], 'CELTI|o Galli', { pri: 2, max: 110, col: '#6F5A3A', size: 12 });
+  Prov(S, [4.6, 43.75], 'PROVINCIA|romana dal 121 a.C.', { pri: MOB ? 3 : 2, max: 80, col: RPc }); Prov(S, [9.4, 51.3], 'GERMANIA'); Prov(S, MOB ? [-1.8, 52.0] : [-2.9, 51.0], 'BRITANNIA', { pri: MOB ? 4 : 2, max: MOB ? 48 : 70 }); Sea(S, [-4.6, 45.6], 'Oceano', { size: 13 });
+  Fiume(S, [8.75, 49.25], 'Reno'); Fiume(S, [-0.75, 45.5], 'Garonna'); Fiume(S, [0.75, 49.72], 'Senna'); Fiume(S, [5.35, 44.6], 'Rodano'); Fiume(S, [0.3, 47.15], 'Loira'); Fiume(S, [-1.0, 51.87], 'Tamigi', { size: 12, d: 15.2 });
+  /* gli anni di guerra, uno per uno (Cesare, La guerra gallica I-VIII). Le tappe minori restano in scena solo durante il loro anno */
+  const cit = (ll, n, d, til, side, o = {}) => City(S, ll, n, d, { col: CP.ces, tcol: R_, side, size: 11.5, til, r: 2.3, ...o }), ANNI = [4.9, 9, 13, 17.1, 21.7, 23.4, 34.9], fine = d => ANNI.find(t => t > d + .3), mar = (L, d, o = {}) => Arrow(S, L, CP.ces, d, { terra: 1, w: 2.4, til: fine(d), ...o }), DT = !MOB;
+  // 58: Elvezi, Ariovisto
+  cit([6.15, 46.2], 'Ginevra', .6, 4.8, 'S');
+  mar([[6.0, 46.15], [5.2, 46.3], [4.75, 46.6], [4.25, 46.85]], .9, { bend: .1 });
+  Battle(S, [4.03, 46.93], 'Bibracte 58', 1.8, { ...BZ, side: 'S', til: 13 });
+  mar([[4.3, 46.95], [5.8, 47.15], [7.1, 47.65]], 2.8, { bend: 0 });
+  Battle(S, [7.3, 47.85], 'Ariovisto 58', 3.6, { ...BZ, side: 'SE' });
+  // 57: Belgi
+  mar([[6.0, 47.4], [5.0, 48.5], [4.1, 49.25]], 4.9);
+  Battle(S, [3.90, 49.41], 'Aisne 57', 5.5, { ...BZ, z: BZ.z * .8, side: 'E', size: 11, til: 8.9 });
+  mar([[3.6, 49.5], [3.4, 49.95], [3.8, 50.2]], 5.9);
+  Battle(S, [3.97, 50.28], 'Sabis 57', 6.5, { ...BZ, side: 'W' });
+  cit([4.87, 50.47], 'Aduatuci', 7.6, 8.9, MOB ? 'S' : 'E');
+  // 56: Atlantico e Aquitania
+  mar([[0.4, 47.35], [-1.2, 47.35], [-2.5, 47.6]], 8.9);
+  Battle(S, [-3.0, 47.45], 'Veneti 56', 9.7, { ...BZ, side: 'S' });
+  mar([[0.2, 47.2], [0.35, 46.0], [0.25, 44.5]], 10.7, { w: 2, bend: .08 });
+  Battle(S, [0.20, 44.1], 'Aquitania 56', 11.4, { ...BZ, z: BZ.z * .8, side: MOB ? 'E' : 'S', size: 11 });
+  mar([[0.1, 47.6], [-0.4, 48.4], [-1.0, 48.95]], 10.9, { w: 2 });
+  cit([-1.25, 49.15], 'Unelli', 11.6, 12.9, 'E');
+  // 55: Germani, Reno, Britannia
+  mar([[4.4, 49.6], [5.6, 50.2], [5.95, 50.95]], 12.9, { til: 15.2 });
+  cit([6.05, 51.25], 'Usipeti e|Tencteri', 13.6, 15.2, MOB ? 'W' : 'NW');
+  City(S, [7.46, 50.43], MOB ? '' : 'Reno 55, 53', 14.3, { col: CP.ces, tcol: R_, side: MOB ? 'W' : 'E', size: 12, nome: MOB ? 23.4 : 0 });
+  Arrow(S, [[2.9, 50.6], [2.0, 50.9], [1.5, 51.15]], CP.ces, 15.3, { w: 2.4, bend: .15, til: 21.7 });
+  City(S, [1.40, 51.22], 'Britannia 55, 54', 16.0, { col: CP.ces, tcol: R_, side: 'N', size: 12 });
+  // 54: di nuovo in Britannia, poi l'inverno dei Belgi
+  { const th = geom([[0.95, 51.49], [0.72, 51.475], [0.5, 51.485], [0.37, 51.45], [0.24, 51.47], [0.07, 51.5], [-0.09, 51.507], [-0.21, 51.468], [-0.31, 51.44], [-0.33, 51.4], [-0.49, 51.39], [-0.52, 51.435], [-0.61, 51.487], [-0.70, 51.525], [-0.78, 51.565], [-0.90, 51.538], [-0.96, 51.465], [-1.13, 51.52], [-1.12, 51.60], [-1.28, 51.67], [-1.25, 51.75], [-1.37, 51.77], [-1.69, 51.69], [-1.86, 51.645], [-2.03, 51.69]].map(l => pt(S.m, l)), 0).d;
+    S.under += aTempo(`<g class="pop" style="animation-delay:17.1s"><path class="flick2" d="${th}" fill="none" stroke="#8FD0EE" stroke-width="${MOB ? 2.6 : 2.4}" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="${th}" fill="none" stroke="#86C8E8" stroke-width="${MOB ? 1.3 : 1.1}" stroke-linecap="round" stroke-linejoin="round"/></g>`, 17.1, 18.9); }
+  mar([[1.3, 51.2], [0.5, 51.22], [-0.15, 51.33], [-0.32, 51.82]], 17.1, { w: 2.2 });
+  Battle(S, [5.46, 50.78], 'Atuatuca 54', 19.0, { ...BZ, side: 'N' });
+  mar([[2.4, 49.9], [3.2, 50.15], [4.0, 50.45]], 20.2, { w: 2.2 });
+  cit([4.25, 50.52], MOB ? 'campo|di Cicerone' : 'campo di Cicerone', 19.7, 21.6, 'S');
+  // 53: rappresaglie
+  mar([[4.9, 49.9], [6.0, 50.05], [7.1, 50.35]], 21.7, { w: 2.2 });
+  // 52: la grande rivolta
+  cit([1.90, 47.90], 'Cenabo', 23.4, 25.9, 'W');
+  mar([[3.6, 44.2], [3.9, 45.8], [3.7, 47.4], [2.9, 48.05], [2.1, 47.95]], 23.4, { w: 2.6 });
+  Battle(S, [2.40, 47.08], 'Avarico 52', 24.9, { ...BZ, side: 'W' });
+  mar([[2.55, 46.9], [3.1, 46.4], [3.15, 45.95]], 25.9, { w: 2.6 });
+  Battle(S, [3.12, 45.71], 'Gergovia 52', 26.6, { ...BZ, side: 'E' });
+  mar([[3.1, 48.15], [2.75, 48.5], [2.45, 48.75]], 28.3, { w: 2.1 });
+  Battle(S, [2.35, 48.86], 'Lutezia 52', 28.9, { ...BZ, z: BZ.z * .8, side: 'N', size: 11 });
+  mar([[3.3, 46.0], [3.5, 47.0], [4.0, 47.6], [4.35, 47.6]], 29.9, { w: 2.6 });
   const al = pt(S.m, [4.50, 47.54]), rr = MOB ? 1.15 : 1.05;
-  S.marks += `<g class="pop" style="animation-delay:16.6s"><circle cx="${al[0]}" cy="${al[1]}" r="${f1(21 * rr)}" fill="none" stroke="${CP.ces}" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="${al[0]}" cy="${al[1]}" r="${f1(28 * rr)}" fill="none" stroke="${CP.ces}" stroke-width="1.6" stroke-dasharray="3 2"/></g>`;
+  S.marks += `<g class="pop" style="animation-delay:31.0s"><circle cx="${al[0]}" cy="${al[1]}" r="${f1(21 * rr)}" fill="none" stroke="${CP.ces}" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="${al[0]}" cy="${al[1]}" r="${f1(28 * rr)}" fill="none" stroke="${CP.ces}" stroke-width="1.6" stroke-dasharray="3 2"/></g>`;
   S.obs.push([al[0], al[1], 30 * rr]);
-  Battle(S, [4.50, 47.54], 'Alesia 52', 16.2, { z: rr, nopulse: 1, size: 13.5, side: 'NE', rad: 31 * rr });
-  // 51
-  Battle(S, [1.73, 44.95], 'Uxelloduno 51', 19.0, { ...BZ, side: 'W' });
+  Battle(S, [4.50, 47.54], 'Alesia 52', 30.7, { z: rr, nopulse: 1, size: 13.5, side: 'NE', rad: 31 * rr });
+  // 51: le ultime resistenze
+  Battle(S, [2.75, 49.40], 'Bellovaci 51', 33.4, { ...BZ, z: BZ.z * .8, side: 'W', size: 11 });
+  Battle(S, [1.73, 44.95], 'Uxelloduno 51', 35.2, { ...BZ, side: 'W' });
   const GP = [[-1.9, 43.35], [-0.6, 42.9], [0.8, 42.85], [1.3, 43.4], [2.2, 43.9], [3.4, 44.3], [3.9, 45.0], [4.6, 45.6], [5.5, 45.9], [6.1, 46.2], [6.8, 46.4], [7.6, 47.55], [7.75, 48.58], [8.27, 50.0], [7.6, 50.36], [7.1, 50.73], [6.96, 50.94], [6.76, 51.43], [6.25, 51.83], [4.4, 51.95], [1.55, 51.05], [-1.0, 50.3], [-5.8, 49.3], [-6.2, 43.5]].map(l => pt(S.m, l));
-  S.under += `<g clip-path="url(#fg-land-gal${SUF})"><path class="conq" d="M${GP.map(p => p.join(' ')).join(' L')} Z" fill="${CP.ces}" fill-opacity=".2" stroke="${CP.ces}" stroke-width="2.4" stroke-dasharray="7 4" style="animation-delay:20.2s"/></g>`;
+  S.under += `<g clip-path="url(#fg-land-gal${SUF})"><path class="conq" d="M${GP.map(p => p.join(' ')).join(' L')} Z" fill="${CP.ces}" fill-opacity=".2" stroke="${CP.ces}" stroke-width="2.4" stroke-dasharray="7 4" style="animation-delay:37.1s"/></g>`;
   { const t1 = MOB ? 'Già romane nel 58 a.C.' : 'Già romane prima del 58 a.C.', t2 = MOB ? 'Conquistate da Cesare' : 'Conquistate da Cesare, 58–51', bfs = F(MOB ? 10 : 12);
     const bw = Math.ceil(Math.max(tw(t1, bfs, 'cap'), tw(t2, bfs, 'cap')) * .86 + 60), bx = W - bw - (MOB ? 8 : 14), bh2 = MOB ? 34 : 32, by1 = MOB ? 10 : 12, by2 = by1 + bh2 + 6;
     const badge = (y, sw, txt, d) => `<g class="pop" style="animation-delay:${d}s"><rect x="${bx}" y="${y}" width="${bw}" height="${bh2}" rx="4" fill="#FBF6EA" stroke="${RPc}" stroke-width="1.1"/>${sw(bx + 10, y + bh2 / 2 - 7)}<text x="${bx + 42}" y="${f1(y + bh2 / 2 + F(4.5))}" fill="${RPc}" style="${CAP};font-size:${F(MOB ? 10 : 12)}px;font-weight:700">${txt}</text></g>`;
     S.hud += badge(by1, (x, y) => `<rect x="${x}" y="${y}" width="22" height="14" rx="2" fill="url(#${hid})" stroke="${RPc}"/>`, t1, .3);
-    S.hud += badge(by2, (x, y) => `<rect x="${x}" y="${y}" width="22" height="14" rx="2" fill="${CP.ces}" fill-opacity=".25" stroke="${CP.ces}" stroke-dasharray="4 2"/>`, t2, 20.8);
+    S.hud += badge(by2, (x, y) => `<rect x="${x}" y="${y}" width="22" height="14" rx="2" fill="${CP.ces}" fill-opacity=".25" stroke="${CP.ces}" stroke-dasharray="4 2"/>`, t2, 37.5);
     S.rects.push([bx - 4, 0, W, by2 + bh2 + 4]); }
   const beats = [
-    [.3, 2.9, '58', 'Gli Elvezi vinti a Bibracte, poi i Germani di Ariovisto'],
-    [3.2, 2.4, '57', 'Contro i Belgi: al Sabis i Nervi quasi travolgono le legioni'],
-    [5.6, 1.8, '56', 'I Veneti sconfitti in una battaglia navale sull\'Atlantico'],
-    [7.4, 2.6, '55', 'Un ponte sul Reno in dieci giorni, poi il primo sbarco in Britannia'],
-    [10.0, 2.0, '54', 'Ad Atuatuca gli Eburoni distruggono una legione e mezza'],
-    [12.0, 1.0, '53', 'Di nuovo oltre il Reno, rappresaglie contro gli Eburoni'],
-    [13.0, 3.0, '52', 'La rivolta di Vercingetorige: Avarico, poi lo scacco di Gergovia'],
-    [16.0, 2.8, '52', 'Alesia: un doppio anello di fortificazioni, Vercingetorige si arrende'],
-    [18.8, 1.8, '51', 'Uxelloduno, l\'ultima resistenza'], [20.4, 99, '51', 'Tutta la Gallia fino al Reno è romana']
+    [.3, 2.4, '58', 'Cesare ferma gli Elvezi a Ginevra e li batte presso Bibracte'], [2.7, 2.1, '58', 'Poi ricaccia oltre il Reno i Germani di Ariovisto'],
+    [4.8, 2.6, '57', 'Contro i Belgi: al Sabis i Nervi quasi travolgono le legioni'], [7.4, 1.5, '57', 'Presa la città degli Aduatuci: 53.000 venduti schiavi'],
+    [8.9, 1.8, '56', 'I Veneti sconfitti in una battaglia navale sull\'Atlantico'], [10.7, 2.2, '56', 'Publio Crasso sottomette l\'Aquitania, Sabino gli Unelli'],
+    [12.9, 2.3, '55', 'Strage di Usipeti e Tencteri, poi un ponte sul Reno in dieci giorni'], [15.2, 1.8, '55', 'Il primo sbarco in Britannia, breve e rischioso'],
+    [17.0, 1.9, '54', 'Il secondo sbarco: cinque legioni arrivano oltre il Tamigi'], [18.9, 2.7, '54', 'D\'inverno gli Eburoni distruggono una legione e mezza ad Atuatuca'],
+    [21.6, 1.7, '53', 'Di nuovo oltre il Reno, poi il paese degli Eburoni è devastato'],
+    [23.3, 2.5, '52', 'La strage dei Romani a Cenabo apre la rivolta; Cesare prende Avarico'], [25.8, 2.3, '52', 'Cesare risale l\'Allier e assale Gergovia'], [28.1, 1.7, '52', 'Respinto a Gergovia, torna a nord; Labieno vince a Lutezia'], [29.8, 3.5, '52', 'Vercingetorige si chiude ad Alesia'],
+    [33.3, 1.8, '51', 'Vinti i Bellovaci, tra le genti più forti dei Belgi'], [35.1, 1.9, '51', 'Uxelloduno, l\'ultima resistenza'], [37.0, 99, '51', 'Tutta la Gallia fino al Reno è romana']
   ];
   const bh = MOB ? 60 : 40;
-  S.hud += `<rect x="0" y="${H - bh}" width="${W}" height="${bh}" fill="#FBF6EA" opacity=".94"/><rect x="0" y="${H - bh}" width="${W}" height="1.5" fill="${CP.ces}" opacity=".7"/>`;
+  S.hud += `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
   S.hud += `<rect x="${MOB ? 10 : 14}" y="${MOB ? 10 : 12}" width="${MOB ? 118 : 104}" height="${MOB ? 40 : 34}" rx="4" fill="#FBF6EA" stroke="${CP.ces}" stroke-width="1.2"/>`;
   beats.forEach((b, i) => {
     const last = i === beats.length - 1 ? ' last' : '';
@@ -402,13 +309,13 @@ function mapGallia() {
     L.forEach((l, j) => { S.hud += `<text class="beat${last}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="${R_}" style="animation-delay:${b[0]}s;animation-duration:${b[1]}s;font-size:${F(MOB ? 11.5 : 14)}px;font-weight:600">${l}</text>`; });
   });
   S.rects.push([0, 0, MOB ? 134 : 124, MOB ? 56 : 52], [0, H - bh - 4, W, H]);
-  S.cam = [[0, 5.3, 46.8, 1.7], [.6, 5.3, 46.8, 1.7], [2.4, 6.2, 47.3, 1.7], [3.4, 6.2, 47.6, 1.6], [4.6, 4.6, 49.8, 1.6], [5.4, 4.6, 49.8, 1.6], [6.2, 0.2, 48.0, 1.5], [7.2, 0.2, 48.0, 1.5], [8.0, 5.0, 50.5, 1.5], [9.6, 2.8, 50.7, 1.55], [10.6, 5.0, 50.5, 1.6], [12.2, 6.0, 50.3, 1.5], [13.2, 2.9, 45.6, 1.6], [15.6, 3.3, 46.4, 1.7], [16.4, 4.4, 47.4, 2.3], [18.4, 4.4, 47.4, 2.3], [19.4, 2.6, 45.6, 1.5], [20.3, null, null, 1], [22.5, null, null, 1]];
+  S.cam = [[0, 5.3, 46.8, 1.8], [.8, 5.3, 46.8, 1.8], [2.6, 5.6, 47.0, 1.8], [3.8, 6.2, 47.5, 1.7], [4.8, 6.0, 47.9, 1.6], [6.4, 4.0, 49.8, 1.7], [8.7, 4.0, 49.9, 1.7], [9.8, -0.6, 47.5, 1.6], [10.8, -0.4, 47.3, 1.5], [11.6, -0.4, 46.4, 1.35], [12.8, -0.2, 46.6, 1.35], [14.0, 6.2, 50.7, 1.7], [15.2, 5.2, 50.7, 1.6], [16.4, 1.0, 51.1, 1.9], [18.6, 1.0, 51.1, 1.9], [19.6, 4.6, 50.5, 1.8], [21.4, 4.6, 50.4, 1.8], [22.4, 6.2, 50.3, 1.7], [23.2, 5.0, 49.0, 1.5], [24.2, 2.9, 46.9, 1.6], [25.8, 2.7, 46.9, 1.7], [27.0, 3.12, 45.95, 2.3], [28.3, 3.12, 45.95, 2.3], [29.5, 2.9, 47.5, 1.6], [30.9, 4.4, 47.4, 2.3], [33.1, 4.4, 47.4, 2.3], [34.1, 2.8, 48.8, 1.6], [34.9, 2.6, 47.4, 1.5], [35.7, 2.0, 45.8, 1.6], [36.9, 2.0, 45.8, 1.6], [38.1, null, null, 1]];
   return render(S);
 }
 function mapCarre() {
   const S = newScene('est'); RomanArea(S, ['SYR', 'ASI'], .1); ProvBorders(S, 53);
   Prov(S, [36.3, 35.3], 'SYRIA|provincia romana'); Prov(S, [41.6, 37.8], 'PARTHIA|regno dei Parti'); Sea(S, [34.3, 34.4], 'Mare', { size: 12 });
-  Line(S, [[38.3, 38.5], [37.87, 37.06], [38.0, 36.83], [38.3, 36.5], [38.2, 36.0], [39.0, 35.95], [40.14, 35.33], [41.2, 34.6]], 0, { col: '#5E93C8', dash: '1 0', w: 2.4, name: 'Eufrate', lp: [38.75, 36.25] });
+  Fiume(S, [38.75, 36.2], 'Eufrate', { size: 12 }); Fiume(S, [42.3, 36.0], 'Tigri', { size: 12 });
   City(S, [36.16, 36.2], 'Antiochia', 0, { side: 'W' });
   Arrow(S, [[36.2, 36.2], [37.0, 36.7], [37.87, 37.06], [38.5, 36.95], [38.95, 36.88]], CP.tri, .4, { label: 'Crasso passa l\'Eufrate', lp: [37.3, 37.6] });
   City(S, [37.87, 37.06], 'Zeugma', 1.2, { side: 'N', size: 11.5 });
@@ -417,45 +324,53 @@ function mapCarre() {
   S.cam = [[0, 36.8, 36.6, 1.6], [.4, 36.8, 36.6, 1.6], [1.9, 38.6, 36.9, 1.7], [3.2, 39.2, 36.7, 1.6], [4.0, null, null, 1]];
   return render(S);
 }
-function mapCivA() {
-  const S = newScene('med'); ProvBorders(S, 49); Area(S, ['CIS', 'ITS', 'NARB', 'COM', 'HISC', 'HISU', 'SIC', 'SAR'], CP.ces, .1, { op: .2 }); Area(S, ['MAC', 'ASI', 'SYR', 'CYR', 'CRE', 'AFV'], CP.pomp, .1, { op: .2 });
+function mapCivA(dopo) {
+  const S = newScene('med'); ProvBorders(S, 49); Area(S, ['CIS', 'ITS', 'NARB', 'COM', 'HISC', 'HISU', 'SIC', 'SAR'], CP.ces, .1, { nome: 'Cesare', op: .2 }); Area(S, ['MAC', 'ASI', 'SYR', 'CYR', 'CRE', 'AFV'], CP.pomp, .1, { nome: 'Pompeo', op: .2 });
   Prov(S, [15.8, 40.9], 'ITALIA'); Prov(S, [22.3, 40.6], 'MACEDONIA'); Prov(S, [30.3, 30.4], 'AEGYPTVS'); EGB(S);
   { const rv = [[12.2, 43.93], [12.27, 44.0], [12.33, 44.07], [12.38, 44.12], [12.42, 44.16]], g = geom(rv.map(l => pt(S.m, l)), 0), cp = pt(S.m, [12.36, 44.1]);
     S.lines += `<path d="${g.d}" fill="none" stroke="#9CC4E8" stroke-width="${MOB ? 7 : 6}" stroke-linecap="round" opacity=".45" class="flick2"/><path d="${g.d}" fill="none" stroke="#3A78B8" stroke-width="${MOB ? 3.2 : 2.8}" stroke-linecap="round"/>`;
     S.marks += `<g class="pop" style="animation-delay:.2s"><circle cx="${cp[0]}" cy="${cp[1]}" r="${MOB ? 7 : 6}" fill="none" stroke="#3A78B8" stroke-width="1.6"/><circle class="pulse" cx="${cp[0]}" cy="${cp[1]}" r="${MOB ? 7 : 6}" fill="none" stroke="#3A78B8" stroke-width="1.6"/></g>`;
     addObsLine(S, g.S, 3); S.obs.push([cp[0], cp[1], 9]);
     S.labels.push({ t: 'Rubicone', col: '#2A5E96', d: .2, pri: 1, type: 'free', at: pt(S.m, [11.6, 44.45]), max: 60, size: MOB ? 12.5 : 12, kind: 'it' }); } Sea(S, [18.2, 35.0], 'MARE INTERNVM', { size: 13 });
-  Arrow(S, [[12.2, 44.42], [12.57, 44.06], [12.9, 43.3], [12.6, 42.3]], CP.ces, .3, { label: 'Gennaio 49: Cesare|passa il Rubicone', lp: [14.4, 44.2] });
-  City(S, [12.48, 41.89], 'Roma', .1, { side: 'W' });
-  Arrow(S, [[12.5, 41.8], [15.2, 41.2], [17.94, 40.63], [19.3, 41.25]], CP.pomp, 1.3, { label: 'Pompeo e metà del Senato|lasciano l\'Italia', lp: [16.0, 39.9] });
-  City(S, [17.94, 40.63], 'Brindisi', 1.3, { side: 'S', size: 11.5 });
-  Battle(S, [19.45, 41.32], 'Durazzo|luglio 48', 2.5, { side: 'N', size: 11.5 });
-  Battle(S, [22.38, 39.28], 'Farsalo|9 agosto 48', 3.0, { side: 'E' });
-  Arrow(S, [[22.6, 39.1], [25.8, 38.9], [29.0, 34.8], [32.3, 31.4]], CP.pomp, 3.6, { w: 2.6, label: MOB ? 'Pompeo ucciso|in Egitto' : 'Pompeo fugge in Egitto|e viene ucciso', lp: MOB ? [26.2, 35.4] : [27.8, 36.6] });
-  City(S, [32.57, 31.04], 'Pelusio|28 settembre 48', 4.8, { col: CP.pomp, tcol: '#1E5A8A', side: 'N', size: 11.5 });
-  S.cam = [[0, 12.4, 44.0, 3.2], [.6, 12.4, 44.0, 3.2], [1.4, 13.5, 42.2, 1.8], [2.6, 18.5, 41, 1.7], [3.6, 22.5, 39.5, 1.7], [5.0, 27.5, 35.5, 1.3], [5.8, null, null, 1]];
+  const t = v => dopo ? 0 : v;
+  if (!dopo) Arrow(S, [[12.0, 44.38], [12.3, 43.95], [12.65, 43.3], [12.5, 42.35]], CP.ces, .3, { terra: 1, label: 'Gennaio 49: Cesare|passa il Rubicone', lp: [14.4, 44.2] });
+  City(S, [12.48, 41.89], 'Roma', t(.1), { side: 'W' });
+  City(S, [17.94, 40.63], 'Brindisi', t(1.3), { side: 'S', size: 11.5 });
+  Battle(S, [19.45, 41.32], 'Durazzo|luglio 48', t(4.2), { side: 'N', size: 11.5 });
+  if (!dopo) {
+    Arrow(S, [[12.5, 41.8], [15.2, 41.2], [17.94, 40.63], [19.3, 41.25]], CP.pomp, 1.3, { label: 'Marzo 49: Pompeo e metà|del Senato lasciano l\'Italia', lp: [15.6, 39.7] });
+    Arrow(S, [[18.05, 40.5], [18.8, 40.05], [19.6, 40.2], [19.75, 40.7], [19.6, 41.1]], CP.ces, 2.9, { w: 2.6, label: MOB ? 'Gennaio 48:|Cesare lo segue' : 'Gennaio 48: Cesare|sbarca in Epiro', lp: MOB ? [21.4, 38.6] : [21.6, 38.9] });
+    S.cam = [[0, 12.4, 44.0, 3.2], [.6, 12.4, 44.0, 3.2], [1.4, 13.5, 42.2, 1.8], [2.8, 17.5, 40.9, 1.8], [4.0, 19.0, 40.8, 2.2], [5.4, 19.4, 41.0, 2.4]];
+    return render(S);
+  }
+  Arrow(S, [[19.6, 41.1], [20.0, 40.4], [21.0, 39.75], [21.9, 39.5], [22.25, 39.33]], CP.ces, .7, { terra: 1, w: 2.6 });
+  Free(S, MOB ? [18.0, 38.2] : [18.7, 39.0], MOB ? 'Cesare passa|in Tessaglia' : 'Luglio 48: Cesare|passa in Tessaglia', CP.ces, 1.0, { til: 3.9 });
+  Battle(S, [22.38, 39.28], 'Farsalo|9 agosto 48', 2.0, { side: 'E' });
+  Arrow(S, [[22.6, 39.1], [25.8, 38.9], [29.0, 34.8], [32.3, 31.4]], CP.pomp, 4.1, { w: 2.6, label: MOB ? 'Pompeo ucciso|in Egitto' : 'Pompeo fugge in Egitto|e viene ucciso', lp: MOB ? [26.2, 35.4] : [27.8, 36.6] });
+  City(S, [32.57, 31.04], 'Pelusio|28 settembre 48', 5.3, { col: CP.pomp, tcol: '#1E5A8A', side: 'N', size: 11.5 });
+  S.cam = [[0, 19.4, 41.0, 2.4], [.6, 19.4, 41.0, 2.4], [2.0, 21.6, 39.7, 2.4], [4.0, 21.6, 39.7, 2.4], [5.6, 27.0, 35.8, 1.4], [6.2, 27.5, 35.5, 1.3], [7.4, null, null, 1]];
   return render(S);
 }
 function mapCivB() {
-  const S = newScene('wme'); ProvBorders(S, 46); Area(S, ['CIS', 'ITS', 'NARB', 'COM', 'HISC', 'SIC', 'SAR'], CP.ces, .1, { op: .2 }); Area(S, ['AFV', 'AFN'], CP.pomp, 1.6, { cls: 'fadeout', dur: 1.3, op: .26 }); Area(S, ['HISU'], CP.pomp, 4.3, { cls: 'fadeout', dur: 1.3, op: .26 }); Area(S, ['AFV', 'AFN'], CP.ces, 1.9, { op: .2 }); Area(S, ['HISU'], CP.ces, 4.6, { op: .2 });
+  const S = newScene('wme'); ProvBorders(S, 46); Area(S, ['CIS', 'ITS', 'NARB', 'COM', 'HISC', 'SIC', 'SAR'], CP.ces, .1, { nome: 'Cesare', op: .2 }); Area(S, ['AFV', 'AFN'], CP.pomp, 1.6, { nome: 'Pompeiani', cls: 'fadeout', dur: 1.3, op: .26 }); Area(S, ['HISU'], CP.pomp, 4.3, { nome: 'Pompeiani', cls: 'fadeout', dur: 1.3, op: .26 }); Area(S, ['AFV', 'AFN'], CP.ces, 1.9, { nome: 'Cesare', op: .2 }); Area(S, ['HISU'], CP.ces, 4.6, { nome: 'Cesare', op: .2 });
   Prov(S, [-4.2, 40.2], 'HISPANIA'); Prov(S, [9.4, 34.2], 'AFRICA'); Prov(S, [14.6, 42.4], 'ITALIA'); Sea(S, [4.5, 38.6], 'MARE INTERNVM', { size: 13 });
   City(S, [12.48, 41.89], 'Roma', 0, { side: 'N' });
   Arrow(S, [[12.44, 37.8], [11.6, 36.8], [10.7, 35.9]], CP.ces, .3, { w: 2.8, label: 'Dalla Sicilia|in Africa', lp: [13.2, 36.6] });
   Battle(S, [11.05, 35.62], 'Tapso|6 aprile 46', 1.2, { side: 'E' });
   City(S, [10.06, 37.06], 'Utica: Catone|si toglie la vita', 1.8, { col: CP.opt, tcol: '#1D6B4A', side: 'W', size: 11.5 });
-  Arrow(S, [[12.3, 41.8], [9.5, 43.6], [5.0, 43.2], [1.5, 41.4], [-1.0, 38.9], [-4.3, 37.5]], CP.ces, 2.4, { label: 'Nel 45 Cesare|marcia sulla Spagna', lp: [3.4, 44.3] });
+  Arrow(S, [[12.25, 42.3], [11.0, 43.6], [9.1, 44.6], [7.5, 44.1], [5.4, 43.7], [3.2, 43.4], [2.4, 42.3], [0.6, 41.2], [-0.8, 39.4], [-2.6, 38.2], [-4.4, 37.55]], CP.ces, 2.4, { terra: 1, label: 'Nel 45 Cesare|marcia sulla Spagna', lp: [3.4, 44.3] });
   Battle(S, [-4.6, 37.4], 'Munda|17 marzo 45', 3.9, { side: 'N' });
   S.cam = [[0, 11.5, 36.6, 1.8], [.3, 11.5, 36.6, 1.8], [2.0, 10.8, 36.4, 1.7], [2.6, 7.5, 40.2, 1.25], [4.2, -2, 38.5, 1.5], [5.0, null, null, 1]];
   return render(S);
 }
 function sceneCleoRoma() {
   const bh = MOB ? 58 : 44;
-  let s = painted('cleoroma', MOB ? [[0, .36, .42, 1], [45, .38, .42, 1.04], [100, .74, .42, 1.04]] : [[0, .5, .5, 1], [60, .52, .46, 1.12], [100, .56, .45, 1.18]], 7.6);
+  let s = painted('cleoroma', MOB ? [[0, .74, .42, 1.04], [40, .72, .42, 1.04], [100, .36, .42, 1]] : [[0, .5, .5, 1], [60, .52, .46, 1.12], [100, .56, .45, 1.18]], 7.6);
   s += `<defs><linearGradient id="fgCRh${MOB ? 'm' : 'd'}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0A0608" stop-opacity=".72"/><stop offset=".55" stop-color="#0A0608" stop-opacity=".25"/><stop offset="1" stop-color="#0A0608" stop-opacity="0"/></linearGradient></defs>`;
-  s += `<rect x="0" y="0" width="${W}" height="${MOB ? 78 : 58}" fill="url(#fgCRh${MOB ? 'm' : 'd'})"/><text x="${MOB ? 16 : 26}" y="${MOB ? 32 : 36}" fill="#F1D99A" style="${CAP};font-size:${F(MOB ? 15 : 19)}px;font-weight:700">Cleopatra a Roma</text><text x="${MOB ? 16 : 26}" y="${MOB ? f1(32 + F(16)) : 54}" fill="#E8DCC8" style="font-size:${F(MOB ? 10 : 12)}px">${MOB ? 'la villa di Cesare oltre il Tevere, 46 a.C.' : 'Estate 46 a.C. · la villa di Cesare oltre il Tevere'}</text>`;
+  s += `<rect width="${W}" height="${MOB ? 120 : 130}" fill="url(#fg-vt)"/>${ttl(`Cleopatra a Roma`, `${MOB ? 'la villa di Cesare oltre il Tevere, 46 a.C.' : 'Estate 46 a.C. · la villa di Cesare oltre il Tevere'}`)}`;
   const beats = MOB ? [[.2, 1.8, 'Estate 46: Cesare celebra quattro trionfi'], [2.0, 1.8, 'Cleopatra arriva a Roma con Cesarione'], [3.8, 1.8, 'Alloggia nella villa di Cesare oltre il Tevere'], [5.6, 99, 'Resterà a Roma fino alla morte di Cesare']] :
     [[.2, 1.8, 'Estate 46: tornato dall\'Africa, Cesare celebra quattro trionfi'], [2.0, 1.8, 'Cleopatra arriva a Roma con il figlio Cesarione e il fratello Tolomeo XIV'], [3.8, 1.8, 'Alloggia nella villa di Cesare, nei giardini oltre il Tevere'], [5.6, 99, 'Cesare le dedica una statua d\'oro nel tempio di Venere Genitrice']];
-  s += `<rect x="0" y="${H - bh}" width="${W}" height="${bh}" fill="#0A0608" opacity=".82"/><rect x="0" y="${H - bh}" width="${W}" height="1.5" fill="#A87B2A" opacity=".8"/>`;
+  s += `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
   beats.forEach((b, i) => { const L = MOB ? wrapT(b[2], 40) : [b[2]]; L.forEach((l, j) => { s += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${b[0]}s;animation-duration:${b[1]}s;${CAP};font-size:${F(MOB ? 11 : 14.5)}px;font-weight:700">${l}</text>`; }); });
   return s;
 }
@@ -523,11 +438,11 @@ function sceneFuneral() {
     }
   });
   s = painted('funerale', MOB ? [[0, .3, .4, 1], [50, .32, .35, 1.1], [100, .6, .5, 1]] : [[0, .45, .5, 1], [45, .3, .3, 1.3], [100, .55, .45, 1.06]], 10.6, { cy: .58 });
-  const beats = MOB ? [[.3, 2.0, '20 marzo 44: il funerale di Cesare nel Foro'], [2.3, 2.1, 'Antonio legge il testamento e mostra la toga insanguinata'], [4.4, 2.1, 'La folla brucia il corpo nel Foro e assale le case dei congiurati'], [6.5, 1.8, 'Bruto e Cassio lasciano Roma'], [8.3, 99, 'A metà aprile anche Cleopatra parte con Cesarione']] : [[.3, 2.0, '20 marzo 44: nel Foro si celebra il funerale di Cesare'], [2.3, 2.1, 'Antonio legge il testamento e solleva la toga insanguinata del dittatore'], [4.4, 2.1, 'La folla brucia il corpo nel Foro e corre con le torce alle case dei congiurati'], [6.5, 1.8, 'Non più al sicuro, Bruto e Cassio lasciano Roma'], [8.3, 99, 'A metà aprile parte anche Cleopatra, che torna in Egitto con Cesarione']];
+  const beats = MOB ? [[.3, 2.0, '20 marzo 44: il funerale di Cesare nel Foro'], [2.3, 2.1, 'Antonio legge il testamento e mostra la veste insanguinata'], [4.4, 2.1, 'La folla brucia il corpo nel Foro e assale le case dei congiurati'], [6.5, 1.8, 'Bruto e Cassio lasciano Roma'], [8.3, 99, 'A metà aprile anche Cleopatra parte con Cesarione']] : [[.3, 2.0, '20 marzo 44: nel Foro si celebra il funerale di Cesare'], [2.3, 2.1, 'Antonio legge il testamento e solleva la veste insanguinata del dittatore'], [4.4, 2.1, 'La folla brucia il corpo nel Foro e corre con le torce alle case dei congiurati'], [6.5, 1.8, 'Non più al sicuro, Bruto e Cassio lasciano Roma'], [8.3, 99, 'A metà aprile parte anche Cleopatra, che torna in Egitto con Cesarione']];
   const bh3 = MOB ? 58 : 44;
   s += `<rect x="0" y="${H - bh3}" width="${W}" height="${bh3}" fill="#0A0608" opacity=".82"/><rect x="0" y="${H - bh3}" width="${W}" height="1.5" fill="#A87B2A" opacity=".8"/>`;
   beats.forEach((b, i) => { const L = MOB ? wrapT(b[2], 40) : [b[2]]; L.forEach((l, j) => { s += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh3 / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${b[0]}s;animation-duration:${b[1]}s;${CAP};font-size:${F(MOB ? 11 : 14.5)}px;font-weight:700">${l}</text>`; }); });
-  s += `<rect x="0" y="0" width="${W}" height="${MOB ? 80 : 58}" fill="#0A0608" opacity=".4"/><text x="${MOB ? 16 : 26}" y="${MOB ? 32 : 36}" fill="#F1D99A" style="${CAP};font-size:${F(MOB ? 15 : 19)}px;font-weight:700">Il funerale di Cesare</text><text x="${MOB ? 16 : 26}" y="${MOB ? f1(32 + F(16)) : 54}" fill="#D8C0A8" style="font-size:${F(MOB ? 10 : 12)}px">Foro romano, 20 marzo 44 a.C.</text>`;
+  s += `<rect width="${W}" height="${MOB ? 120 : 130}" fill="url(#fg-vt)"/>${MOB ? ttl('Il funerale di Cesare', 'Foro romano, 20 marzo 44 a.C.') : scr(W - MG(), 50, 'Il funerale di Cesare', { ser: 1, s: 29, w: 500, a: 'end' }) + scr(W - MG(), 73, 'Foro romano, 20 marzo 44 a.C.', { s: 14, c: NT.soft, a: 'end' })}`;
   return s;
 }
 function headCaesar(id) {
@@ -653,9 +568,9 @@ function sceneRubicon() {
   s2 += `<text x="${W / 2}" y="${f1(ty + (MOB ? 24 : 30))}" text-anchor="middle" fill="#E8DCC8" style="font-size:${F(MOB ? 11 : 14)}px;font-style:italic">«Il dado è tratto» · Svetonio, Cesare 32</text></g>`;
   const beats = MOB ? [[.3, 2.0, 'Notte del 10 gennaio 49: Cesare sul Rubicone'], [2.3, 1.9, 'Varcarlo in armi significa la guerra civile'], [4.2, 99, 'Il dado è tratto: la legione passa il fiume']] : [[.3, 2.0, 'Notte del 10 gennaio 49: Cesare si ferma sul Rubicone, confine dell\'Italia'], [2.3, 1.9, 'Varcarlo con l\'esercito significa dichiarare guerra alla Repubblica'], [4.2, 99, '«Il dado è tratto»: la XIII legione passa il fiume']];
   const bh = MOB ? 58 : 44;
-  s2 += `<rect x="0" y="${H - bh}" width="${W}" height="${bh}" fill="#08070E" opacity=".82"/><rect x="0" y="${H - bh}" width="${W}" height="1.5" fill="#A87B2A" opacity=".8"/>`;
+  s2 += `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
   beats.forEach((b, i) => { const L = MOB ? wrapT(b[2], 40) : [b[2]]; L.forEach((l, j) => { s2 += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${b[0]}s;animation-duration:${b[1]}s;${CAP};font-size:${F(MOB ? 11 : 14.5)}px;font-weight:700">${l}</text>`; }); });
-  s2 += `<rect x="0" y="0" width="${W}" height="${MOB ? 78 : 58}" fill="#08070E" opacity=".4"/><text x="${MOB ? 16 : 26}" y="${MOB ? 32 : 36}" fill="#F1D99A" style="${CAP};font-size:${F(MOB ? 15 : 19)}px;font-weight:700">Il passaggio del Rubicone</text><text x="${MOB ? 16 : 26}" y="${MOB ? f1(32 + F(16)) : 54}" fill="#D8C8C0" style="font-size:${F(MOB ? 10 : 12)}px">notte tra il 10 e l'11 gennaio 49 a.C.</text>`;
+  s2 += `<rect width="${W}" height="${MOB ? 120 : 130}" fill="url(#fg-vt)"/>${ttl(`Il passaggio del Rubicone`, `notte tra il 10 e l'11 gennaio 49 a.C.`)}`;
   return s + s2;
 }
 function headCleo(id) {
@@ -798,9 +713,9 @@ ${G('ss', '#3A2A5A', '#F0A860', '#D86A5A')}${G('nile', '#E8A870', '#3A4A6A', '#8
   const beats = MOB ? [[.3, 3.7, 'Ottobre 48: Cleopatra entra di nascosto nel palazzo di Alessandria'], [4.1, 2.1, 'Nascosta in un sacco di coperte (Plutarco, Cesare 49)'], [6.2, 2.2, 'Cesare ne resta conquistato e la riporta sul trono'], [8.5, 2.6, 'Primavera 47: risalgono insieme il Nilo'], [11.1, 99, 'A giugno nasce Cesarione']] :
     [[.3, 3.7, 'Ottobre 48: Cleopatra, cacciata dal fratello, entra di nascosto nel palazzo di Alessandria'], [4.1, 2.1, 'Nascosta in un sacco di coperte portato a spalla da Apollodoro (Plutarco, Cesare 49)'], [6.2, 2.2, 'Cesare resta conquistato dalla sua audacia e la riporta sul trono'], [8.5, 2.6, 'Primavera 47: vinta la guerra di Alessandria, risale il Nilo con lei (Svetonio, Cesare 52)'], [11.1, 99, 'A giugno nasce Tolomeo Cesare, detto Cesarione']];
   const bh = MOB ? 58 : 44;
-  s += `<rect x="0" y="${H - bh}" width="${W}" height="${bh}" fill="#08060E" opacity=".82"/><rect x="0" y="${H - bh}" width="${W}" height="1.5" fill="#A87B2A" opacity=".8"/>`;
+  s += `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
   beats.forEach((q, i) => { const L = MOB ? wrapT(q[2], 40) : [q[2]]; L.forEach((l, j) => { s += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${q[0]}s;animation-duration:${q[1]}s;${CAP};font-size:${F(MOB ? 11 : 14)}px;font-weight:700">${l}</text>`; }); });
-  s += `<rect x="0" y="0" width="${W}" height="${MOB ? 78 : 58}" fill="#08060E" opacity=".4"/><text x="${MOB ? 16 : 26}" y="${MOB ? 32 : 36}" fill="#F1D99A" style="${CAP};font-size:${F(MOB ? 15 : 19)}px;font-weight:700">Cesare e Cleopatra</text><text x="${MOB ? 16 : 26}" y="${MOB ? f1(32 + F(16)) : 54}" fill="#D8C8C0" style="font-size:${F(MOB ? 10 : 12)}px">Alessandria e il Nilo, 48–47 a.C.</text>`;
+  s += `<rect width="${W}" height="${MOB ? 120 : 130}" fill="url(#fg-vt)"/>${ttl(`Cesare e Cleopatra`, `Alessandria e il Nilo, 48–47 a.C.`)}`;
   return s;
 }
 function headVerc(id) {
@@ -815,113 +730,290 @@ function headVerc(id) {
   s += `<ellipse cx="-1.4" cy="-24" rx="2.4" ry="3.8" fill="#C08A64" stroke="#5A3A26" stroke-width=".4"/>`;
   return s;
 }
-function sceneAlesia() {
-  const id = 'fgAl' + (MOB ? 'm' : 'd'), K = MOB ? 1.0 : 1.42, cx = W / 2, cy = MOB ? 272 : 238;
-  const an = (n, dur, del, fn) => `animation-name:${id}${n};animation-duration:${dur}s;animation-delay:${del}s;animation-fill-mode:both;animation-timing-function:${fn || 'ease-in-out'}`;
-  const E = (a, rx, ry) => [cx + Math.cos(a) * rx * K, cy + Math.sin(a) * ry * K];
-  let d = `<defs><linearGradient id="${id}gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9AA86A"/><stop offset="1" stop-color="#6E8246"/></linearGradient>
-<radialGradient id="${id}hl" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#B4BC7C"/><stop offset=".6" stop-color="#8E9A58"/><stop offset="1" stop-color="#6A7A3C"/></radialGradient><radialGradient id="${id}pl" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#B8A870"/><stop offset="1" stop-color="#7E7A48"/></radialGradient>
-<linearGradient id="${id}sk2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB0CC"/><stop offset="1" stop-color="#E8D8B8"/></linearGradient>
-<linearGradient id="${id}cu" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8C6420"/><stop offset=".5" stop-color="#E6C35C"/><stop offset="1" stop-color="#8C6420"/></linearGradient>
-<linearGradient id="${id}skF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A8744E"/><stop offset=".55" stop-color="#D6A47C"/><stop offset="1" stop-color="#E8BC94"/></linearGradient><linearGradient id="${id}skN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9A6848"/><stop offset="1" stop-color="#C8956C"/></linearGradient>
-<pattern id="${id}plaid" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#3E6A4A"/><rect width="8" height="2.4" fill="#B8342A" opacity=".75"/><rect width="2.4" height="8" fill="#B8342A" opacity=".55"/><rect x="5" width="1" height="8" fill="#E6C35C" opacity=".6"/></pattern>
-<filter id="${id}bl"><feGaussianBlur stdDeviation="3"/></filter></defs>`;
-  d += `<style>@keyframes ${id}rout{0%{opacity:1;transform:none}100%{opacity:0;transform:translate(var(--rx),var(--ry))}}@keyframes ${id}charge{0%{transform:none}100%{transform:translate(var(--cx),var(--cy))}}@keyframes ${id}fall{0%{transform:none}100%{transform:translate(var(--fx),var(--fy)) rotate(var(--fr))}}@keyframes ${id}kneel{0%{transform:none}100%{transform:translate(4px,18px) rotate(8deg)}}</style>`;
-  /* ---------- VEDUTA DALL'ALTO ---------- */
-  // base: veduta aerea realistica (illustrazione generata con IA) con l'altura al centro; sopra restano vettoriali
-  // le fortificazioni, le truppe e le etichette. sI = scala dell'immagine, IP = punto dell'immagine nel disegno.
-  const sI = MOB ? .62 : .72, IP = (fx, fy) => [cx + (fx - .498) * 1280 * sI, cy + (fy - .435) * 720 * sI];
-  const wrx = 95 * sI / K, wry = 35 * sI / K;
-  let a = `<rect width="${W}" height="${H}" fill="#3E4A24"/><use href="#fg-pt-alesiamap" transform="translate(${f1(IP(0, 0)[0])} ${f1(IP(0, 0)[1])}) scale(${sI})"/><rect width="${W}" height="${H}" fill="#1A2410" opacity=".14"/>`;
-  a += `<text x="${W - (MOB ? 10 : 14)}" y="${H - (MOB ? 66 : 52)}" text-anchor="end" fill="#FFFFFF" fill-opacity=".62" style="font-size:${F(MOB ? 8.5 : 9.5)}px;letter-spacing:.04em;paint-order:stroke;stroke:#000;stroke-opacity:.35;stroke-width:2px">Veduta generata con IA</text>`;
-  const hL = [];
-  const hlab = (fx, fy, lbl, dl, anc) => { const p = IP(fx, fy); hL.push(`<text class="pop" x="${f1(p[0])}" y="${f1(p[1])}" text-anchor="${anc || 'middle'}" fill="#FBF6E0" style="animation-delay:${dl}s;font-family:'EB Garamond',Georgia,serif;font-size:${F(MOB ? 11 : 13)}px;font-style:italic;font-weight:500;paint-order:stroke;stroke:#1E2810;stroke-opacity:.8;stroke-width:3px">${lbl}</text>`); };
-  if (MOB) { hlab(.72, .2, 'Bussy, 418 m', 1.2, 'end'); hlab(.5, .8, 'Flavigny, ~400 m', 1.1); }
-  else { hlab(.15, .14, 'Monte Réa, 375 m', 1.0); hlab(.8, .2, 'monte di Bussy, 418 m', 1.2); hlab(.3, .715, 'monte di Flavigny, circa 400 m', 1.1); hlab(.925, .5, 'Pennevelle', 1.3, 'end'); hlab(.075, .42, 'piana delle Laumes, 240 m circa', 1.2, 'start'); }
-  a += `<ellipse cx="${cx}" cy="${cy}" rx="${f1(wrx * K)}" ry="${f1(wry * K)}" fill="none" stroke="#3A2A14" stroke-width="${f1(2.6 * K)}" stroke-dasharray="3 1.5" opacity=".85"/><ellipse cx="${cx}" cy="${cy}" rx="${f1(wrx * K)}" ry="${f1(wry * K)}" fill="none" stroke="#E8D8A8" stroke-width="${f1(.8 * K)}" stroke-dasharray="3 1.5" opacity=".7"/>`;
-  for (let i = 0; i < 30; i++) { const t = (i * 137.5) % 360 * Math.PI / 180, rr = .2 + ((i * 53) % 100) / 100 * .7, p = E(t, wrx * .88 * rr, wry * .82 * rr); a += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(2.2 * K)}" fill="#D8C08A" stroke="#4A3A1E" stroke-width=".5"/><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(.8 * K)}" fill="#4A3A1E"/>`; }
-
-  const ring = (rx, ry, del, lbl, lt) => { let o = ''; const pth = `M${f1(cx + rx * K)} ${cy} A${f1(rx * K)} ${f1(ry * K)} 0 1 1 ${f1(cx - rx * K)} ${cy} A${f1(rx * K)} ${f1(ry * K)} 0 1 1 ${f1(cx + rx * K)} ${cy}`;
-    o += `<path class="dr" pathLength="1" d="${pth}" fill="none" stroke="#3A3020" stroke-width="${f1(5 * K)}" opacity=".45" style="animation-delay:${del}s;animation-duration:1.6s"/>`;
-    o += `<path class="dr" pathLength="1" d="${pth}" fill="none" stroke="#8C6A40" stroke-width="${f1(2.6 * K)}" style="animation-delay:${del}s;animation-duration:1.6s"/>`;
-    o += `<g class="pop" style="animation-delay:${(del + 1.4).toFixed(1)}s"><path d="${pth}" fill="none" stroke="#D8C8A0" stroke-width="${f1(1 * K)}" stroke-dasharray="1.2 1.8"/>`;
-    for (let q = 0; q < 24; q++) { const p = E(q / 24 * Math.PI * 2, rx, ry); o += `<rect x="${f1(p[0] - 2.2 * K)}" y="${f1(p[1] - 5 * K)}" width="${f1(4.4 * K)}" height="${f1(5 * K)}" fill="#7A5A34" stroke="#3A2A14" stroke-width=".4"/>`; }
-    o += `</g>`; return o; };
-  a += ring(112, 62, .8) + ring(170, 96, 1.9);
-  /* accampamenti romani: terrapieno, spianata interna con le due vie in croce e l'insegna (non riquadri chiari, che sulla veduta sembravano etichette vuote) */
-  [[-.3, 1], [.5, 1], [1.4, 1], [2.3, 1], [3.1, 1], [3.9, 1], [4.8, 1], [5.6, 1]].forEach(([t], i) => { const p = E(t, 141, 79), cw = 12 * K, chh = 8 * K, x0 = p[0] - cw / 2, y0 = p[1] - chh / 2; a += `<g class="pop" style="animation-delay:${(2.6 + i * .08).toFixed(2)}s"><rect x="${f1(x0 + 1)}" y="${f1(y0 + 1.5)}" width="${f1(cw)}" height="${f1(chh)}" rx="1.5" fill="#1A1408" opacity=".35"/><rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(cw)}" height="${f1(chh)}" rx="1.5" fill="#6E5230" stroke="#2E2010" stroke-width=".8"/><rect x="${f1(x0 + 1.6 * K)}" y="${f1(y0 + 1.6 * K)}" width="${f1(cw - 3.2 * K)}" height="${f1(chh - 3.2 * K)}" fill="#B79A62"/><path d="M${f1(p[0])} ${f1(y0)} V${f1(y0 + chh)} M${f1(x0)} ${f1(p[1])} H${f1(x0 + cw)}" stroke="#6E5230" stroke-width="${f1(.9 * K)}"/><path d="M${f1(p[0])} ${f1(p[1])} l0 -${f1(9 * K)} l${f1(5.5 * K)} ${f1(1.8 * K)} l-${f1(5.5 * K)} ${f1(1.8 * K)}" fill="#B8342A" stroke="#3A2212" stroke-width=".7"/></g>`; });
-  const lab = (x, y, t, del, anc) => `<text class="pop" x="${f1(x)}" y="${f1(y)}" text-anchor="${anc || 'middle'}" fill="#2A2012" style="animation-delay:${del}s;font-size:${F(MOB ? 10 : 11.5)}px;font-weight:600;paint-order:stroke;stroke:#F3E6CC;stroke-width:3px">${t}</text>`;
-  { const p1 = E(Math.PI * .5, 112, 62), p2 = E(Math.PI * .5, 170, 96); a += (MOB ? lab(p2[0], p2[1] + 18 - F(13.5), 'contravallazione, 16 km', 1.6) : lab(p1[0] + 60, p1[1] + 14, 'contravallazione, 16 km', 1.6)) + lab(p2[0] + (MOB ? 0 : 70), p2[1] + (MOB ? 18 : 14), 'circonvallazione, 21 km', 2.6); }
-  let inner = ''; for (let i = 0; i < 40; i++) { const t = (i * 137.5) % 360 * Math.PI / 180, rr = .3 + ((i * 29) % 100) / 100 * .6, p = E(t, wrx * .85 * rr, wry * .78 * rr); inner += `<rect x="${f1(p[0] - 2.4 * K)}" y="${f1(p[1] - 1.6 * K)}" width="${f1(4.8 * K)}" height="${f1(3.2 * K)}" rx="1" fill="#2F5E9E" stroke="#1A3A66" stroke-width=".4"/>`; }
-  a += `<g class="pop" style="animation-delay:.5s">${inner}</g>`;
-  { const lw = MOB ? 74 : 92, lh = MOB ? 22 : 24, ly = cy - wry * K - 26; a += `<g class="pop" style="animation-delay:.4s"><rect x="${f1(cx - lw / 2)}" y="${f1(ly - lh / 2)}" width="${lw}" height="${lh}" rx="${lh / 2}" fill="#FBF6EA" stroke="#7A1F2B" stroke-width="1.4"/><text x="${cx}" y="${f1(ly + F(MOB ? 4.2 : 5))}" text-anchor="middle" fill="#7A1F2B" style="${CAP};font-size:${F(MOB ? 12 : 14)}px;font-weight:700;letter-spacing:.12em">ALESIA</text></g><text class="pop" x="${cx}" y="${f1(ly + lh / 2 + F(12))}" text-anchor="middle" fill="#3A2A14" style="animation-delay:.6s;font-size:${F(MOB ? 9.5 : 10.5)}px;font-style:italic;paint-order:stroke;stroke:#F3E6CC;stroke-width:3px">monte Auxois, 407 m</text>`; }
-  let rom = ''; for (let i = 0; i < 64; i++) { const t = i / 64 * Math.PI * 2, p = E(t, i % 2 ? 116 : 166, i % 2 ? 65 : 93); rom += `<rect x="${f1(p[0] - 2 * K)}" y="${f1(p[1] - 1.5 * K)}" width="${f1(4 * K)}" height="${f1(3 * K)}" rx=".8" fill="#C8373A" stroke="#6A1010" stroke-width=".4"/>`; }
-  a += `<g class="pop" style="animation-delay:3.2s">${rom}</g>`;
-  let rel = ''; for (let i = 0; i < 70; i++) { const t = Math.PI * (.62 + (i % 35) / 35 * .9), rr = 1.55 + (i % 4) * .08 + ((i * 17) % 10) / 100, p = E(t, 170 * rr, 96 * rr), dx = f1(Math.cos(t) * 90), dy = f1(Math.sin(t) * 50); rel += `<rect x="${f1(p[0] - 2.6 * K)}" y="${f1(p[1] - 1.8 * K)}" width="${f1(5.2 * K)}" height="${f1(3.6 * K)}" rx="1" fill="#2F5E9E" stroke="#1A3A66" stroke-width=".4" style="--rx:${dx}px;--ry:${dy}px;${an('rout', 1.4, 10.1 + (i % 7) * .05, 'ease-in')}"/>`; }
-  a += `<g class="pop" style="animation-delay:4.6s">${rel}</g>`;
-  a += lab(Math.max(MOB ? 12 : 20, E(Math.PI * 1.05, 250, 140)[0]), E(Math.PI * 1.05, 250, 140)[1] + (MOB ? 64 : -34), 'esercito di soccorso', 4.9, 'start');
-  const arrow = (p0, p1, col, del, w) => { const mx = (p0[0] + p1[0]) / 2, my = (p0[1] + p1[1]) / 2 - 10, ang = Math.atan2(p1[1] - my, p1[0] - mx); return `<path class="dr" pathLength="1" d="M${f1(p0[0])} ${f1(p0[1])} Q${f1(mx)} ${f1(my)} ${f1(p1[0])} ${f1(p1[1])}" stroke="${col}" stroke-width="${f1(w * K)}" fill="none" stroke-linecap="round" style="animation-delay:${del}s;animation-duration:.9s"/><path class="pop" d="M${f1(p1[0])} ${f1(p1[1])} l${f1(-Math.cos(ang - .5) * 9 * K)} ${f1(-Math.sin(ang - .5) * 9 * K)} l${f1(Math.cos(ang - .5) * 9 * K - Math.cos(ang + .5) * 9 * K)} ${f1(Math.sin(ang - .5) * 9 * K - Math.sin(ang + .5) * 9 * K)} Z" fill="${col}" style="animation-delay:${(del + .8).toFixed(1)}s"/>`; };
-  [[1.2, 250, 140, 1.25, 174, 98], [.85, 245, 138, .95, 174, 98], [1.55, 245, 140, 1.5, 174, 98]].forEach((q, i) => { a += arrow(E(Math.PI * q[0], q[1], q[2]), E(Math.PI * q[3], q[4], q[5]), '#2F5E9E', 5.3 + i * .25, 3.2); });
-  [[1.25, wrx * .7, wry * .7, 1.25, 104, 57], [.7, wrx * .75, wry * .75, .75, 104, 57]].forEach((q, i) => { a += arrow(E(Math.PI * q[0], q[1], q[2]), E(Math.PI * q[3], q[4], q[5]), '#2F5E9E', 5.5 + i * .3, 3); });
-  { let so = ''; [[1.25, 0], [.75, 1]].forEach(([q, n]) => { for (let u = 0; u < 7; u++) { const p0 = E(Math.PI * q + (u - 3) * .05, 98, 54), dx = cx - p0[0], dy = cy - p0[1]; so += `<rect x="${f1(p0[0] - 2.4 * K)}" y="${f1(p0[1] - 1.6 * K)}" width="${f1(4.8 * K)}" height="${f1(3.2 * K)}" rx="1" fill="#2F5E9E" stroke="#1A3A66" stroke-width=".4" style="--cx:${f1(dx * .8)}px;--cy:${f1(dy * .8)}px;${an('charge', 1.4, 10.9 + u * .05, 'ease-in')}"/>`; } }); a += `<g class="beat" style="animation-delay:5.9s;animation-duration:6.6s">${so}</g>`; }
-  const spk = (p, del) => `<g class="spark" style="animation-delay:${del}s"><circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(9 * K)}" fill="#FFB050" opacity=".35"/><path transform="translate(${f1(p[0])} ${f1(p[1])}) scale(${f1(K)})" d="M0 -10 l3 6 l8 1 l-6 4 l2 8 l-7 -5 l-7 5 l2 -8 l-6 -4 l8 -1 Z" fill="#FFD050" stroke="#B8200E" stroke-width=".8"/></g>`;
-  [[1.25, 170, 96], [.95, 170, 96], [1.5, 170, 96], [1.25, 112, 62], [.75, 112, 62]].forEach((q, i) => { for (let r = 0; r < 3; r++) a += spk(E(Math.PI * q[0] + (r - 1) * .06, q[1], q[2]), (6.2 + i * .3 + r * .55).toFixed(2)); });
-  { const pR = E(Math.PI * 1.27, 141, 79), pS = E(Math.PI * .55, 141, 79), kf = [0, .2, .4, .6, .8, 1].map(u => { const p = E(Math.PI * (.55 + u * .72), 141, 79); return `${Math.round(u * 100)}%{transform:translate(${f1(p[0] - pS[0])}px,${f1(p[1] - pS[1])}px)}`; }).join('');
-    a += `<style>@keyframes ${id}czr{${kf}}</style><g style="${an('czr', 1.6, 8.8, 'linear')}"><g class="pop" style="animation-delay:8.6s"><circle cx="${f1(pS[0])}" cy="${f1(pS[1])}" r="${f1(7 * K)}" fill="#B8200E" stroke="#FBF6EA" stroke-width="2"/><path d="M${f1(pS[0] - 3)} ${f1(pS[1] - 2)} l3 -3 l3 3 l-3 5 Z" fill="#E6C35C"/></g></g>`;
-    a += `<text class="pop" x="${f1(pR[0] + (MOB ? -12 : 12))}" y="${f1(pR[1] - (MOB ? -4 : 12))}" text-anchor="${MOB ? 'end' : 'start'}" fill="#8E1B24" style="animation-delay:9.8s;${CAP};font-size:${F(MOB ? 11 : 12.5)}px;font-weight:700;paint-order:stroke;stroke:#F3E6CC;stroke-width:3px">Cesare</text>`; }
-  let cav = ''; for (let i = 0; i < 18; i++) { const p0 = E(Math.PI * (1.9 + (i % 6) * .015), 196 + (i % 3) * 7, 108 + (i % 3) * 4), p1 = E(Math.PI * (1.3 + (i % 6) * .025), 240 + (i % 3) * 7, 128 + (i % 3) * 4); cav += `<g style="--cx:${f1(p1[0] - p0[0])}px;--cy:${f1(p1[1] - p0[1])}px;${an('charge', 1.6, 9.2 + (i % 6) * .04)}"><g transform="translate(${f1(p0[0])} ${f1(p0[1])}) scale(${f1(1.5 * K)})"><path d="M-5 0 L-4 -3 C-3 -5 3 -5 4 -3 L6 -6 L7 -5 L5 -2 L4 0 L3 0 L3 -2 L-3 -2 L-3 0 Z" fill="#5A3A22"/><circle cx="0" cy="-6" r="1.4" fill="#C8373A"/><path d="M1 -7 L4 -10" stroke="#C8C8C0" stroke-width=".6"/></g></g>`; }
-  { const q0 = E(Math.PI * 1.9, 200, 110), q1 = E(Math.PI * 1.28, 250, 134), qm = E(Math.PI * 1.6, 236, 128); a += `<path class="dr" pathLength="1" d="M${f1(q0[0])} ${f1(q0[1])} Q${f1(qm[0])} ${f1(qm[1])} ${f1(q1[0])} ${f1(q1[1])}" stroke="#8E1B24" stroke-width="${f1(3.4 * K)}" stroke-dasharray="8 5" fill="none" stroke-linecap="round" style="animation-delay:9.1s;animation-duration:1.4s"/>`; }
-  a += `<g class="pop" style="animation-delay:9.0s">${cav}</g>`;
-  a += lab(Math.min(W - (MOB ? 12 : 20), E(Math.PI * 1.75, 250, 140)[0] + 40), MOB ? 92 : Math.max(80, E(Math.PI * 1.75, 250, 140)[1] - 12), 'cavalleria di Cesare', 9.2, 'end');
-  { const pc = E(5.6, 141, 79); a += lab(pc[0] + (MOB ? -9 : 10) * K, pc[1] + (MOB ? 16 : 4) * K, MOB ? 'campi romani' : 'accampamenti romani', 2.9, MOB ? 'middle' : 'start'); }
-  a += hL.join('');
-  /* ---------- LA RESA ---------- */
-  const gy = MOB ? H - 90 : H - 56;
-  let b = `<rect width="${W}" height="${H}" fill="url(#${id}sk2)"/><circle cx="${f1(W * .82)}" cy="${f1(gy - 150)}" r="90" fill="#FFE0A0" opacity=".35" filter="url(#${id}bl)"/><rect x="0" y="${f1(gy - 70)}" width="${W}" height="${f1(H - gy + 70)}" fill="#8A8A5A"/>`;
-  for (let i = 0; i < (MOB ? 5 : 9); i++) { const x = 20 + i * (MOB ? 90 : 92), y = gy - 70; b += `<path d="M${x} ${y} L${x + 24} ${y - 26} L${x + 48} ${y} Z" fill="#E8DCC0" stroke="#8C7A5C"/><path d="M${x + 24} ${y - 26} L${x + 24} ${y}" stroke="#8C7A5C"/>`; }
-  b += `<rect x="0" y="${f1(gy - 76)}" width="${W}" height="6" fill="#6A5230"/>`;
-  for (let i = 0; i < 40; i++) b += `<rect x="${i * W / 40}" y="${f1(gy - 88)}" width="${W / 60}" height="14" fill="#7A5A34"/>`;
-  b += `<rect x="0" y="${gy}" width="${W}" height="${H - gy}" fill="#6E6A42"/>`;
-  const tx = MOB ? W * .27 : W * .32, S = MOB ? 2.5 : 2.9;
-  b += `<rect x="${f1(tx - 50)}" y="${f1(gy - 26)}" width="100" height="26" fill="#CFC2A4" stroke="#7A6A4A"/><rect x="${f1(tx - 58)}" y="${f1(gy - 8)}" width="116" height="8" fill="#B8AA8C"/>`;
-  [tx - 64, tx + 66].forEach((x, i) => { b += `<g transform="translate(${f1(x)} ${gy}) scale(${f1(S * .7)})"><path d="M0 0 L0 -86" stroke="#5A3A22" stroke-width="2"/><path d="M-8 -90 C-3 -96 10 -96 14 -90 C9 -88 6 -86 3 -84 C0 -86 -4 -88 -8 -90 Z" fill="url(#${id}cu)"/><rect x="-6" y="-80" width="16" height="12" fill="#9E2A22" stroke="#D4AE55" stroke-width=".6"/></g>`; });
-  const legi = (x) => `<g transform="translate(${f1(x)} ${gy}) scale(${f1(S * .78)})"><path d="M-6 -24 L6 -24 L5 -10 L-5 -10 Z" fill="#B8342A"/><path d="M-6 -24 L6 -24 L6 -17 L-6 -17 Z" fill="#8C8A80"/><path d="M-4 -10 L-6 0 L-2 0 L0 -7 L2 0 L6 0 L4 -10 Z" fill="#3A2A20"/><circle cy="-28" r="4.2" fill="#C8956C"/><path d="M-5 -30 C-5 -36 5 -36 5 -30 L6 -28 L-6 -28 Z" fill="#9A9890"/><path d="M0 -36 C-4 -41 -1 -44 3 -42" stroke="#B8200E" stroke-width="2.4" fill="none"/><rect x="-13" y="-25" width="9" height="18" rx="2.5" fill="#9E2A22" stroke="#4A1008" stroke-width=".6"/><path d="M6 -34 L9 4" stroke="#6A5A48" stroke-width="1.2"/></g>`;
-  b += legi(tx - (MOB ? 78 : 118)) + legi(tx + (MOB ? 62 : 104));
-  for (let i = 0; i < (MOB ? 8 : 14); i++) b += `<g opacity=".75" transform="translate(${f1(20 + i * (W - 40) / (MOB ? 8 : 14))} ${f1(gy - 58)}) scale(.8)">${legi(0).replace(/translate\([^)]*\) scale\([^)]*\)/, 'translate(0 0) scale(1.1)')}</g>`;
-  b += `<g transform="translate(${f1(tx)} ${f1(gy - 26)}) scale(${S})"><path d="M-10 -1 L10 -1 L9 -14 L-9 -14 Z" fill="#6A4A2A"/><path d="M-9 -1 L-12 0 M9 -1 L12 0" stroke="#E6C35C" stroke-width="1.2"/>`
-    + `<path d="M-8 -48 C-17 -36 -20 -18 -16 -1 L-8 -1 C-10 -18 -8 -34 -3 -46 Z" fill="#9E1A10"/><path d="M-7 -16 L8 -16 L14 -15 L16 -2 L12 -2 L10 -12 L-6 -12 Z" fill="#9E2A22"/><path d="M12 -2 L13 0 L17 0 L16 -2 Z" fill="#6B2A1E"/>${[-5, -2.4, .2, 2.8, 5.4].map(x => `<rect x="${x}" y="-18" width="2.2" height="7" rx=".6" fill="#8C6420"/>`).join('')}`
-    + `<path d="M-7 -46 C-8 -38 -7.4 -28 -6 -18 L7.6 -18 C8.8 -28 9.4 -38 8 -46 Z" fill="url(#${id}cu)" stroke="#6B4A1E" stroke-width=".6"/><path d="M-7.4 -46 C-4 -48 4 -48 8.4 -46 L8 -44 C4 -45.2 -4 -45.2 -7 -44 Z" fill="#B8200E"/><path d="M7 -42 C12 -38 15 -32 16 -28" stroke="#9E2A22" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M16 -28 C18 -27 20 -27.4 21.6 -28.4" stroke="#C8956C" stroke-width="2.4" stroke-linecap="round" fill="none"/>`
-    + `<g transform="translate(.9 -49) scale(.31)">${headCaesar(id)}</g></g>`;
-  const vx = MOB ? W * .7 : W * .62, VS = MOB ? 2.6 : 3.0;
-  const vHead = `<g transform="translate(.6 -63) scale(.33)">${headVerc(id)}</g>`;
-  const cloak = `<path d="M-9 -60 C-16 -46 -18 -28 -16 -8 L-8 -12 C-10 -30 -8 -46 -4 -58 Z" fill="url(#${id}plaid)" stroke="#2A3A2A" stroke-width=".6"/>`;
-  const mail = `<path d="M-8 -60 C-10 -48 -10 -36 -7 -26 L8 -26 C10 -36 10 -48 8 -60 Z" fill="#8C8C84" stroke="#4A4A44" stroke-width=".6"/><path d="M-7 -56 L7 -56 M-7.6 -50 L7.6 -50 M-7.8 -44 L7.8 -44 M-7.6 -38 L7.6 -38 M-7 -32 L7 -32" stroke="#6A6A64" stroke-width=".5" stroke-dasharray="1 1"/><path d="M-8 -30 L8 -30" stroke="#8A5A2A" stroke-width="2"/>`;
-  const standV = `<g><ellipse cy="1" rx="16" ry="3" fill="#000" opacity=".35"/><path d="M-5 -26 L-7 0 L-2 0 L0 -18 L2 0 L7 0 L5 -26 Z" fill="#5A4A34"/><path d="M-6.6 -8 L-2.4 -8 M2.4 -8 L6.6 -8 M-6.8 -14 L-2 -14 M2 -14 L6.4 -14" stroke="#8A6A3A" stroke-width=".8"/>${mail}${cloak}<path d="M-6 -58 C-9 -50 -9 -44 -8 -38" stroke="#C8956C" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M6.6 -57 C10 -52 11 -46 10.4 -40" stroke="#C8956C" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M8.6 -52 l3 0" stroke="#E6C35C" stroke-width="1.6"/>${vHead}</g>`;
-  const kneelV = `<g><ellipse cx="-1" cy="1" rx="22" ry="3" fill="#000" opacity=".35"/>`
-    + `<g transform="translate(0 12)"><path d="M-6 -52 C-14 -40 -18 -26 -22 -13 L-8 -13 C-8 -24 -6 -36 -1 -48 Z" fill="url(#${id}plaid)" stroke="#2A3A2A" stroke-width=".6"/></g>`
-    + `<path d="M-3 -15 C-5 -10 -6 -6 -6 -2 L-1 -1 C0 -5 1 -10 2 -14 Z" fill="#5A4A34"/><path d="M-6 -4 C-10 -3 -15 -2 -19 -2 L-19 1 L-2 1 Z" fill="#5A4A34"/><path d="M-19 -1 L-22 0 L-22 2 L-18 2 Z" fill="#6A4A2A"/>`
-    + `<g transform="translate(0 12)"><g transform="translate(0 -3.1) scale(1 .88)">${mail}</g></g>`
-    + `<path d="M0 -17 C5 -18 10 -17 13 -15 L14 -1 L10 -1 L10 -11 C7 -12 3 -12 -1 -11 Z" fill="#5A4A34"/><path d="M10 -1 L17 -1 L17 1 L10 1 Z" fill="#6A4A2A"/><path d="M10 -6 L14 -6" stroke="#8A6A3A" stroke-width=".8"/>`
-    + `<g transform="translate(0 12)"><path d="M3.6 -50 C7 -44 10 -36 12 -30" stroke="#C8956C" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M-3 -49 C0 -42 5 -35 9 -31" stroke="#C8956C" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M12 -30 l2.6 2 M9 -31 l3 1.8" stroke="#C8956C" stroke-width="2.2" stroke-linecap="round"/><path d="M5.8 -45 l3 -.6" stroke="#E6C35C" stroke-width="1.6"/>`
-    + `<g transform="translate(1.6 -57) rotate(22) translate(-1 5) scale(.33)">${headVerc(id)}</g></g></g>`;
-  b += `<g class="beat" style="animation-delay:11.3s;animation-duration:1.6s"><g transform="translate(${f1(vx)} ${gy}) scale(${f1(-VS)} ${VS})">${standV}</g></g>`;
-  b += `<g class="pop" style="animation-delay:12.75s"><g transform="translate(${f1(vx)} ${gy}) scale(${f1(-VS)} ${VS})">${kneelV}</g></g>`;
-  const swX = vx - 11 * VS, swY = gy - 40 * VS, swL = 36 * VS * .55;
-  b += `<g style="--fx:${f1(tx + (MOB ? 58 : 80) - swX)}px;--fy:${f1(gy - 3 - swY)}px;--fr:-94deg;${an('fall', .7, 12.2, 'cubic-bezier(.4,.1,.6,1)')};transform-box:fill-box;transform-origin:center"><path d="M${f1(swX)} ${f1(swY - swL / 2)} l0 ${f1(swL)}" stroke="#D8D8D0" stroke-width="${f1(1.6 * VS * .6)}" stroke-linecap="round"/><path d="M${f1(swX - 4 * VS * .5)} ${f1(swY + swL * .28)} l${f1(8 * VS * .5)} 0" stroke="#8C6420" stroke-width="3"/><path d="M${f1(swX)} ${f1(swY + swL * .28)} l0 ${f1(6 * VS * .5)}" stroke="#5A3A1A" stroke-width="3"/><circle cx="${f1(swX)}" cy="${f1(swY + swL * .28 + 7 * VS * .5)}" r="2.6" fill="#E6C35C"/></g>`;
-  const shX = vx + 9 * VS, shY = gy - 34 * VS;
-  b += `<g style="--fx:${f1(tx + (MOB ? 96 : 128) - shX)}px;--fy:${f1(gy - 5 - shY)}px;--fr:-84deg;${an('fall', .85, 12.35, 'cubic-bezier(.4,.1,.6,1)')};transform-box:fill-box;transform-origin:center"><ellipse cx="${f1(shX)}" cy="${f1(shY)}" rx="${f1(9 * VS * .5)}" ry="${f1(22 * VS * .5)}" fill="#3E6A4A" stroke="#E6C35C" stroke-width="2"/><path d="M${f1(shX)} ${f1(shY - 20 * VS * .5)} L${f1(shX)} ${f1(shY + 20 * VS * .5)}" stroke="#E6C35C" stroke-width="1.6"/><circle cx="${f1(shX)}" cy="${f1(shY)}" r="${f1(3.6 * VS * .5)}" fill="#C99A3A" stroke="#6B4A1E"/></g>`;
-  const mr = MOB ? 28 : 34, mY = MOB ? 124 : 106, med = (x, key, nm, col, dl) => `<g class="pop" style="animation-delay:${dl}s"><circle cx="${f1(x)}" cy="${mY}" r="${mr + 5}" fill="url(#${id}cu)"/><circle cx="${f1(x)}" cy="${mY}" r="${mr + 1.5}" fill="#1A0C08"/><use href="#fg-face-${key}" transform="translate(${f1(x - mr)} ${mY - mr}) scale(${f1(2 * mr / 180 * 1000) / 1000})" clip-path="url(#${id}medc)"/><text x="${f1(x)}" y="${f1(mY + mr + F(19))}" text-anchor="middle" fill="${col}" style="${CAP};font-size:${F(MOB ? 12.5 : 14.5)}px;font-weight:700;paint-order:stroke;stroke:#F3E6CC;stroke-width:3px">${nm}</text></g>`;
-  const bP = painted('alesia', MOB ? [[0, .24, .45, 1], [55, .5, .55, 1], [100, .74, .45, 1]] : [[0, .5, .5, 1], [100, .52, .56, 1.12]], 9, { delay: 11.3 });
-  b += `<defs><clipPath id="${id}medc" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>` + med(MOB ? W * .14 : W * .1, 'cesare', 'Cesare', '#8E1B24', 11.5) + med(MOB ? W * .86 : W * .9, 'vercingetorige', 'Vercingetorige', '#1E4A6E', 11.8);
-  b = bP;
-  let s = d + `<clipPath id="${id}ca"><rect x="0" y="${MOB ? 78 : 58}" width="${W}" height="${H}"/></clipPath><g class="act" style="animation-delay:0s;animation-duration:13.6s"><g clip-path="url(#${id}ca)">${a}</g></g><g class="act last" style="animation-delay:13.3s">${shiftSvg(b, 2)}</g>`;
-  const beats = MOB ? [[.3, 2.2, 'Estate 52: Vercingetorige si chiude ad Alesia con 80.000 uomini'], [2.5, 2.1, 'Cesare la stringe con due anelli di fortificazioni'], [4.6, 1.9, 'Arriva un enorme esercito gallico di soccorso'], [6.5, 2.2, 'L\'assalto finale: i Galli attaccano da dentro e da fuori'], [8.7, 2.3, 'Cesare accorre col mantello rosso, la cavalleria li prende alle spalle'], [11.0, 2.3, 'Vista la rotta, gli assediati rientrano in città'], [13.3, 2.2, 'Vercingetorige depone le armi ai piedi di Cesare'], [15.5, 99, 'Sarà ucciso a Roma nel 46, dopo il trionfo']] :
-    [[.3, 2.2, 'Estate 52: Vercingetorige si chiude ad Alesia con 80.000 uomini'], [2.5, 2.1, 'Cesare la stringe con due anelli di fortificazioni, verso la città e verso l\'esterno'], [4.6, 1.9, 'Arriva l\'esercito gallico di soccorso: 250.000 uomini secondo Cesare'], [6.5, 2.2, 'L\'assalto finale: i Galli attaccano insieme da dentro e da fuori'], [8.7, 2.3, 'Cesare accorre col mantello rosso; la cavalleria piomba alle spalle dei Galli'], [11.0, 2.3, 'Vista la rotta dei soccorsi, gli assediati abbandonano l\'assalto e rientrano in città'], [13.3, 2.2, 'Il giorno dopo Vercingetorige depone le armi ai piedi di Cesare'], [15.5, 99, 'Sarà condotto a Roma e ucciso nel 46, dopo il trionfo di Cesare']];
-  const bh = MOB ? 58 : 44;
-  s += `<rect x="0" y="${H - bh}" width="${W}" height="${bh}" fill="#0A0808" opacity=".82"/><rect x="0" y="${H - bh}" width="${W}" height="1.5" fill="#A87B2A" opacity=".8"/>`;
-  beats.forEach((q, i) => { const L = MOB ? wrapT(q[2], 40) : [q[2]]; L.forEach((l, j) => { s += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${q[0]}s;animation-duration:${q[1]}s;${CAP};font-size:${F(MOB ? 11 : 14)}px;font-weight:700">${l}</text>`; }); });
-  s += `<rect x="0" y="0" width="${W}" height="${MOB ? 78 : 58}" fill="#0A0808" opacity=".5"/><text x="${MOB ? 16 : 26}" y="${MOB ? 32 : 36}" fill="#F1D99A" style="${CAP};font-size:${F(MOB ? 15 : 19)}px;font-weight:700">L'assedio di Alesia</text><text x="${MOB ? 16 : 26}" y="${MOB ? f1(32 + F(16)) : 54}" fill="#E8DCC8" style="font-size:${F(MOB ? 10 : 12)}px">settembre 52 a.C.</text>`;
+/* ================= CAMPI DI BATTAGLIA SUL TERRENO ================= */
+const GR = 111320;
+/* linea morbida fra punti lon/lat, proiettata passo per passo perché segua i rilievi */
+function suolo(S, lls, chiusa) {
+  const n = lls.length, g = i => chiusa ? lls[(i + n) % n] : lls[Math.min(n - 1, Math.max(0, i))], O = []; let km = 0, u = null;
+  for (let i = 0; i < (chiusa ? n : n - 1); i++) for (let k = 0; k < 8; k++) { const t = k / 8, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)], q = [0, 1].map(z => .5 * (2 * b[z] + (c[z] - a[z]) * t + (2 * a[z] - 5 * b[z] + 4 * c[z] - d[z]) * t * t + (3 * b[z] - a[z] - 3 * c[z] + d[z]) * t * t * t)); if (u) km += Math.hypot((q[0] - u[0]) * Math.cos(q[1] * Math.PI / 180), q[1] - u[1]) * GR / 1000; u = q; O.push(pt(S.m, q)); }
+  if (!chiusa) O.push(pt(S.m, lls[n - 1]));
+  O.km = km; return O;
+}
+const ph = (S, ll, h) => { const p = P[S.m](ll, h); return [f1(p[0]), f1(p[1])]; };
+const muovi = (c, x, y, rot) => { const r = rot * Math.PI / 180; return [c[0] + (x * Math.cos(r) - y * Math.sin(r)) / GR / Math.cos(c[1] * Math.PI / 180), c[1] + (x * Math.sin(r) + y * Math.cos(r)) / GR]; };
+/* seconda immagine della stessa veduta che compare in dissolvenza (le opere costruite) */
+function Strato(S, k, delay, dur) { S.strati = (S.strati || '') + `<g class="conq" style="animation-delay:${delay}s;animation-duration:${dur}s"><use href="#fg-pt-m_${k}_${MOB ? 'm' : 'd'}"/></g>`; }
+/* soldatini: un tracciato solo di punti, ridisegnato quattro volte (ombra, corpo, scudo, elmo) */
+let TRN = 0;
+function omini(pts, col, o = {}) {
+  const id = 'fgom' + (TRN++) + (MOB ? 'm' : 'd'), z = (o.z || 1) * (MOB ? 1.05 : 1), cav = o.cav; let d = '', u = [0, 0];
+  pts.sort((a, b) => a[1] - b[1]).forEach((p, i) => { const x = f1(p[0] - u[0]), y = f1(p[1] - u[1]); d += i ? `m${x} ${y}h0` : `M${f1(p[0])} ${f1(p[1])}h0`; u = i ? [u[0] + x, u[1] + y] : [f1(p[0]), f1(p[1])]; });
+  const L = (dx, dy, c, w, op) => `<use href="#${id}" transform="translate(${f1(dx * z)} ${f1(dy * z)})" stroke="${c}" stroke-width="${f1(w * z)}"${op ? ` stroke-opacity="${op}"` : ''}/>`;
+  return `<defs><path id="${id}" d="${d}"/></defs><g fill="none" stroke-linecap="round">${L(1.5, 1, '#050302', cav ? 4 : 2.8, .5)}${cav ? L(-.9, .1, '#4A3020', 2.5) + L(.9, 0, '#5E3E28', 2.5) : L(0, 0, '#2A1C14', 2.7)}${L(0, cav ? -1.9 : -.6, col, cav ? 2 : 2.3)}${L(.1, cav ? -3.6 : -2.3, o.elmo || '#E8D6A8', 1.25)}</g>`;
+}
+function insegna(p, col, h = 13, w = 7) { const z = MOB ? 1.1 : 1; h *= z; w *= z; return `<path d="M${p[0]} ${p[1]}V${f1(p[1] - h)}" stroke="#120E0C" stroke-width="2.4" stroke-linecap="round"/><path d="M${p[0]} ${p[1]}V${f1(p[1] - h)}" stroke="#E6C988" stroke-width="1" stroke-linecap="round"/><path d="M${p[0]} ${f1(p[1] - h)}q${f1(w * .3)} -1.4 ${f1(w * .55)} -.2t${f1(w * .5)} -.4l-.9 ${f1(h * .23)} .9 ${f1(h * .22)}q${f1(-w * .3)} 1.2 ${f1(-w * .55)} .3t${f1(-w * .5)} .3z" fill="${col}" stroke="#120E0C" stroke-width=".7"/>`; }
+function Vessillo(S, ll, col, delay, h = 19) { const p = pt(S.m, ll); S.marks += `<g class="pop" style="animation-delay:${delay}s">${insegna(p, col, h, h * .62)}</g>`; S.obs.push([p[0] + 5, p[1] - h * .8, 8]); }
+/* sposta e, se serve, fa svanire un gruppo: a = arrivo lon/lat, da = quando parte */
+function marcia(S, g, c, o) { if (!o.al) return g; const p = pt(S.m, c), q = pt(S.m, o.al), n = 'fgtr' + (TRN++) + (MOB ? 'm' : 'd'); return `<style>@keyframes ${n}{to{transform:translate(${f1(q[0] - p[0])}px,${f1(q[1] - p[1])}px)${o.via ? ';opacity:0' : ''}}}</style><g style="animation-name:${n};animation-timing-function:ease-in-out;animation-fill-mode:both;animation-delay:${o.da}s;animation-duration:${o.dur || 1.6}s">${g}</g>`; }
+/* schiera di nx per ny coorti, ognuna di u per v uomini */
+function Schiera(S, c, nx, ny, col, delay, o = {}) {
+  const [u, v] = o.uomini || [7, 3], a = o.a || 38, b = o.b || 44, gx = u * a + (o.gx || 60), gy = v * b + (o.gy || 60), rot = o.rot || 0, pts = [], ins = []; let sd = 7 + TRN; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647 - .5, sc = o.sparsi || .14;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const X = (i - (nx - 1) / 2) * gx, Y = (j - (ny - 1) / 2) * gy; for (let q = 0; q < v; q++) for (let w = 0; w < u; w++) pts.push(pt(S.m, muovi(c, X + (w - (u - 1) / 2 + R() * sc) * a, Y + (q - (v - 1) / 2 + R() * sc) * b, rot))); const p = pt(S.m, muovi(c, X, Y, rot)); if (!o.muta) S.obs.push([p[0], p[1], 8]); if ((i + j * 2) % 3 === 0) ins.push(p); }
+  if (o.fuori) { const PL = o.fuori.map(q => pt(S.m, q)), inn = p => { let c = false; for (let i = 0, j = PL.length - 1; i < PL.length; j = i++) if ((PL[i][1] > p[1]) !== (PL[j][1] > p[1]) && p[0] < (PL[j][0] - PL[i][0]) * (p[1] - PL[i][1]) / (PL[j][1] - PL[i][1]) + PL[i][0]) c = !c; return c; }, z = pt(S.m, c), T = [c, o.al, o.poi && o.poi.al].filter(Boolean).map(q => pt(S.m, q)); let ko = 0; for (let i = 0; i < T.length; i++) for (let t = 0; t <= 1; t += .1) { const a = T[Math.max(0, i - 1)], b = T[i]; pts.forEach(w => { if (inn([w[0] + a[0] + (b[0] - a[0]) * t - z[0], w[1] + a[1] + (b[1] - a[1]) * t - z[1]])) ko++; }); } console.error(`  ${ko ? '! DENTRO LE MURA' : 'mura ok'} (${S.m}${MOB ? '-m' : '-d'}): ${ko}`); }
+  const g = omini(pts, col, o) + (o.senza ? '' : ins.map(p => insegna(p, col, 9, 5)).join(''));
+  let m = marcia(S, g, c, o); if (o.poi) m = marcia(S, m, o.al, o.poi); // o.poi: secondo movimento, dal punto d'arrivo del primo
+  S.lines += `<g class="pop" style="animation-delay:${delay}s">${m}</g>`;
+}
+/* colonna in marcia: piccole unità in fila che seguono il percorso punto per punto, non in linea retta.
+   o.da, o.dur: partenza e durata; o.capo: chi la guida (insegna più grande col nome); o.dentro/o.fuori: recinti da non attraversare */
+function Colonna(S, rotta, n, passo, col, delay, o = {}) {
+  const Q = [[rotta[0], 0]]; for (let i = 1; i < rotta.length; i++) { const a = rotta[i - 1], b = rotta[i]; Q.push([b, Q[i - 1][1] + Math.hypot((b[0] - a[0]) * Math.cos(a[1] * Math.PI / 180), b[1] - a[1]) * GR]); }
+  const L = Q[Q.length - 1][1], at = d => { d = Math.min(L, Math.max(0, d)); let i = 1; while (i < Q.length - 1 && Q[i][1] < d) i++; const a = Q[i - 1], b = Q[i], t = (d - a[1]) / (b[1] - a[1]); return { ll: [a[0][0] + (b[0][0] - a[0][0]) * t, a[0][1] + (b[0][1] - a[0][1]) * t], r: Math.atan2(b[0][1] - a[0][1], (b[0][0] - a[0][0]) * Math.cos(a[0][1] * Math.PI / 180)) * 180 / Math.PI }; };
+  const [u, v] = o.uomini || [5, 3], a = o.a || 32, corsa = L - passo * (n - 1), PS = o.passi && o.passi.map(([d, u, r]) => [d - o.passi[0][0], u, 1 - r / corsa]), K = o.torna || PS ? 30 : 14, DT = PS ? PS[PS.length - 1][0] + PS[PS.length - 1][1] : o.torna ? o.torna.da + o.torna.dur - o.da : o.dur, es = t => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, av = t => PS ? PS.reduce((e, [d, u, f], i) => e + (f - (i ? PS[i - 1][2] : 0)) * es((t * DT - d) / u), 0) : es(t * DT / o.dur) - (o.torna ? es((t * DT - o.torna.da + o.da) / o.torna.dur) : 0); let g = '', ko = 0, tot = 0; // o.torna: {da, dur} per rifare la strada al contrario; o.passi: [[da, dur, metri che restano]] per fermarsi lungo la strada
+  const poly = (o.dentro ? [[o.dentro, true]] : []).concat(o.fuori ? [[o.fuori, false]] : []).map(([l, d]) => [l.map(q => pt(S.m, q)), d]);
+  const inn = (p, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > p[1]) !== (P[j][1] > p[1]) && p[0] < (P[j][0] - P[i][0]) * (p[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; };
+  for (let q = 0; q < n; q++) {
+    const s0 = passo * (n - 1 - q), A = at(s0), p0 = pt(S.m, A.ll), pts = [], nm = 'fgco' + (TRN++) + (MOB ? 'm' : 'd');
+    for (let i = 0; i < u; i++) for (let j = 0; j < v; j++) pts.push(pt(S.m, muovi(A.ll, (i - (u - 1) / 2) * a, (j - (v - 1) / 2) * a * 1.1, A.r)));
+    const kf = [...Array(K + 1)].map((_, i) => { const t = i / K, e = av(t), P = pt(S.m, at(s0 + corsa * e).ll), dx = f1(P[0] - p0[0]), dy = f1(P[1] - p0[1]); pts.forEach(w => poly.forEach(([l, d]) => { tot++; if (inn([w[0] + dx, w[1] + dy], l) !== d) ko++; })); return `${f1(t * 100)}%{transform:translate(${dx}px,${dy}px)}`; }).join('');
+    const capo = o.capo && q === 0, txt = capo ? `<text x="${f1(p0[0] + 13)}" y="${f1(p0[1] - 17)}" font-size="${MOB ? 13.5 : 12.5}" font-weight="700" fill="${o.capoCol || '#FFE3A6'}" stroke="#120E0C" stroke-width="3.4" stroke-linejoin="round" style="paint-order:stroke;font-family:var(--serif)">${o.capo}</text>${o.nota ? `<g class="act tmp" style="animation-delay:${delay}s;animation-duration:${f1(o.da - delay)}s"><text x="${f1(p0[0] - 16)}" y="${f1(p0[1] + 21)}" text-anchor="middle" font-size="${MOB ? 12.5 : 13}" font-style="italic" font-weight="600" fill="#FFE3A6" stroke="#120E0C" stroke-width="3.4" stroke-linejoin="round" style="paint-order:stroke;font-family:var(--serif)">${o.nota}</text></g>` : ''}` : '';
+    g = `<g style="animation-name:${nm};animation-timing-function:linear;animation-fill-mode:both;animation-delay:${o.da}s;animation-duration:${f1(DT)}s"><style>@keyframes ${nm}{${kf}}</style>${capo ? `<ellipse cx="${p0[0]}" cy="${p0[1]}" rx="9" ry="4.6" fill="#D6B067" fill-opacity=".35" stroke="#FFE3A6" stroke-width="1.2"/>` : ''}${omini(pts, col, o)}${capo ? insegna(p0, '#B3122A', 25, 15) + txt : q % 2 ? insegna(p0, col, 10, 6) : ''}</g>` + g;
+  }
+  if (poly.length) console.error(`  ${ko ? '! FUORI DAL CORRIDOIO' : 'corridoio ok'} (${S.m}${MOB ? '-m' : '-d'} ${o.capo || (o.cav ? 'cavalleria' : 'colonna')}): ${ko} di ${tot}`);
+  S.marks += `<g class="pop" style="animation-delay:${delay}s">${g}</g>`;
+}
+/* uomini lungo una linea (difensori sul vallo) */
+function Presidio(S, lls, passo, col, delay, aperto) { const Q = suolo(S, lls, !aperto), pts = []; let r = 0; for (let i = 0; i < Q.length - (aperto ? 1 : 0); i++) { const a = Q[i], b = Q[(i + 1) % Q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); while (r < l) { pts.push([a[0] + (b[0] - a[0]) * r / l, a[1] + (b[1] - a[1]) * r / l - 1.6]); r += passo; } r -= l; } S.under += `<g class="pop" style="animation-delay:${delay}s">${omini(pts, col, { z: .8 })}</g>`; addObsLine(S, Q, 4); console.error('  vallo', Q.km.toFixed(1), 'km'); }
+/* fumo e fuoco di un campo preso o di una nave che brucia */
+function Fumo(S, ll, delay, o = {}) {
+  const p = pt(S.m, ll), z = (o.z || 1) * (MOB ? 1.05 : 1); let s = '';
+  for (let i = 0; i < 8; i++) { const t = i / 7; s += `<circle class="conq" cx="${f1(p[0] + (3 + 30 * t * t + (i % 2 ? 3 : -2)) * z)}" cy="${f1(p[1] - (4 + 50 * t) * z)}" r="${f1((5 + 13 * t) * z)}" fill="url(#fg-fumo)" style="animation-delay:${(delay + i * .16).toFixed(2)}s;animation-duration:1.4s"/>`; }
+  s += `<g class="pop" style="animation-delay:${delay}s"><ellipse cx="${p[0]}" cy="${p[1]}" rx="${f1(17 * z)}" ry="${f1(10 * z)}" fill="url(#fg-brace)"/>${[-6, 0, 5].map((x, i) => `<path class="flick2" d="M${f1(p[0] + (x - 3) * z)} ${f1(p[1] + 2)}q${f1(-1.6 * z)} ${f1(-5 * z)} ${f1(2.4 * z)} ${f1((-10 - i % 2 * 4) * z)}q${f1(.6 * z)} ${f1(4 * z)} ${f1(2.6 * z)} ${f1(5 * z)}q${f1(1.8 * z)} ${f1(3 * z)} ${f1(-.6 * z)} ${f1(6 * z)}z" fill="#FFB347" stroke="#E0531E" stroke-width=".8"/>`).join('')}</g>`;
+  S.marks += s;
+}
+/* polvere dello scontro */
+function Mischia(S, ll, delay, o = {}) { const p = pt(S.m, ll), z = (o.z || 1); let s = ''; for (let i = 0; i < 6; i++) { const a = i * 1.05; s += `<ellipse class="conq" cx="${f1(p[0] + Math.cos(a) * 15 * z)}" cy="${f1(p[1] + Math.sin(a) * 6 * z - 3)}" rx="${f1(17 * z)}" ry="${f1(9 * z)}" fill="url(#fg-polvere)" style="animation-delay:${(delay + i * .1).toFixed(2)}s;animation-duration:.9s"/>`; } S.lines += s; }
+/* galee: scafo in prospettiva, remi, scia; torre per le navi pesanti, vela per chi fugge */
+function Galee(S, navi, col, delay, o = {}) {
+  const L = o.L || 900, B0 = L * .1, Hd = L * .085, k = { scia: '', omb: '', remi: '', fianco: '', ponte: '', riga: '', prua: '', vela: '', albero: '', torre: '', sv: '' }, F1 = a => a.map(p => p.join(' ')).join('L');
+  navi.forEach(([c, rot]) => {
+    const at = (x, y, h) => ph(S, muovi(c, x, y, rot), h), be = t => B0 * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t), 2.4)), .62), hh = t => Hd * (1 + (t < -.55 ? 1.9 * Math.pow((-t - .55) / .45, 2) : t > .7 ? .9 * Math.pow((t - .7) / .3, 2) : 0)), T = [...Array(13)].map((_, i) => -1 + i / 6);
+    const dS = T.map(t => at(t * L / 2, be(t), hh(t))), dD = T.map(t => at(t * L / 2, -be(t), hh(t))), wS = T.map(t => at(t * L * .47, be(t) * .72, 0)), wD = T.map(t => at(t * L * .47, -be(t) * .72, 0));
+    [1, -1].forEach(g => { k.scia += `M${at(L * .52, 0, 0).join(' ')}Q${at(L * .1, g * B0 * 1.5, 0).join(' ')} ${at(-L * .55, g * B0 * 2.3, 0).join(' ')}M${at(-L * .5, g * B0 * .5, 0).join(' ')}Q${at(-L * .8, g * B0 * .8, 0).join(' ')} ${at(-L * 1.15, g * B0 * 1.1, 0).join(' ')}`; });
+    k.omb += `M${F1(wS.map(p => [f1(p[0] + 3), f1(p[1] + 2)]))}L${F1(dD.slice().reverse().map(p => [f1(p[0] + 3), f1(p[1] + 3)]))}Z`;
+    for (let i = 0; i < 9; i++) { const t = -.68 + i * .155; [1, -1].forEach(g => { k.remi += `M${at(t * L / 2, g * be(t), Hd * .55).join(' ')}L${at(t * L / 2 - L * .035, g * (be(t) + B0 * 1.55), 0).join(' ')}`; }); }
+    k.fianco += `M${F1(dS)}L${F1(wS.slice().reverse())}ZM${F1(dD)}L${F1(wD.slice().reverse())}Z`; k.ponte += `M${F1(dS)}L${F1(dD.slice().reverse())}Z`;
+    k.riga += `M${F1(T.map(t => at(t * L / 2, be(t), hh(t) * .72)))}M${F1(T.map(t => at(t * L / 2, -be(t), hh(t) * .72)))}`;
+    const st = at(-L / 2, 0, hh(-1)), st2 = at(-L * .43, 0, hh(-1) * 1.75), rs = at(L * .57, 0, 4); k.prua += `M${st.join(' ')}Q${at(-L * .56, 0, hh(-1) * 1.7).join(' ')} ${st2.join(' ')}M${at(L * .47, 0, Hd * .3).join(' ')}L${rs.join(' ')}`;
+    if (o.torre) { const w = B0 * .75, x0 = L * .14, h0 = Hd, h1 = Hd * 2.9, q = [[x0 - w, -w], [x0 + w, -w], [x0 + w, w], [x0 - w, w]], lo = q.map(p => at(p[0], p[1], h0)), hi = q.map(p => at(p[0], p[1], h1)); for (let i = 0; i < 4; i++) { const n = (i + 1) % 4; k.torre += `M${F1([lo[i], lo[n], hi[n], hi[i]])}Z`; } k.sv += `M${F1(hi)}Z`; }
+    if (o.vela) { const x = L * .06, b = L * .19, h0 = L * .17, h1 = L * .52, c1 = at(x, -b, h1), c2 = at(x, b, h1), c3 = at(x + L * .05, b * .92, h0), c4 = at(x + L * .05, -b * .92, h0); k.albero += `M${at(x, 0, Hd).join(' ')}L${at(x, 0, h1 * 1.1).join(' ')}M${at(x, -b * 1.1, h1).join(' ')}L${at(x, b * 1.1, h1).join(' ')}`; k.vela += `M${c1.join(' ')}L${c2.join(' ')}Q${at(x + L * .15, b * 1.02, (h0 + h1) / 2).join(' ')} ${c3.join(' ')}L${c4.join(' ')}Q${at(x + L * .15, -b * 1.02, (h0 + h1) / 2).join(' ')} ${c1.join(' ')}Z`; }
+    if (!o.solo) { const p = pt(S.m, c); S.obs.push([p[0], p[1], o.vela ? 13 : 9]); }
+  });
+  const mossa = g => { if (!o.al) return g; const m = marcia(S, g, p0, { al: o.al, da: o.da, dur: o.poi || o.da_ ? o.durA || 2 : o.dur, via: o.via }); return o.poi ? marcia(S, m, o.al, o.poi) : m; };
+  const p0 = navi[Math.floor(navi.length / 2)][0], g = `<g stroke-linejoin="round" stroke-linecap="round"><path d="${k.scia}" fill="none" stroke="#DDF0EE" stroke-width="2.6" stroke-opacity=".13"/><path d="${k.scia}" fill="none" stroke="#DDF0EE" stroke-width=".8" stroke-opacity=".5"/><path d="${k.omb}" fill="#02080B" fill-opacity=".5"/><path d="${k.remi}" stroke="#D9C39A" stroke-width=".75" stroke-opacity=".9" fill="none"/><path d="${k.fianco}" fill="#4A2F1C" stroke="#1A0F08" stroke-width=".5"/><path d="${k.ponte}" fill="${o.legno || '#A07A4C'}" stroke="#1A0F08" stroke-width=".5"/><path d="${k.riga}" fill="none" stroke="${col}" stroke-width="${MOB ? 1.7 : 1.9}"/><path d="${k.prua}" fill="none" stroke="#E6BE6A" stroke-width="1.5"/>`
+    + (k.torre ? `<path d="${k.torre}" fill="#7A5634" stroke="#1A0F08" stroke-width=".5"/><path d="${k.sv}" fill="${col}" stroke="#1A0F08" stroke-width=".5"/>` : '') + (k.vela ? `<path d="${k.albero}" stroke="#D9C39A" stroke-width="1.1" fill="none"/><path d="${k.vela}" fill="${o.vela}" stroke="#1A0F08" stroke-width=".6"/>` : '') + '</g>';
+  if (o.solo) return g; // solo il disegno, per Squadra()
+  S.lines += `<g class="pop" style="animation-delay:${delay}s">${o.da_ ? (() => { const p = pt(S.m, p0), q = pt(S.m, o.da_), n = 'fgnv' + (TRN++) + (MOB ? 'm' : 'd'); return `<style>@keyframes ${n}{from{transform:translate(${f1(q[0] - p[0])}px,${f1(q[1] - p[1])}px)}to{transform:none}}</style><g style="animation-name:${n};animation-timing-function:cubic-bezier(.3,.1,.3,1);animation-fill-mode:both;animation-delay:${o.del}s;animation-duration:${o.dur || 2}s">${mossa(g)}</g>`; })() : mossa(g)}</g>`;
+}
+/* squadra in navigazione: ogni nave segue la rotta curva e cambia disegno mentre vira, così non taglia mai in linea retta.
+   ordine: [distacco dal capofila, scarto laterale] in metri. Le prue sono disegnate una volta sola e riusate da tutte le navi */
+function Squadra(S, rotta, ordine, col, delay, o = {}) {
+  const n = rotta.length, g = i => rotta[Math.min(n - 1, Math.max(0, i))], C = [];
+  for (let i = 0; i < n - 1; i++) for (let k = 0; k < 12; k++) { const t = k / 12, [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; C.push([0, 1].map(z => .5 * (2 * b[z] + (c[z] - a[z]) * t + (2 * a[z] - 5 * b[z] + 4 * c[z] - d[z]) * t * t + (3 * b[z] - a[z] - 3 * c[z] + d[z]) * t * t * t))); }
+  C.push(rotta[n - 1]); const kx = Math.cos(rotta[0][1] * Math.PI / 180), Q = [0]; for (let i = 1; i < C.length; i++) Q.push(Q[i - 1] + Math.hypot((C[i][0] - C[i - 1][0]) * kx, C[i][1] - C[i - 1][1]) * GR);
+  const L = Q[Q.length - 1], at = d => { d = Math.min(L, Math.max(0, d)); let i = 1; while (i < Q.length - 1 && Q[i] < d) i++; const a = C[i - 1], b = C[i], t = (d - Q[i - 1]) / (Q[i] - Q[i - 1]); return { ll: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], r: (Math.atan2(b[1] - a[1], (b[0] - a[0]) * kx) * 180 / Math.PI + 360) % 360 }; };
+  const K = 22, mx = Math.max(...ordine.map(q => q[0])), id = 'fgsq' + (TRN++) + (MOB ? 'm' : 'd'), ref = at(L / 2).ll, pr = pt(S.m, ref), larg = ll => P[S.m](muovi(ll, 500, 0, 0))[0] - P[S.m](muovi(ll, -500, 0, 0))[0], z0 = larg(ref);
+  const corsa = ordine.map(([lag, lat]) => [...Array(K + 1)].map((_, i) => { const t = i / K, A = at(mx - lag + (L - mx) * t * t * (3 - 2 * t)), ll = muovi(A.ll, 0, lat, A.r); return { p: P[S.m](ll), z: larg(ll) / z0, r: A.r }; }));
+  const rr = corsa.flat().map(q => q.r), r0 = Math.min(...rr), r1 = Math.max(...rr), nh = Math.max(1, Math.ceil((r1 - r0) / 13) + 1), ih = r => nh < 2 ? 0 : Math.round((r - r0) / (r1 - r0) * (nh - 1));
+  let s = `<defs>${[...Array(nh)].map((_, i) => `<g id="${id}p${i}">${Galee(S, [[ref, nh < 2 ? r0 : r0 + (r1 - r0) * i / (nh - 1)]], col, 0, { ...o, solo: 1 })}</g>`).join('')}</defs>`;
+  corsa.map((c, i) => [c, i]).sort((a, b) => a[0][K >> 1].p[1] - b[0][K >> 1].p[1]).forEach(([c, i]) => {
+    const H = c.map(q => ih(q.r)), pc = k => f1(k / K * 100), an = `animation-timing-function:linear;animation-fill-mode:both;animation-delay:${o.da}s;animation-duration:${o.dur}s`;
+    let k1 = `@keyframes ${id}n${i}{${c.map((q, k) => `${pc(k)}%{transform:translate(${f1(q.p[0])}px,${f1(q.p[1])}px) scale(${q.z.toFixed(3)})}`).join('')}}`, u = '';
+    [...new Set(H)].forEach(h => { const tutto = H.every(v => v === h); if (!tutto) k1 += `@keyframes ${id}n${i}h${h}{${H.map((v, k) => v === h ? `${pc(k)}%{opacity:1}` : k && H[k - 1] === h ? `${pc(k)}%{opacity:1}${f1(k / K * 100 + .1)}%{opacity:0}` : `${pc(k)}%{opacity:0}`).join('')}}`; u += `<use href="#${id}p${h}" x="${-pr[0]}" y="${-pr[1]}"${tutto ? '' : ` style="animation-name:${id}n${i}h${h};${an}"`}/>`; });
+    s += `<style>${k1}</style><g style="animation-name:${id}n${i};${an}">${u}</g>`; if (!o.libera) S.obs.push([c[0].p[0], c[0].p[1], 13]);
+  });
+  S.lines += `<g class="pop" style="animation-delay:${delay}s">${s}</g>`;
+}
+const fila = (c, n, passo, rot, o = {}) => [...Array(n)].map((_, i) => { const t = i - (n - 1) / 2, x = muovi(c, (o.arco || 0) * Math.pow(t / n * 2, 2), t * passo, rot); return [x, rot + (o.ventaglio || 0) * t]; }).sort((a, b) => b[0][1] - a[0][1]);
+function Luogo(S, ll, t, delay, o = {}) { S.labels.push({ til: o.til, t, col: o.col || '#6F6356', d: delay, pri: o.pri || 2, type: 'free', at: pt(S.m, ll), max: o.max || 60, size: o.size || 12, kind: 'it' }); }
+/* didascalie in basso e titolo in alto, comuni a vedute e quadri */
+function righe(beats, bh = MOB ? 58 : 44) {
+  let s = `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
+  beats.forEach((q, i) => { const L = MOB ? wrapT(q[2], 40) : [q[2]]; L.forEach((l, j) => { s += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${q[0]}s;animation-duration:${q[1]}s;font-size:${F(MOB ? 11 : 14)}px;font-weight:500">${l}</text>`; }); });
   return s;
+}
+const testata = (t, sub) => `<rect width="${W}" height="${MOB ? 120 : 130}" fill="url(#fg-vt)"/>${ttl(t, sub)}`;
+const quadro = (key, kf, dur, t, sub, beats) => painted(key, kf, dur) + righe(beats) + testata(t, sub);
+function sceneAlesia() {
+  const S = newScene('alesia'), ROM = CP.ces, GAL = '#2F6A9E', bh = MOB ? 58 : 44;
+  S.top = MOB ? 78 : 90; S.rects.push([0, 0, MOB ? W : 330, MOB ? 74 : 86], [0, H - bh - 6, W, H]);
+  // il luogo
+  Luogo(S, [4.4935, 47.5415], MOB ? 'monte Auxois, 407 m' : 'monte Auxois, 407 m', .9, { max: 34, size: 11, til: MOB ? 8.6 : 0 });
+  Luogo(S, [4.525, 47.514], 'monte di Flavigny', 1.1, { pri: 3 }); Luogo(S, [4.517, 47.560], 'monte di Bussy', 1.2, { pri: 3 });
+  if (!MOB) Luogo(S, [4.447, 47.545], 'piana delle Laumes', 1.3, { pri: 3 });
+  S.labels.push({ t: 'ALESIA', col: '#2B2420', d: .4, pri: 1, type: 'pt', at: pt(S.m, [4.500, 47.5385]), rad: MOB ? 17 : 24, pref: 'N', size: MOB ? 15 : 17 });
+  // le due linee di Cesare (tracciato indicativo, dagli scavi) e i campi
+  const [C1, C2] = OPERE.alesia.linee;
+  Strato(S, 'alesia2', 2.5, 1.7); Presidio(S, C1, MOB ? 7 : 8, ROM, 3.6); Presidio(S, C2, MOB ? 7 : 8, ROM, 3.8);
+  OPERE.alesia.campi.forEach((c, i) => { Vessillo(S, c, ROM, (3.4 + i * .1).toFixed(2), 17); const p = pt(S.m, c); S.obs.push([p[0], p[1], 16]); });
+  S.labels.push({ til: MOB ? 4.7 : 0, t: MOB ? 'verso la città, 16 km' : 'linea verso la città, 16 km', col: '#D9BE8A', d: 2.9, pri: 2, type: 'free', at: pt(S.m, MOB ? [4.513, 47.5235] : [4.520, 47.5245]), max: 60, size: 11.5 }, { til: MOB ? 4.7 : 0, t: MOB ? 'verso l\'esterno, 21 km' : 'linea verso l\'esterno, 21 km', col: '#D9BE8A', d: 3.7, pri: 2, type: 'free', at: pt(S.m, MOB ? [4.500, 47.510] : [4.506, 47.5105]), max: 60, size: 11.5 });
+  // Cesare: il testo dice solo «un luogo adatto» da cui vede tutto (VII 85); qui sul monte di Flavigny, a sud
+  // l'esercito di soccorso e l'assalto da fuori e da dentro
+  Schiera(S, [4.4380, 47.5325], MOB ? 4 : 5, 5, GAL, 4.7, { uomini: [7, 3], a: 42, b: 46, rot: -14, sparsi: .7, elmo: '#D9B27A', al: [4.424, 47.522], da: 13.4, via: 1 });
+  Schiera(S, [4.4420, 47.5440], 3, 2, GAL, 6.4, { uomini: [7, 3], a: 42, b: 46, rot: 30, sparsi: .7, elmo: '#D9B27A', muta: 1, al: [4.4600, 47.5605], da: 6.6, dur: 1.5, poi: { al: [4.4380, 47.5720], da: 13.0, dur: 1.8, via: 1 } });
+  Schiera(S, [4.4860, 47.5395], 3, 2, GAL, 6.6, { uomini: [7, 3], a: 38, b: 42, rot: 10, sparsi: .6, elmo: '#D9B27A', muta: 1, al: [4.4735, 47.5425], da: 7.0, dur: 1.4, poi: { al: [4.4920, 47.5390], da: 13.6, dur: 1.8 } });
+  Mischia(S, [4.4640, 47.5570], 7.5); Mischia(S, [4.4680, 47.5440], 8.0, { z: .8 });
+  Free(S, MOB ? [4.436, 47.521] : [4.440, 47.5205], 'esercito di soccorso', GAL, 4.9, { size: 13, max: 60, pri: 1, til: 13.6 });
+  Arrow(S, [[4.4370, 47.5390], [4.4395, 47.5470], [4.4500, 47.5620], [4.4660, 47.5595]], GAL, 6.6, { w: 3.4, til: 13.2 });
+  Arrow(S, [[4.4410, 47.5300], [4.4480, 47.5320], [4.4540, 47.5345]], GAL, 6.9, { w: 3, til: 13.2 });
+  Arrow(S, [[4.4850, 47.5385], [4.4760, 47.5410], [4.4690, 47.5440]], GAL, 7.2, { w: 3, til: 13.2 });
+  Battle(S, [4.4685, 47.5545], MOB ? 'monte Réa' : 'monte Réa|il punto debole', 7.6, { z: MOB ? 1 : .95, side: 'E', size: 12.5 });
+  // Cesare accorre: la marcia resta sempre nel corridoio fra le due linee; la cavalleria esce e aggira i Galli da fuori
+  const VIA = [[4.4970, 47.5195], [4.4850, 47.5207], [4.4720, 47.5245], [4.4620, 47.5310], [4.4592, 47.5375], [4.4592, 47.5430], [4.4635, 47.5495], [4.4690, 47.5520]];
+  Colonna(S, VIA, MOB ? 5 : 6, 210, ROM, 3.2, { da: 9.0, dur: 2.4, capo: 'Cesare', nota: 'posto di comando', dentro: C2, fuori: C1 });
+  Arrow(S, VIA, ROM, 9.2, { w: 2.6, til: 13.2 });
+  const GIRO = [[4.4592, 47.5400], [4.4500, 47.5450], [4.4465, 47.5540], [4.4490, 47.5635], [4.4575, 47.5665], [4.4640, 47.5640]];
+  Colonna(S, GIRO, 4, 230, ROM, 10.8, { cav: 1, uomini: [4, 2], a: 58, da: 11.3, dur: 1.9, fuori: C1 });
+  Arrow(S, GIRO, ROM, 11.4, { w: 2.6, til: 14.6, label: 'la cavalleria|alle spalle', lp: MOB ? [4.440, 47.553] : [4.434, 47.552], size: 12.5 });
+  S.cam = [[0, 4.500, 47.5385, 1.55], [.6, 4.500, 47.5385, 1.55], [2.6, null, null, 1], [6.2, null, null, 1], [7.2, 4.468, 47.550, 1.3], [8.3, 4.468, 47.550, 1.3], [9.2, 4.476, 47.534, 1.3], [11.3, 4.464, 47.549, 1.4], [13.1, 4.462, 47.553, 1.4], [14.4, null, null, 1], [15.9, null, null, 1]];
+  const b = painted('alesia', MOB ? [[0, .24, .45, 1], [55, .5, .55, 1], [100, .78, .45, 1]] : [[0, .5, .5, 1], [100, .52, .56, 1.12]], 9, { delay: 11.3 });
+  let s = `<g class="act" style="animation-delay:0s;animation-duration:15.9s">${render(S)}</g><g class="act last" style="animation-delay:15.6s">${shiftSvg(b, 4.3)}</g>`;
+  s += righe(MOB ? [[.3, 2.2, 'Estate 52: Vercingetorige si chiude ad Alesia con 80.000 uomini'], [2.5, 2.1, 'Cesare la stringe con due anelli e la controlla dall\'alto'], [4.6, 1.9, 'Arriva un enorme esercito gallico di soccorso'], [6.5, 2.2, 'L\'assalto finale: i Galli attaccano da dentro e da fuori'], [8.7, 2.4, 'Cesare accorre fra le due linee, col mantello rosso'], [11.1, 2.2, 'La cavalleria esce e prende i Galli alle spalle'], [13.3, 2.3, 'Vista la rotta, gli assediati rientrano in città'], [15.6, 2.2, 'Vercingetorige getta le armi e cade in ginocchio, in silenzio'], [17.8, 99, 'Sarà ucciso a Roma nel 46, dopo il trionfo']] :
+    [[.3, 2.2, 'Estate 52: Vercingetorige si chiude ad Alesia con 80.000 uomini'], [2.5, 2.1, 'Cesare la stringe con due anelli di fortificazioni e da un\'altura segue la battaglia'], [4.6, 1.9, 'Arriva l\'esercito gallico di soccorso: 250.000 uomini secondo Cesare'], [6.5, 2.2, 'L\'assalto finale: i Galli attaccano insieme da dentro e da fuori'], [8.7, 2.4, 'Cesare accorre con le riserve fra le due linee, col suo mantello rosso'], [11.1, 2.2, 'La cavalleria esce dalle fortificazioni e piomba alle spalle dei Galli'], [13.3, 2.3, 'Vista la rotta dei soccorsi, gli assediati abbandonano l\'assalto e rientrano in città'], [15.6, 2.2, 'Il giorno dopo Vercingetorige getta le armi e cade in ginocchio davanti a Cesare, in silenzio'], [17.8, 99, 'Sarà condotto a Roma e ucciso nel 46, dopo il trionfo di Cesare']], bh);
+  return s + testata('L\'assedio di Alesia', 'settembre 52 a.C.');
+}
+/* Gergovia: Cesare, La guerra gallica VII 36-53; campi e doppio fossato dagli scavi del 1995-96 */
+function sceneGergovia() {
+  const S = newScene('gergovia'), ROM = CP.ces, GAL = '#2F6A9E', bh = MOB ? 58 : 44, [cg, cp] = OPERE.gergovia.campi;
+  S.top = MOB ? 78 : 60; S.rects.push([0, 0, MOB ? W : 330, MOB ? 74 : 86], [0, H - bh - 6, W, H]);
+  S.labels.push({ t: 'GERGOVIA', col: '#2B2420', d: .4, pri: 1, type: 'pt', at: pt(S.m, [3.1165, 45.7215]), rad: MOB ? 15 : 22, pref: 'N', size: MOB ? 15 : 17 });
+  Vessillo(S, [3.1130, 45.7196], GAL, .6, 20);
+  Vessillo(S, cg, ROM, 1.4, 20); Free(S, MOB ? [3.160, 45.7060] : [3.1640, 45.7063], MOB ? 'campo|grande' : 'campo grande', ROM, 1.5, { pri: 1, size: 13 });
+  Vessillo(S, cp, ROM, 2.6, 17); Free(S, MOB ? [3.1190, 45.7008] : [3.1205, 45.7010], MOB ? 'campo|piccolo' : 'campo piccolo', ROM, 2.7, { pri: 1, size: 13 });
+  Luogo(S, MOB ? [3.142, 45.7025] : [3.1425, 45.7030], 'doppio fossato', 3.0, { col: '#D9BE8A', max: 60, size: 12 });
+  // i Galli stanno fuori dalle mura, ai piedi della cinta: corrono a ovest per la finta e tornano per la stessa strada
+  const CINTA = OPERE.gergovia.cinta, gal = { uomini: [5, 3], a: 24, elmo: '#D9B27A', fuori: CINTA };
+  Colonna(S, [[3.1250, 45.7164], [3.1225, 45.7163], [3.1182, 45.7159], [3.1160, 45.7155], [3.1142, 45.7146], [3.1124, 45.7142], [3.1085, 45.7147], [3.1062, 45.7156], [3.1050, 45.7168]], 8, 112, GAL, 1.0, { ...gal, da: 5.0, dur: 1.6, torna: { da: 8.6, dur: 1.5 } });
+  Colonna(S, [[3.1235, 45.7153], [3.1182, 45.7148], [3.1150, 45.7139], [3.1124, 45.7132], [3.1085, 45.7136], [3.1056, 45.7147]], 6, 112, GAL, 1.2, { ...gal, da: 5.2, dur: 1.5, torna: { da: 9.3, dur: 1.5 } });
+  Luogo(S, MOB ? [3.1335, 45.7166] : [3.1345, 45.7172], MOB ? 'muro|esterno' : 'muro esterno', 1.4, { til: MOB ? 7.2 : 9.6, col: '#D9BE8A', max: 50, size: 12 });
+  // la finta a ovest e il passaggio dal campo grande al piccolo, al coperto del fossato
+  const FIN = [[3.1222, 45.7040], [3.1150, 45.7030], [3.1080, 45.7045], [3.1035, 45.7080], [3.1025, 45.7115]];
+  Colonna(S, FIN, 4, 170, ROM, 4.4, { uomini: [5, 3], a: 26, da: 4.7, dur: 1.9 }); Arrow(S, FIN, ROM, 4.8, { w: 2.6, til: 7.0, label: 'la finta', lp: MOB ? [3.1050, 45.7015] : [3.1105, 45.7010], size: 12.5 });
+  Colonna(S, [[3.1585, 45.7104], [3.1490, 45.7075], [3.1390, 45.7059], [3.1262, 45.7052]], 6, 230, ROM, 4.4, { uomini: [5, 2], a: 26, da: 4.6, dur: 2.0 });
+  // l'assalto e la ritirata
+  const mossa = (c, al, ri, d) => Schiera(S, c, 3, 2, ROM, 6.5 + d, { uomini: [6, 3], a: 27, b: 32, rot: 98, muta: 1, fuori: CINTA, al, da: 6.8 + d, dur: 1.7, poi: { al: ri, da: 9.7 + d, dur: 1.5 } });
+  mossa([3.1238, 45.7072], [3.1202, 45.7139], [3.1242, 45.7084], 0); mossa([3.1272, 45.7070], [3.1248, 45.7149], [3.1280, 45.7081], .15);
+  Arrow(S, [[3.1240, 45.7085], [3.1222, 45.7112], [3.1206, 45.7136]], ROM, 6.9, { w: 3, til: 9.3 }); Arrow(S, [[3.1274, 45.7083], [3.1268, 45.7115], [3.1252, 45.7144]], ROM, 7.1, { w: 3, til: 9.3 });
+  Mischia(S, [3.1222, 45.7152], 8.7, { z: 1.1 }); Mischia(S, [3.1245, 45.7146], 9.0);
+  Battle(S, [3.1226, 45.7151], '', 8.7, { z: .95 });
+  Arrow(S, [[3.1095, 45.7141], [3.1140, 45.7143], [3.1165, 45.7152], [3.1200, 45.7157]], GAL, 8.7, { w: 3, til: 11.4 });
+  // Cesare con la decima legione: esce dal campo piccolo dietro l'assalto, si ferma sul pendio, avanza ancora un poco e copre la ritirata (VII 47, 49, 51)
+  Colonna(S, [[3.1222, 45.7043], [3.1252, 45.7052], [3.1282, 45.7070], [3.1310, 45.7094], [3.1318, 45.7122]], 3, 120, ROM, 3.2, { uomini: [5, 3], a: 26, da: 7.3, passi: [[7.3, 1.7, 170], [9.9, .9, 0]], capo: 'Cesare' });
+  S.cam = [[0, 3.1165, 45.7185, 1.6], [.7, 3.1165, 45.7185, 1.6], [2.5, null, null, 1], [4.5, null, null, 1], [5.5, 3.1150, 45.7110, 1.28], [6.6, 3.1150, 45.7110, 1.28], [7.6, 3.1215, 45.7120, 1.5], [11.0, 3.1215, 45.7115, 1.5], [12.6, null, null, 1]];
+  return render(S) + righe(MOB ? [[.3, 2.0, 'Primavera 52: Vercingetorige si accampa a Gergovia'], [2.4, 2.1, 'Cesare prende il colle di fronte e unisce i due campi'], [4.6, 2.0, 'Una finta a ovest attira i Galli da quella parte'], [6.7, 2.2, 'Le legioni salgono e arrivano sotto le mura'], [9.0, 2.6, 'I Galli tornano: cadono quasi 700 Romani, 46 centurioni'], [11.7, 99, 'La decima legione copre la ritirata: Vercingetorige ha vinto']] :
+    [[.3, 2.0, 'Primavera 52: Vercingetorige si accampa sull\'altopiano di Gergovia'], [2.4, 2.1, 'Cesare prende il colle di fronte e unisce i due campi con un doppio fossato'], [4.6, 2.0, 'Una legione finge di aggirare la città da ovest e attira i Galli da quella parte'], [6.7, 2.2, 'Le altre salgono dal campo piccolo, superano il muro esterno e arrivano sotto le porte'], [9.0, 2.6, 'I Galli tornano indietro e li ricacciano: cadono quasi 700 soldati e 46 centurioni'], [11.7, 99, 'Cesare copre la ritirata con la decima legione: Vercingetorige ha vinto']], bh) + testata('Gergovia', 'primavera 52 a.C.');
+}
+/* Durazzo: Cesare, La guerra civile III 41-72. Le due linee toccano il mare a nord e a sud */
+function sceneDurazzo() {
+  const S = newScene('durazzo'), bh = MOB ? 58 : 44, PO = CP.pomp, CE = CP.ces, U = { uomini: [5, 4], a: MOB ? 82 : 66, b: MOB ? 92 : 74, gx: 95, gy: 110 };
+  S.top = MOB ? 78 : 90; S.rects.push([0, 0, MOB ? W : 330, MOB ? 74 : 86], [0, H - bh - 6, W, H]);
+  const [LP, LC] = OPERE.durazzo.linee, [cp, cc, cs] = OPERE.durazzo.campi;
+  Vessillo(S, cp, PO, .5, 20); Vessillo(S, cc, CE, 1.0, 20); Vessillo(S, cs, CE, 2.6, 18);
+  Free(S, MOB ? [19.545, 41.262] : [19.548, 41.267], MOB ? 'Pompeo|a Petra' : 'Pompeo a Petra', PO, .6, { pri: 1, size: 14 }); Free(S, MOB ? [19.548, 41.322] : [19.555, 41.316], 'Cesare', CE, 1.1, { pri: 1, size: 14 });
+  Luogo(S, MOB ? [19.480, 41.250] : [19.4880, 41.2790], 'mare Adriatico', .3, { size: 13.5, max: 60 });
+  Arrow(S, [[19.512, 41.307], [19.500, 41.312], [19.489, 41.316]], '#8C6A4A', .7, { w: 2 }); Luogo(S, MOB ? [19.505, 41.330] : [19.510, 41.327], MOB ? 'verso Durazzo' : 'verso la città di Durazzo', .8, { size: 12, max: 60 });
+  Presidio(S, LC, MOB ? 7 : 8, CE, 2.5, 1); Presidio(S, LP, MOB ? 7 : 8, PO, 3.1, 1);
+  Luogo(S, MOB ? [19.625, 41.284] : [19.612, 41.280], MOB ? 'linea di Cesare,|25 km' : 'linea di Cesare, 25 km', 2.8, { til: MOB ? 6.2 : 0, col: '#D9BE8A', max: 70, size: 12 }); Luogo(S, MOB ? [19.563, 41.252] : [19.558, 41.256], MOB ? 'linea di Pompeo,|22 km' : 'linea di Pompeo, 22 km', 3.4, { col: '#D9BE8A', max: 60, size: 12 });
+  // rifornimenti e sbarco: Pompeo ha il mare
+  Galee(S, fila([19.5022, 41.2520], 3, 680, 118, { ventaglio: 2 }), PO, 3.6, { L: MOB ? 1150 : 1050, vela: '#C9DCEC', da_: [19.488, 41.262], del: 3.8, dur: 2.4 });
+  // l'assalto all'estremità sud
+  Schiera(S, [19.5545, 41.2380], 3, 2, PO, 4.6, { ...U, rot: 70, muta: 1, al: [19.5470, 41.2205], da: 5.2, dur: 1.5 });
+  Schiera(S, [19.5290, 41.2185], 2, 2, PO, 5.8, { ...U, rot: 20, muta: 1, al: [19.5370, 41.2165], da: 6.0, dur: 1.2 });
+  Arrow(S, [[19.5600, 41.2420], [19.5540, 41.2300], [19.5490, 41.2210]], PO, 5.2, { w: 3.6 }); Arrow(S, [[19.5120, 41.2420], [19.5200, 41.2270], [19.5350, 41.2170]], PO, 5.7, { w: 3.2 });
+  Mischia(S, [19.5440, 41.2165], 6.4, { z: 1.2 }); Fumo(S, [19.5440, 41.2140], 6.8, { z: .9 }); Battle(S, [19.5590, 41.2140], '', 6.6, { z: MOB ? 1 : 1.05 });
+  // il contrattacco che fallisce
+  Schiera(S, [19.5980, 41.2350], 3, 2, CE, 7.0, { ...U, rot: 60, muta: 1, al: [19.5780, 41.2330], da: 7.2, dur: 1.2, poi: { al: [19.6120, 41.2060], da: 9.1, dur: 2.2, via: 1 } });
+  Arrow(S, [[19.6050, 41.2420], [19.5930, 41.2370], [19.5800, 41.2345]], CE, 7.2, { w: 3.4 });
+  Arrow(S, [[19.5960, 41.2190], [19.6100, 41.2080], [19.6200, 41.1950]], CE, 9.2, { w: 3, label: MOB ? 'Cesare|si ritira' : 'Cesare si ritira', lp: MOB ? [19.640, 41.222] : [19.634, 41.222], size: 13 });
+  S.cam = [[0, 19.530, 41.285, 1.35], [.8, 19.530, 41.285, 1.35], [2.6, null, null, 1], [4.6, null, null, 1], [6.2, 19.552, 41.226, 1.45], [8.8, 19.560, 41.228, 1.4], [10.4, null, null, 1]];
+  return render(S) + righe(MOB ? [[.3, 2.1, 'Primavera 48: Pompeo si attesta a Petra, sul mare'], [2.5, 2.2, 'Cesare lo chiude con una linea di forti, Pompeo ne alza un\'altra'], [4.8, 2.2, 'Luglio: Pompeo sfonda a sud, da terra e dal mare'], [7.1, 2.0, 'Il contrattacco di Cesare finisce in rotta: 960 caduti'], [9.2, 99, 'Pompeo non insegue: Cesare si salva in Tessaglia']] :
+    [[.3, 2.1, 'Primavera 48: Pompeo si attesta a Petra, sul mare, dove le navi lo riforniscono'], [2.5, 2.2, 'Cesare prova a chiuderlo con una linea di forti; Pompeo ne costruisce un\'altra all\'interno'], [4.8, 2.2, 'Luglio: Pompeo sfonda a sud, dove la linea tocca la costa, da terra e dal mare'], [7.1, 2.0, 'Il contrattacco di Cesare finisce in rotta: 960 caduti secondo il suo racconto'], [9.2, 99, 'Pompeo non insegue a fondo e Cesare si salva, marciando verso la Tessaglia']], bh) + testata('Durazzo', MOB ? 'primavera–luglio 48 a.C.' : 'primavera–luglio 48 a.C. · l\'assedio fallito');
+}
+/* Farsalo: Cesare, La guerra civile III 88-99; Pompeo a ovest col fianco destro sul fiume, Cesare a est */
+function sceneFarsalo() {
+  const S = newScene('farsalo'), bh = MOB ? 58 : 44, PO = CP.pomp, CE = CP.ces, F_ = { uomini: [3, 7], a: 36, b: 38, gx: 60, gy: 92 };
+  S.top = MOB ? 78 : 90; S.rects.push([0, 0, MOB ? W : 330, MOB ? 74 : 86], [0, H - bh - 6, W, H]);
+  const [cp, cc] = OPERE.farsalo.campi;
+  Vessillo(S, cp, PO, .5, 22); Vessillo(S, cc, CE, .6, 22);
+  Free(S, MOB ? [22.374, 39.386] : [22.372, 39.384], MOB ? 'campo|di Pompeo' : 'campo di Pompeo', PO, .6, { pri: 1, size: 13 }); Free(S, MOB ? [22.443, 39.341] : [22.446, 39.341], MOB ? 'campo|di Cesare' : 'campo di Cesare', CE, .7, { pri: 1, size: 13 });
+  Fiume(S, MOB ? [22.433, 39.326] : [22.428, 39.327], 'Enipeo', { size: 13 });
+  // le fanterie: Pompeo resta fermo, Cesare va all'attacco
+  Schiera(S, [22.3985, 39.3475], 3, 8, PO, .8, { ...F_, al: [22.3800, 39.3560], da: 9.4, dur: 2.2, via: 1 });
+  Schiera(S, [22.4150, 39.3475], 2, 8, CE, 1.0, { ...F_, al: [22.4055, 39.3475], da: 2.8, dur: 1.5, poi: { al: [22.3900, 39.3520], da: 9.6, dur: 2.4 } });
+  // la cavalleria di Pompeo carica, quella di Cesare arretra
+  Schiera(S, [22.4000, 39.3665], 3, 3, PO, 1.3, { cav: 1, uomini: [6, 2], a: 52, b: 56, gx: 70, gy: 70, al: [22.4120, 39.3680], da: 4.7, dur: 1.2, poi: { al: [22.3930, 39.3900], da: 7.4, dur: 1.9, via: 1 } });
+  Schiera(S, [22.4155, 39.3660], 2, 2, CE, 1.4, { cav: 1, uomini: [5, 2], a: 52, b: 56, gx: 70, gy: 70, al: [22.4230, 39.3700], da: 5.1, dur: 1.0, poi: { al: [22.4080, 39.3740], da: 7.6, dur: 1.6 } });
+  // la quarta linea, sei coorti in obliquo
+  Schiera(S, [22.4215, 39.3610], 6, 1, CE, 2.2, { uomini: [5, 3], a: 34, b: 36, gx: 42, gy: 40, rot: 35, senza: 1, al: [22.4150, 39.3650], da: 6.5, dur: .9, poi: { al: [22.3990, 39.3640], da: 8.2, dur: 1.4 } });
+  Free(S, MOB ? [22.390, 39.375] : [22.392, 39.375], MOB ? 'cavalleria|di Pompeo' : 'cavalleria di Pompeo', PO, 1.6, { pri: 1, size: 13, max: 60, til: 7.4 }); Free(S, MOB ? [22.434, 39.364] : [22.434, 39.3625], MOB ? 'sei coorti|di riserva' : 'sei coorti di riserva', CE, 2.4, { pri: 1, size: 13, max: 60, til: 8 });
+  Arrow(S, [[22.4040, 39.3700], [22.4090, 39.3710], [22.4140, 39.3700]], PO, 4.7, { w: 3.6 });
+  Mischia(S, [22.4025, 39.3480], 4.4, { z: 1.2 }); Mischia(S, [22.4025, 39.3390], 4.6, { z: 1.1 }); Mischia(S, [22.4025, 39.3570], 4.8, { z: 1.1 }); Battle(S, [22.4020, 39.3475], '', 4.6, { z: MOB ? 1.05 : 1.15 });
+  Arrow(S, [[22.4190, 39.3625], [22.4120, 39.3665], [22.4020, 39.3680], [22.3940, 39.3620], [22.3925, 39.3570]], CE, 7.4, { w: 4 });
+  Fumo(S, [22.3690, 39.3740], 10.6);
+  Arrow(S, [[22.3720, 39.3790], [22.3790, 39.3870], [22.3900, 39.3960]], PO, 11.2, { w: 2.8, label: MOB ? 'Pompeo fugge' : 'Pompeo fugge verso Larissa', lp: MOB ? [22.405, 39.400] : [22.412, 39.393], size: 13 });
+  S.cam = [[0, null, null, 1], [2.6, null, null, 1], [4.6, 22.408, 39.360, 1.4], [8.8, 22.406, 39.360, 1.4], [10.2, 22.388, 39.363, 1.2], [11.8, null, null, 1]];
+  return render(S) + righe(MOB ? [[.3, 2.2, 'Pompeo ha il doppio dei fanti: 45.000 contro 22.000'], [2.6, 1.9, 'Cesare attacca, Pompeo ordina ai suoi di restare fermi'], [4.6, 1.9, 'Settemila cavalieri di Pompeo caricano sul fianco'], [6.6, 2.5, 'Sei coorti di riserva li travolgono e aggirano la linea'], [9.2, 2.1, 'L\'esercito di Pompeo cede e il suo campo è preso'], [11.4, 99, 'Pompeo fugge verso il mare, poi in Egitto']] :
+    [[.3, 2.2, 'Secondo Cesare, Pompeo ha il doppio dei fanti (45.000 contro 22.000) e sette volte i cavalieri'], [2.6, 1.9, 'Cesare va all\'attacco; Pompeo ordina ai suoi di aspettarlo fermi'], [4.6, 1.9, 'I settemila cavalieri di Pompeo caricano l\'ala destra di Cesare'], [6.6, 2.5, 'Sei coorti tenute di riserva li mettono in fuga e prendono la linea alle spalle'], [9.2, 2.1, 'L\'esercito di Pompeo cede e il suo campo è preso'], [11.4, 99, 'Pompeo fugge a cavallo verso Larissa e il mare, poi in Egitto']], bh) + testata('Farsalo', '9 agosto 48 a.C.');
+}
+/* Filippi: i campi stanno dove li mette Appiano (IV 105–107), a ovest della città e a cavallo della via Egnatia */
+function sceneFilippi() {
+  const S = newScene('filippi'), bh = MOB ? 58 : 44;
+  S.top = MOB ? 78 : 90; S.rects.push([0, 0, MOB ? W : 330, MOB ? 74 : 86], [0, H - bh - 6, W, H]);
+  Luogo(S, MOB ? [24.292, 41.006] : [24.306, 40.9995], 'via Egnatia', .4, { size: 11, max: 40 });
+  S.labels.push({ t: 'Filippi', col: '#2B2420', d: .3, pri: 1, type: 'pt', at: pt(S.m, [24.2865, 41.0125]), rad: MOB ? 20 : 30, pref: 'S', size: MOB ? 14 : 16 }); Luogo(S, [24.264, 40.9925], 'palude', .5, { size: 12.5 });
+  [C.rep, C.rep, C.ott, C.ant].forEach((q, i) => { const c = OPERE.filippi.campi[i], p = pt(S.m, c); Vessillo(S, c, q, (.8 + i * .12).toFixed(2), 24); S.obs.push([p[0] - 14, p[1], 17], [p[0] + 14, p[1], 17]); });
+  Free(S, [24.2500, 41.0265], 'Bruto', C.rep, .9, { pri: 1, size: 14 }); Free(S, [24.2560, 41.0045], 'Cassio', C.rep, 1.0, { pri: 1, size: 14 }); Free(S, [24.2170, 41.0275], 'Ottaviano', C.ott, 1.2, { pri: 1, size: 14 }); Free(S, [24.2120, 41.0045], 'Antonio', C.ant, 1.3, { pri: 1, size: 14 });
+  // le linee fuori dai campi: due file che si guardano
+  Schiera(S, [24.2385, 41.0205], 2, 5, C.rep, 1.4, { uomini: [4, 6], a: 34, b: 30, gx: 45, gy: 45, al: [24.2305, 41.0215], da: 2.9, dur: 1.4 }); Schiera(S, [24.2295, 41.0195], 2, 5, C.ott, 1.5, { uomini: [4, 6], a: 34, b: 30, gx: 45, gy: 45, al: [24.2255, 41.0170], da: 3.2, dur: 1.4, muta: 1 });
+  Schiera(S, [24.2390, 41.0060], 2, 4, C.rep, 1.6, { uomini: [4, 6], a: 34, b: 30, gx: 45, gy: 45 }); Schiera(S, [24.2300, 41.0035], 2, 4, C.ant, 1.7, { uomini: [4, 6], a: 34, b: 30, gx: 45, gy: 45, al: [24.2400, 41.0000], da: 2.4, dur: 1.8, muta: 1 });
+  // 3 ottobre
+  Arrow(S, [[24.2250, 41.0020], [24.2320, 40.9975], [24.2410, 40.9985], [24.2460, 41.0025]], C.ant, 2.2, { w: 3.6, label: MOB ? 'Antonio taglia|per la palude' : 'Antonio taglia per la palude', lp: MOB ? [24.226, 40.995] : [24.230, 40.9955], size: 12.5 });
+  Arrow(S, [[24.2430, 41.0225], [24.2340, 41.0245], [24.2255, 41.0230]], C.rep, 2.8, { w: 3.6 });
+  Fumo(S, [24.2500, 41.0050], 3.9); Fumo(S, [24.2225, 41.0212], 4.2); Mischia(S, [24.2430, 41.0030], 3.6);
+  // 23 ottobre
+  Arrow(S, [[24.2270, 41.0165], [24.2340, 41.0155], [24.2400, 41.0170]], C.ott, 6.4, { w: 3.6 }); Arrow(S, [[24.2300, 41.0070], [24.2370, 41.0110], [24.2420, 41.0150]], C.ant, 6.6, { w: 3.6 });
+  Mischia(S, [24.2425, 41.0160], 7.2, { z: 1.2 }); Battle(S, [24.2450, 41.0150], '23 ottobre', 7.4, { z: MOB ? 1.1 : 1.15, side: 'E', size: 13.5 });
+  Arrow(S, [[24.2500, 41.0215], [24.2560, 41.0290], [24.2590, 41.0370]], C.rep, 8.2, { w: 2.6, label: MOB ? 'Bruto fugge' : 'Bruto fugge sui monti', lp: [24.270, 41.036], size: 12.5 });
+  S.cam = [[0, null, null, 1], [1.6, null, null, 1], [2.6, 24.236, 41.007, 1.3], [5.6, 24.236, 41.007, 1.3], [7.0, 24.240, 41.012, 1.4], [8.6, 24.246, 41.018, 1.3], [9.8, null, null, 1]];
+  return render(S) + righe(MOB ? [[.3, 2.0, 'I due eserciti si fronteggiano davanti alla città'], [2.4, 3.9, '3 ottobre: Antonio prende il campo di Cassio, Bruto quello di Ottaviano'], [6.4, 2.0, '23 ottobre: Bruto accetta battaglia ed è travolto'], [8.5, 99, 'Cassio e Bruto si tolgono la vita']] : [[.3, 2.0, 'I due eserciti si fronteggiano davanti alla città, a cavallo della via Egnatia'], [2.4, 3.9, '3 ottobre: Antonio prende il campo di Cassio, Bruto quello di Ottaviano'], [6.4, 2.0, '23 ottobre: Bruto accetta la seconda battaglia ed è travolto'], [8.5, 99, 'Cassio si è ucciso dopo la prima battaglia, Bruto si uccide dopo la seconda']], bh) + testata('Filippi', 'ottobre 42 a.C.');
+}
+function sceneAzio() {
+  const S = newScene('azio'), bh = MOB ? 58 : 44, CLE = '#1D6B4A', LA = MOB ? 1180 : 1060, LO = MOB ? 960 : 840;
+  S.top = MOB ? 78 : 20; S.rects.push([0, 0, MOB ? W : 330, MOB ? 74 : 86], [0, H - bh - 6, W, H]);
+  if (!MOB) Luogo(S, [20.808, 38.98], 'golfo di Ambracia', .3, { size: 12.5, max: 60 }); Luogo(S, [20.5874, 38.9729], 'mar Ionio', MOB ? 3.2 : .3, { size: 14, max: 70, pri: 3 }); if (!MOB) Luogo(S, [20.7286, 38.8805], 'Leucade', .3, { size: 12, max: 50, pri: 3 });
+  Vessillo(S, OPERE.azio.campi[0], C.ott, .5, 20); Free(S, MOB ? [20.745, 39.030] : [20.758, 38.9956], MOB ? 'campo|di Ottaviano' : 'campo di Ottaviano', C.ott, .6, { pri: 1, size: 13 });
+  Vessillo(S, OPERE.azio.campi[1], C.ant, .7, 20); Free(S, MOB ? [20.7534, 38.9487] : [20.771, 38.9253], MOB ? 'campo|di Antonio' : 'campo di Antonio', C.ant, .8, { pri: 1, size: 13 });
+  /* rotte e posizioni verificate contro la costa del rilievo: nessuno scafo tocca terra */
+  // Agrippa: due ali che si allungano e poi stringono; Antonio esce dallo stretto e si divide per seguirle
+  Galee(S, fila([20.6412, 38.9809], 5, 740, 6, { arco: -260, ventaglio: -2.4 }), C.ott, 1.0, { L: LO, legno: '#B98F5A', da_: [20.6023, 38.9766], del: 2.6, dur: 2.3 });
+  Galee(S, fila([20.6394, 38.9231], 5, 740, 4, { arco: -260, ventaglio: -2.4 }), C.ott, 1.1, { L: LO, legno: '#B98F5A', da_: [20.6052, 38.9393], del: 2.6, dur: 2.3 });
+  Galee(S, fila([20.689, 38.9373], 4, 860, 186, { ventaglio: 1.4 }), C.ant, .9, { L: LA, torre: 1, da_: [20.7211, 38.9272], del: 1.0, dur: 1.5, al: [20.6609, 38.9761], da: 2.5, durA: 2.2 });
+  Galee(S, fila([20.6913, 38.9267], 4, 860, 184, { ventaglio: 1.4 }), C.ant, .9, { L: LA, torre: 1, da_: [20.7211, 38.9272], del: 1.1, dur: 1.5, al: [20.6576, 38.9197], da: 2.6, durA: 2.2 });
+  // Cleopatra passa nel varco, Antonio la segue con una nave sola: rotte curve verificate, nessuno scafo ne tocca un altro
+  const RC = [[20.7345, 38.9185], [20.7120, 38.9290], [20.6840, 38.9450], [20.6540, 38.9525], [20.6260, 38.9490], [20.6030, 38.9365], [20.5915, 38.9235], [20.5872, 38.9165]], RA = [[20.6850, 38.9222], [20.6800, 38.9345], [20.6680, 38.9455], [20.6480, 38.9490], [20.6340, 38.9468], [20.6225, 38.9405]];
+  Arrow(S, RC.slice(2, 7), CLE, 5.7, { sotto: 1, w: 4.4, label: MOB ? 'Cleopatra|verso l\'Egitto' : 'Cleopatra fa vela|verso l\'Egitto', lp: [20.5928, 38.9559], size: 13.5 });
+  Arrow(S, RA.slice(1), C.ant, 9.6, { sotto: 1, w: 3 });
+  Free(S, MOB ? [20.7110, 38.9349] : [20.7008, 38.9313], MOB ? 'Antonio|la segue' : 'Antonio la segue', C.ant, 10.6, { pri: 1, size: 13.5 });
+  Squadra(S, RC, [[0, 0], [1350, 360], [1350, -360], [2700, 360], [2700, -360]], CLE, 3.0, { L: MOB ? 1040 : 950, vela: '#7A3A92', legno: '#C79C4A', da: 5.6, dur: 4.6 });
+  Squadra(S, RA, [[0, 0]], C.ant, 3.2, { L: MOB ? 1250 : 1150, vela: '#A8322E', torre: 1, da: 9.6, dur: 3.0, libera: 1 });
+  Free(S, MOB ? [20.6201, 39.0149] : [20.6063, 38.9868], MOB ? 'flotta|di Agrippa' : 'flotta di Agrippa', C.ott, MOB ? 3 : 1.6, { pri: 1, size: 13.5 }); Free(S, MOB ? [20.6948, 38.9964] : [20.6842, 38.9948], MOB ? 'navi|di Antonio' : 'navi di Antonio', C.ant, 3.4, { pri: 1, size: 13.5 });
+  Free(S, MOB ? [20.6905, 38.9064] : [20.7191, 38.9116], 'Cleopatra', CLE, 3.4, { pri: 1, size: 13.5, til: 6.4 });
+  // lo scontro: solo dove le navi si toccano
+  Mischia(S, [20.6518, 38.9779], 4.8, { z: .9 }); Mischia(S, [20.6491, 38.921], 5.0, { z: .9 });
+  Fumo(S, [20.6642, 38.9832], 5.2, { z: .85 }); Fumo(S, [20.6558, 38.9128], 5.6, { z: .85 }); Fumo(S, [20.662, 38.9672], 9.4, { z: .8 }); Fumo(S, [20.6569, 38.9247], 9.9, { z: .8 });
+  Battle(S, [20.6512, 38.978], '', 4.6, { z: .95 }); Battle(S, [20.6486, 38.9211], '', 4.8, { z: .95 });
+  S.cam = [[0, ...[20.7164, 38.9407], 1.45], [.8, ...[20.7164, 38.9407], 1.45], [3.4, ...[20.66, 38.9479], 1.18], [5.4, ...[20.6627, 38.9471], 1.18], [7.4, ...[20.6501, 38.9456], 1.15], [9.4, null, null, 1]];
+  return render(S) + righe(MOB ? [[.3, 2.2, 'La flotta di Antonio esce dallo stretto'], [2.6, 2.7, 'Agrippa allunga le ali: al centro si apre un varco'], [5.5, 3.4, 'Cleopatra alza le vele e passa nel varco'], [9.0, 2.8, 'Antonio lascia la battaglia e la segue'], [11.9, 99, 'La flotta, abbandonata, brucia o si arrende']] : [[.3, 2.2, 'La flotta di Antonio esce dallo stretto del golfo di Ambracia'], [2.6, 2.7, 'Agrippa allunga le ali; Antonio deve seguirlo e al centro si apre un varco'], [5.5, 3.4, 'Cleopatra alza le vele, passa nel varco con la sua squadra e punta a sud'], [9.0, 2.8, 'Antonio abbandona la battaglia e la segue verso l\'Egitto'], [11.9, 99, 'La flotta, rimasta senza comandante, brucia o si arrende']], bh) + testata('Azio', '2 settembre 31 a.C.');
 }
 function sceneCleoDeath() {
   const id = 'fgCd' + (MOB ? 'm' : 'd'), K = MOB ? .9 : 1;
@@ -1012,36 +1104,9 @@ function sceneCleoDeath() {
   const beats = MOB ? [[.2, 1.6, 'Agosto 30: Cleopatra si chiude nel suo mausoleo'], [1.8, 1.4, 'In un cesto di fichi le portano un aspide'], [3.2, 1.9, 'Porge il braccio al serpente, che la morde'], [5.1, 1.4, 'Muore sul letto d\'oro, con le ancelle'], [6.5, 99, 'Ma nessuno sa davvero come morì (Plutarco)']] :
     [[.2, 1.6, 'Agosto 30: Cleopatra si chiude nel suo mausoleo, vestita da regina'], [1.8, 1.4, 'Un contadino le porta un cesto di fichi: sotto le foglie c\'è un aspide'], [3.2, 1.9, 'Porge il braccio al serpente, che la morde'], [5.1, 1.4, 'Muore sul letto d\'oro; con lei le ancelle Iras e Carmione'], [6.5, 99, 'Plutarco stesso avverte: nessuno sa con certezza come morì']];
   const bh = MOB ? 58 : 44;
-  s += `<rect x="0" y="${H - bh}" width="${W}" height="${bh}" fill="#08040A" opacity=".85"/><rect x="0" y="${H - bh}" width="${W}" height="1.5" fill="#A87B2A" opacity=".8"/>`;
+  s += `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
   beats.forEach((q, i) => { const L = MOB ? wrapT(q[2], 40) : [q[2]]; L.forEach((l, j) => { s += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${q[0]}s;animation-duration:${q[1]}s;${CAP};font-size:${F(MOB ? 11 : 14)}px;font-weight:700">${l}</text>`; }); });
-  s += `<rect x="0" y="0" width="${W}" height="${MOB ? 78 : 58}" fill="#08040A" opacity=".5"/><text x="${MOB ? 16 : 26}" y="${MOB ? 32 : 36}" fill="#F1D99A" style="${CAP};font-size:${F(MOB ? 15 : 19)}px;font-weight:700">La morte di Cleopatra</text><text x="${MOB ? 16 : 26}" y="${MOB ? f1(32 + F(16)) : 54}" fill="#E8DCC8" style="font-size:${F(MOB ? 10 : 12)}px">Alessandria, il mausoleo della regina, agosto 30 a.C.</text>`;
-  return s;
-}
-function chart58() {
-  const cid = `fg58c${MOB ? 'm' : 'd'}`;
-  let s = head('Roma, 58 a.C.', MOB ? 'il Senato perde le sue voci' : 'Cesare parte, Clodio resta: il Senato perde le sue due voci più forti');
-  s += `<defs><clipPath id="${cid}" clipPathUnits="objectBoundingBox"><circle cx=".5" cy=".5" r=".5"/></clipPath></defs>`;
-  const rows = MOB ? [
-    [null, 'P·C·P', 'Clodio tribuno', CP.pop, ['grano gratuito alla plebe,', 'bande di quartiere: la piazza è sua']],
-    ['cicerone', '', 'Cicerone in esilio', CP.opt, ['colpito da una legge di Clodio,', 'lascia Roma: la casa è demolita']],
-    ['catone', '', 'Catone a Cipro', CP.opt, ['incaricato di annettere l\'isola:', 'resta lontano fino al 56']],
-    ['cesare', '', 'Cesare in Gallia', CP.ces, ['aspetta che Cicerone sia partito,', 'poi raggiunge le legioni']]
-  ] : [
-    [null, 'P·C·P', 'Clodio, tribuno della plebe', CP.pop, ['Cesare lo lascia a Roma come alleato.', 'Grano gratuito alla plebe e associazioni', 'di quartiere legali: la piazza è sua.']],
-    ['cicerone', '', 'Cicerone va in esilio', CP.opt, ['Marzo 58: una legge colpisce chi ha messo', 'a morte cittadini senza processo.', 'Lascia Roma; la sua casa è demolita.']],
-    ['catone', '', 'Catone mandato a Cipro', CP.opt, ['Un incarico che non può rifiutare:', 'annettere l\'isola e il tesoro del re.', 'Resta lontano fino al 56.']],
-    ['cesare', '', 'Cesare parte per la Gallia', CP.ces, ['Attende alle porte di Roma che Cicerone', 'sia partito, poi raggiunge le legioni:', 'ha un comando di cinque anni.']]
-  ];
-  rows.forEach((r, i) => {
-    const d = (.3 + i * 1.15).toFixed(2), rr = MOB ? 30 : 36;
-    const x = MOB ? 50 : (i % 2 ? 452 : 82), y = MOB ? 134 + i * 92 : (i < 2 ? 156 : 296), tx = x + rr + (MOB ? 16 : 20);
-    const dark = r[3] === CP.opt ? '#1D6B4A' : r[3] === CP.pop ? '#B4471F' : r[3];
-    s += r[0] ? faceM(cid, r[0], x, y, rr, r[3], d) : initM(x, y, rr, r[1], d);
-    s += `<g class="pop" style="animation-delay:${d}s"><text x="${tx}" y="${f1(y - (MOB ? F(10) : 20))}" fill="${dark}" style="${CAP};font-size:${F(MOB ? 13.5 : 15.5)}px;font-weight:700">${r[2]}</text></g>`;
-    r[4].forEach((l, j) => { s += `<text class="pop" x="${tx}" y="${f1(MOB ? y + F(5) + j * F(13.5) : y + 1 + j * 18)}" fill="${C.ink}" style="animation-delay:${(+d + .3 + j * .12).toFixed(2)}s;font-size:${F(MOB ? 10.8 : 12.8)}px">${l}</text>`; });
-  });
-  if (!MOB) s += `<line class="dr" pathLength="1" x1="400" y1="112" x2="400" y2="346" stroke="#D8CCB6" stroke-width="1" style="animation-delay:.2s"/><line class="dr" pathLength="1" x1="46" y1="228" x2="754" y2="228" stroke="#D8CCB6" stroke-width="1" style="animation-delay:.2s"/>`;
-  s += `<text class="pop" x="${W / 2}" y="${H - (MOB ? 14 : 22)}" text-anchor="middle" fill="#7A1F2B" style="animation-delay:5s;${CAP};font-size:${F(MOB ? 10.5 : 13)}px;font-weight:700">${MOB ? 'Cicerone rientra nel settembre 57' : 'Cicerone rientra a Roma solo nel settembre 57, richiamato dal voto del popolo'}</text>`;
+  s += `<rect width="${W}" height="${MOB ? 120 : 130}" fill="url(#fg-vt)"/>${ttl(`La morte di Cleopatra`, `Alessandria, il mausoleo della regina, agosto 30 a.C.`)}`;
   return s;
 }
 function shiftSvg(svg, off) {
@@ -1054,7 +1119,7 @@ function buildViz() {
     { svg: chartCensors(), cap: 'I censori del 70 a.C., Lucio Gellio Publicola e Gneo Cornelio Lentulo Clodiano, cancellano 64 nomi dall\'albo del Senato (epitome di Livio 98). Ogni tratto è un senatore; quali siano quelli cancellati è puramente illustrativo.', leg: [] },
     { svg: chartDebate(), cap: 'Il pallino indica solo l\'orientamento dell\'aula secondo i racconti di Sallustio e Plutarco: i voti non furono contati.', leg: [] },
     { svg: chartTriumv(), cap: 'Un patto privato, senza base legale: ciascuno dei tre ottiene ciò che il Senato gli negava.', leg: [] },
-    { svg: mapGallia(), cap: '58–51 a.C. Le campagne di Cesare anno per anno, fino alla resa di Vercingetorige ad Alesia (52). «La Gallia è divisa in tre parti»: Belgi, Aquitani e Celti, che i Romani chiamano Galli; la Garonna li separa dagli Aquitani, la Senna e la Marna dai Belgi (Cesare, La guerra gallica I 1). Ad Atuatuca (54) viene distrutta una legione e mezza; a Gergovia (52) Cesare è respinto. Luoghi di Ariovisto, del Sabis e di Atuatuca discussi; percorsi schematici.', leg: [[CP.ces, 'Cesare'], ['#2F6A9E', 'Belgi'], ['#D99A12', 'Aquitani']] },
+    { svg: mapGallia(), cap: '58–51 a.C. Le campagne di Cesare anno per anno, fino alla resa di Vercingetorige ad Alesia (52). «La Gallia è divisa in tre parti»: Belgi, Aquitani e Celti, che i Romani chiamano Galli; la Garonna li separa dagli Aquitani, la Senna e la Marna dai Belgi (Cesare, La guerra gallica I 1). Ad Atuatuca (54) viene distrutta una legione e mezza; a Gergovia (52) Cesare è respinto. Nel 58 Cesare chiude agli Elvezi il passaggio del Rodano a Ginevra (I 7–8); nel 57 vende gli Aduatuci (II 33); nel 55 stermina Usipeti e Tencteri (IV 14–15); nel 54 passa il Tamigi (V 18; il punto del guado non è noto, qui è indicativo) e libera il campo di Quinto Cicerone, fratello dell\'oratore (V 48–52); nel 52 Labieno vince presso Lutezia, oggi Parigi (VII 57–62). La campagna del 51 è narrata da Aulo Irzio (libro VIII). Luoghi di Ariovisto, del Sabis, di Atuatuca e di Usipeti e Tencteri discussi; percorsi schematici.', leg: [[CP.ces, 'Cesare'], ['#2F6A9E', 'Belgi'], ['#D99A12', 'Aquitani']] },
     { svg: mapCarre(), cap: 'Giugno 53 a.C. Crasso invade il regno dei Parti e viene sconfitto presso Carre. La morte di Giulia (54) e quella di Crasso lasciano soli Cesare e Pompeo.', leg: [[CP.tri, 'Crasso'], [CP.par, 'Parti']] },
     { svg: sceneCuria(), cap: 'Ricostruzione simbolica dei fatti del 52 a.C., secondo Asconio (commento alla Pro Milone): lo scontro sulla via Appia presso Boville, il rogo del corpo di Clodio nella Curia Ostilia, che brucia con la Basilica Porcia, e la nomina di Pompeo a console senza collega. Sarà Cesare a far costruire la nuova sede, la Curia Iulia.', leg: [] },
     O[0],
@@ -1065,11 +1130,18 @@ function buildViz() {
     O[2], O[3]
   ];
   const V = N.concat(O.slice(4));
-  { const g0 = V[22].svg, AT = 6.2, AD = 7.4; V[22] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:${AT + .3}s">${g0}</g><g class="act" style="animation-delay:${AT}s;animation-duration:${AD + .3}s">${shiftSvg(sceneCleoDeath(), AT)}</g><g class="act last" style="animation-delay:${AT + AD}s">${shiftSvg(g0, AD)}</g>`, cap: V[22].cap + ' La scena della morte segue Plutarco (Antonio 85–86): il cesto di fichi, il letto d\'oro, le ancelle Iras e Carmione; lo stesso Plutarco riferisce anche altre versioni, come il veleno nascosto in un pettine.', leg: V[22].leg }; }
-  { const g0 = V[4].svg, AT = 17.2, AD = 19.2; V[4] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:${AT + .3}s">${g0}</g><g class="act" style="animation-delay:${AT}s;animation-duration:${AD + .3}s">${shiftSvg(sceneAlesia(), AT)}</g><g class="act last" style="animation-delay:${AT + AD}s">${shiftSvg(g0, AD)}</g>`, cap: V[4].cap + ' Ad Alesia (settembre 52) la contravallazione misurava circa 11 miglia romane e la circonvallazione 14, cioè 16 e 21 km (Cesare, La guerra gallica VII 69–89); la resa di Vercingetorige è raccontata da Plutarco, Cesare 27. La veduta del terreno è una ricostruzione generata con IA, non una fotografia del sito.', leg: V[4].leg }; }
-  V[8] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:8.2s">${sceneRubicon()}</g><g class="act last" style="animation-delay:7.9s">${shiftSvg(V[8].svg, 8.1)}</g>`, cap: 'Nella notte tra il 10 e l\'11 gennaio 49 a.C. Cesare passa con la XIII legione il Rubicone, confine tra la sua provincia e l\'Italia, dove un governatore non poteva entrare in armi. «Il dado è tratto» è la frase riportata da Svetonio (Cesare 32); secondo Plutarco la pronunciò in greco, citando il commediografo Menandro. Poi la mappa: Pompeo e metà del Senato lasciano l\'Italia, Cesare vince a Farsalo, Pompeo viene ucciso in Egitto.', leg: V[8].leg };
-  V[14] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:10.4s">${sceneFuneral()}</g><g class="act last" style="animation-delay:10.1s">${shiftSvg(V[14].svg, 10.3)}</g>`, cap: 'Il 20 marzo 44 a.C. Antonio pronuncia l\'elogio funebre di Cesare, legge il testamento, che lascia 300 sesterzi a ogni cittadino, e mostra la toga insanguinata; la folla brucia il corpo nel Foro e assale le case dei congiurati (Appiano, Guerre civili II 143–148; Plutarco, Bruto 20). A metà aprile Cleopatra lascia Roma con Cesarione: Cicerone ne prende nota con sollievo (Ad Attico XIV 8). Poi la mappa: nei mesi successivi Ottaviano sbarca in Puglia e raggiunge Roma, mentre Bruto e Cassio partono per l\'Oriente.', leg: V[14].leg };
+  { const g0 = V[22].svg, AT = 6.2, AD = 7.4; V[22] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:${AT + .3}s">${g0}</g><g class="act" style="animation-delay:${AT}s;animation-duration:${AD + .3}s">${shiftSvg(sceneCleoDeath(), AT)}</g><g class="act last" style="animation-delay:${AT + AD}s">${shiftSvg(g0, AD)}</g>`, rip: [[g0, [0, AD]]], cap: V[22].cap + ' La scena della morte segue Plutarco (Antonio 85–86): il cesto di fichi, il letto d\'oro, le ancelle Iras e Carmione; lo stesso Plutarco riferisce anche altre versioni, come il veleno nascosto in un pettine.', leg: V[22].leg }; }
+  /* mappa fino a Gergovia, la veduta, di nuovo la mappa fino ad Alesia, l'assedio, poi il 51 e la mappa finale */
+  { const g0 = V[4].svg, TG = 27.9, TA = 32.7, GD = 13.8, AD = 21.5, act = (t, d, x) => `<g class="act${d ? '' : ' last'}" style="animation-delay:${f1(t)}s${d ? `;animation-duration:${f1(d + .3)}s` : ''}">${t ? shiftSvg(x[0], x[1]) : x[0]}</g>`;
+    V[4] = { svg: act(0, TG, [g0]) + act(TG, GD, [sceneGergovia(), TG]) + act(TG + GD, TA - TG, [g0, GD]) + act(TA + GD, AD, [sceneAlesia(), f1(TA + GD)]) + act(TA + GD + AD, 0, [g0, f1(GD + AD)]), rip: [[g0, [0, GD, +f1(GD + AD)]]], cap: V[4].cap + ' A Gergovia (primavera 52) Cesare ammette quasi 700 morti e 46 centurioni caduti (VII 51); i due campi e il fossato sono quelli individuati dagli scavi del 1995–96, i movimenti sono schematici. Il muro esterno, a mezza costa, è quello alto sei piedi che i legionari superano prima di arrivare sotto la città (VII 46). Cesare segue l\'assalto con la decima legione, si ferma sul pendio e da lì copre la ritirata (VII 47–51): il punto esatto è indicativo. Ad Alesia (settembre 52) la contravallazione misurava circa 11 miglia romane e la circonvallazione 14, cioè 16 e 21 km (Cesare, La guerra gallica VII 69–89). Il posto di comando di Cesare è messo sul monte di Flavigny per ipotesi: il testo dice solo «un luogo adatto» da cui vedeva tutto (VII 85). Sulla resa di Vercingetorige le fonti divergono: la scena segue Cassio Dione (XL 41), che lo descrive in ginocchio e in silenzio; per Plutarco (Cesare 27) si siede ai piedi del vincitore, Cesare scrive solo che gli fu consegnato (VII 89). La veduta è costruita sulle quote reali di Alise-Sainte-Reine, in Borgogna, con i rilievi accentuati; il tracciato delle linee e la posizione dei campi sono indicativi.', leg: V[4].leg }; }
+  /* mappa fino a Durazzo, la battaglia, di nuovo la mappa fino a Farsalo, la battaglia, poi la fuga di Pompeo */
+  { const g1 = mapCivA(1), TF = 3.8, Q = [[sceneRubicon(), 7.9], [V[8].svg, 5.8], [sceneDurazzo(), 11.2], [g1, TF], [sceneFarsalo(), 13.4], [g1, 0, TF]]; let t = 0, z = ''; const rip = [[g1, []]];
+    Q.forEach(([g, d, da = 0], i) => { const u = i ? t + .2 - da : 0; if (g === g1) rip[0][1].push(u); z += `<g class="act${d ? '' : ' last'}" style="animation-delay:${f1(t)}s${d ? `;animation-duration:${f1(d + .3)}s` : ''}">${u ? shiftSvg(g, u) : g}</g>`; t += d; });
+  V[8] = { svg: z, rip, cap: 'Nella notte tra il 10 e l\'11 gennaio 49 a.C. Cesare passa con la XIII legione il Rubicone, confine tra la sua provincia e l\'Italia, dove un governatore non poteva entrare in armi. «Il dado è tratto» è la frase riportata da Svetonio (Cesare 32); secondo Plutarco la pronunciò in greco, citando il commediografo Menandro. Pompeo e metà del Senato passano in Grecia. Mentre l\'Italia è di Cesare, nel 49 le legioni di Pompeo in Spagna si arrendono a Ilerda. A Durazzo la linea di Cesare misurava 17 miglia romane e quella di Pompeo 15, cioè 25 e 22 km (Cesare, La guerra civile III 44 e 63); le forze di Farsalo sono quelle date da Cesare (III 84–89), che aveva interesse a gonfiare il nemico. Le due vedute sono costruite sulle quote reali, con i rilievi accentuati; tracciati e posizioni sono indicativi. Il campo di battaglia di Farsalo è discusso: qui è sulla riva nord dell\'Enipeo, come propongono Lucas e Morgan.', leg: V[8].leg }; }
+  V[14] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:10.4s">${sceneFuneral()}</g><g class="act last" style="animation-delay:10.1s">${shiftSvg(V[14].svg, 10.3)}</g>`, cap: 'Il 20 marzo 44 a.C. Antonio pronuncia l\'elogio funebre di Cesare, legge il testamento, che lascia 300 sesterzi a ogni cittadino, e solleva sulla punta di una lancia la veste insanguinata, la stessa di porpora che Cesare portava alle Idi (Appiano, Guerre civili II 117 e 146; Svetonio, Cesare 84); la folla brucia il corpo nel Foro e assale le case dei congiurati (Appiano II 147–148; Plutarco, Bruto 20). A metà aprile Cleopatra lascia Roma con Cesarione: Cicerone ne prende nota con sollievo (Ad Attico XIV 8). Poi la mappa: nei mesi successivi Ottaviano sbarca in Puglia e raggiunge Roma, mentre Bruto e Cassio partono per l\'Oriente.', leg: V[14].leg };
   V[16] = { svg: chartTriumv2(), cap: 'Novembre 43 a.C. Dopo l\'incontro presso Bononia, la lex Titia fa di Antonio, Ottaviano e Lepido i «triumviri per rifondare lo Stato» per cinque anni e divide tra loro le province d\'Occidente (Appiano IV 2–3; Cassio Dione XLVI 55).', leg: [] };
+  { const T1 = 5.2, T2 = 5.6, m = V[17]; V[17] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:${T1 + .3}s">${m.svg}</g><g class="act" style="animation-delay:${T1}s;animation-duration:${T2 + .3}s">${shiftSvg(quadro('filippi', MOB ? [[0, .28, .45, 1], [100, .74, .5, 1]] : [[0, .46, .45, 1.02], [100, .6, .5, 1.16]], 6, 'Filippi', 'ottobre 42 a.C.', [[.4, 99, MOB ? 'Romani contro Romani: decine di migliaia per parte' : 'Romani contro Romani: due dei più grandi eserciti mai messi in campo da Roma']]), T1)}</g><g class="act last" style="animation-delay:${f1(T1 + T2)}s">${shiftSvg(sceneFilippi(), f1(T1 + T2))}</g>`, cap: m.cap + ' La veduta è costruita sulle quote reali della piana di Filippi, con i rilievi accentuati; la palude, oggi bonificata, e la posizione dei campi seguono la descrizione di Appiano (Guerre civili IV 105–107) e sono indicative.', leg: [[C.ant, 'Antonio'], [C.ott, 'Ottaviano'], [C.rep, 'Bruto e Cassio']] }; }
+  { const T1 = 5.8; V[21] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:${T1 + .3}s">${quadro('azio', MOB ? [[0, .24, .5, 1], [60, .4, .5, 1], [100, .8, .45, 1]] : [[0, .3, .5, 1.18], [100, .6, .45, 1.03]], 6.2, 'Azio', '2 settembre 31 a.C.', [[.4, 99, MOB ? 'Le navi leggere di Agrippa contro i giganti di Antonio' : 'Le navi leggere di Agrippa assalgono i grandi scafi di Antonio']])}</g><g class="act last" style="animation-delay:${T1}s">${shiftSvg(sceneAzio(), T1)}</g>`, cap: '2 settembre 31 a.C. La flotta di Antonio esce dal golfo di Ambracia contro quella di Agrippa; la squadra di Cleopatra forza il passaggio verso sud e Antonio la segue in Egitto (Plutarco, Antonio 65–66; Cassio Dione L 31–33). La veduta è costruita sulle quote reali, con la costa di oggi; posizioni e numero delle navi sono schematici.', leg: [[C.ant, 'Antonio'], ['#1D6B4A', 'Cleopatra'], [C.ott, 'Ottaviano e Agrippa']] }; }
   /* la seduta del 58 a.C. si inserisce dopo il triumvirato: gli indici qui sopra restano quelli delle 25 sedute originarie */
   V.splice(4, 0, { svg: chart58(), cap: 'Tribuno della plebe dal 10 dicembre 59, Publio Clodio fa approvare la distribuzione gratuita del grano e rende di nuovo legali i collegia, le associazioni di quartiere sciolte dal Senato nel 64. La legge che manda in esilio Cicerone è del marzo 58; il richiamo viene votato il 4 agosto 57 (Plutarco, Cicerone 30–33; Cassio Dione XXXVIII 12–17). Catone parte per Cipro nel 58 e rientra nel 56 (Plutarco, Catone minore 34–39).', leg: [] });
   return V;

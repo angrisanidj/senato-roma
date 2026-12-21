@@ -1,0 +1,43 @@
+<!doctype html><meta charset="utf-8"><title>clipeo</title>
+<!-- Genera l'immagine del clipeus virtutis (img/scene/scudo.jpg): si apre a 1280x720 e si salva la schermata.
+     Forma e divisione delle righe dalla copia in marmo di Arles (AE 1952, 165); l'oro è quello descritto in Res gestae 34. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400..900&display=block">
+<style>body{margin:0;background:#0b0807;overflow:hidden}canvas{display:block;width:1280px;height:720px}</style><canvas id="c" width="1280" height="720"></canvas>
+<script>
+(async()=>{await document.fonts.load('600 60px Cinzel','SENATVS');
+const N=1360,R=N/2,H=new Float32Array(N*N),M=new Float32Array(N*N);
+/* iscrizione incisa */
+const RIGHE=[['SENATVS',92,.60],['POPVLVSQVE · ROMANVS',66,1.16],['IMP · CAESARI · DIVI · F · AVGVSTO',64,1.34],['COS · VIII · DEDIT · CLVPEVM',66,1.30],['VIRTVTIS · CLEMENTIAE',68,1.16],['IVSTITIAE · PIETATIS · ERGA',66,1.16],['DEOS · PATRIAMQVE',68,.96]];
+function testo(blur){const k=document.createElement('canvas');k.width=k.height=N;const x=k.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,N,N);x.filter=blur?`blur(${blur}px)`:'none';x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';
+  RIGHE.forEach(([t,s,w],i)=>{x.font=`600 ${s}px Cinzel`;const L=w*R,m=x.measureText(t).width;x.save();x.translate(R,R*.60+i*R*.148);x.scale(Math.min(1.12,L/m),1);x.fillText(t,0,0);x.restore()});
+  return x.getImageData(0,0,N,N).data}
+const T0=testo(.7),T1=testo(2.4),T2=testo(9);
+/* rumore a più scale per la martellatura */
+function rumore(c,seme){let s=seme;const rr=()=>((s=s*16807%2147483647)/2147483647),G=new Float32Array((c+2)*(c+2)).map(rr);return(u,v)=>{const X=u*c,Y=v*c,i=X|0,j=Y|0,f=X-i,g=Y-j,a=f*f*(3-2*f),b=g*g*(3-2*g),w=c+2;return (G[j*w+i]*(1-a)+G[j*w+i+1]*a)*(1-b)+(G[(j+1)*w+i]*(1-a)+G[(j+1)*w+i+1]*a)*b}}
+const n1=rumore(9,7),n2=rumore(34,91),n3=rumore(220,433),sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5-R)/R,y=(j+.5-R)/R,r=Math.hypot(x,y),q=j*N+i,u=i/N,v=j/N;
+  let h=.045*(1-r*r/.64)*(r<.8?1:0);
+  h+=.075*(1-sm(.765,.815,r));                       // gradino del disco bombato
+  h+=r>.8?.030*Math.pow((r-.8)/.2,2):0;              // bordo appena concavo
+  h+=.012*sm(.955,.972,r)-.034*sm(.982,1,r);         // labbro esterno
+  h-=.006*Math.exp(-Math.pow((r-.735)/.0045,2));     // filetto inciso
+  h-=.005*Math.exp(-Math.pow((r-.935)/.004,2));
+  h+=(n1(u,v)-.5)*.010+(n2(u,v)-.5)*.0032+(n3(u,v)-.5)*.00022;
+  const c=T1[q*4]/255*.45+T0[q*4]/255*.55;h-=.0105*c;M[q]=c;H[q]=h}
+/* ambiente: una finestra in alto a sinistra, un riflesso caldo dal braciere in basso a destra, penombra intorno */
+const nz=(a)=>{const l=Math.hypot(...a);return a.map(v=>v/l)},W1=nz([-.42,.74,.62]),W2=nz([.80,-.30,.52]),W3=nz([.62,.55,.5]);
+function amb(x,y,z){const l=Math.hypot(x,y,z);x/=l;y/=l;z/=l;const g=(w,k)=>Math.exp(k*(x*w[0]+y*w[1]+z*w[2]-1));
+  const a=g(W1,9),b=g(W2,15),c=g(W3,26),up=.5+.5*y;return[.055+.13*up+2.15*a+1.05*b+.62*c,.05+.12*up+2.05*a+.56*b+.62*c,.045+.115*up+1.8*a+.22*b+.62*c]}
+const D=[];for(let k=0;k<14;k++){const a=k*2.399963,r=Math.sqrt((k+.5)/14)*.105;D.push([Math.cos(a)*r,Math.sin(a)*r])}
+const S=document.createElement('canvas');S.width=S.height=N;const sx=S.getContext('2d'),I=sx.createImageData(N,N),o=I.data,F=[1,.635,.2],aces=x=>Math.min(1,Math.max(0,x*(2.51*x+.03)/(x*(2.43*x+.59)+.14)));
+for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++){const q=j*N+i,px=(i+.5-R)/R,py=-(j+.5-R)/R,r=Math.hypot(px,py);if(r>1)continue;
+  const s=R/2;let nx=-(H[q+1]-H[q-1])*s,ny=(H[q+N]-H[q-N])*s,l=Math.hypot(nx,ny,1);nx/=l;ny/=l;const z=1/l;
+  /* ombra portata dal gradino e occlusione vicino allo spigolo */
+  let om=0;for(let k=1;k<=22;k++){const d=k*3.2,ii=(i-.49*d)|0,jj=(j-.80*d)|0;if(ii<0||jj<0)break;const e=H[jj*N+ii]-H[q]-d/R*.72;if(e>om)om=e}
+  const ombra=1-.62*Math.min(1,om/.012),occ=1-.42*Math.exp(-Math.pow((r-.822)/.016,2));let C=[0,0,0];
+  for(const d of D){const ax=nx+d[0],ay=ny+d[1],m=Math.hypot(ax,ay,z),a=ax/m,b=ay/m,c=z/m,e=amb(2*c*a+px*.34,2*c*b+py*.34,2*c*c-1);C[0]+=e[0];C[1]+=e[1];C[2]+=e[2]}
+  const sp=1-.5*(T2[q*4]/255)*M[q]-.6*M[q],pt=.93+.14*n2(i/N,j/N);
+  for(let k=0;k<3;k++){let v=C[k]/D.length*F[k]*ombra*occ*sp*pt*1.12;v=1.22*Math.pow(v,1.16);v=Math.pow(aces(v),1/2.2)*(1-(.50+.10*k)*M[q]);o[q*4+k]=v*255}
+  o[q*4+3]=255*Math.min(1,(1-r)*R/1.5)}
+sx.putImageData(I,0,0);const g=document.getElementById('c').getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#0b0807';g.fillRect(0,0,1280,720);g.drawImage(S,300,20,680,680);document.title='pronto'})()
+</script>

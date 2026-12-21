@@ -27,8 +27,18 @@ Tutte le immagini hanno ora autore e licenza verificati sulla pagina del file su
 
 ## Anteprima per i social e favicon
 
-`og-image.png`, l'immagine che compare quando il link viene condiviso su X e sugli altri social, usa il busto Chiaramonti di Cesare indicato sopra, in pubblico dominio. Il favicon è un disegno originale. Entrambi si rigenerano con `python src/social/render.py`.
+`og-image.jpg`, l'immagine che compare quando il link viene condiviso su X e sugli altri social, usa la ripresa della sala 3D dell'apertura. Il favicon è un disegno originale. Entrambi si rigenerano con `python src/social/render.py`.
 
 ## Scene illustrate generate con IA
 
-Le scene animate della via Appia e del rogo della Curia (seduta 7), del Rubicone (seduta 9), della resa di Vercingetorige (seduta 5), di Cesare e Cleopatra (seduta 10), dell'arrivo di Cleopatra a Roma (seduta 11), la veduta aerea del terreno di Alesia (seduta 5), delle Idi di marzo (seduta 13), del funerale di Cesare (seduta 15) e della morte di Cleopatra (seduta 23) sono illustrazioni fotorealistiche generate con l'intelligenza artificiale (modello GPT Image, tramite ElevenLabs, novembre 2026): prima dipinti nello stile della pittura di storia, poi resi fotorealistici mantenendo la stessa composizione. I testi delle richieste seguono le fonti antiche citate nella pagina e si ispirano alla pittura di storia dell'Ottocento: Jean-Léon Gérôme (*La morte di Cesare*, *Cleopatra e Cesare*), Vincenzo Camuccini (*La morte di Cesare*), Gustave Boulanger (*Cesare al Rubicone*), Lionel Royer (*Vercingetorige getta le armi ai piedi di Cesare*), George Edward Robertson (*L'orazione di Marco Antonio*), Jean-André Rixens (*La morte di Cleopatra*). Sono ricostruzioni, non fotografie né documenti d'epoca. I file si trovano in `src/assets/painted/` (JPEG in base64).
+Le scene dipinte sono illustrazioni generate nel dicembre 2026 con l'intelligenza artificiale (modello GPT Image, tramite ElevenLabs) e costruite sulle fonti antiche citate nella pagina: Silla (seduta 1), i censori del 70 (2), Catilina (3), l'accordo tra Cesare, Pompeo e Crasso (4), l'esilio di Cicerone (5), la resa di Vercingetorige (6), la via Appia e il rogo della Curia (8), il voto di Curione (9), il Rubicone (10), Cesare e Cleopatra e il viaggio sul Nilo (11), l'arrivo di Cleopatra a Roma (12), le Idi di marzo (14), il tempio di Tellus (15), il funerale di Cesare (16), l'incontro dei triumviri (18), Filippi (19), Azio (23), la morte di Cleopatra (24) e la revisione dell'albo dei senatori (25). Sono ricostruzioni, non fotografie né documenti d'epoca.
+
+## Mappe in rilievo e battaglie
+
+Coste da [Natural Earth](https://www.naturalearthdata.com/) (pubblico dominio). Il rilievo viene dai [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) di Mapzen/Tilezen su AWS, che uniscono più fonti: SRTM e GMTED2010, per gentile concessione dell'U.S. Geological Survey; ETOPO1, U.S. National Oceanic and Atmospheric Administration; EU-DEM, prodotto con dati e informazioni Copernicus finanziati dall'Unione europea.
+
+Gergovia, Alesia, Durazzo, Farsalo, Filippi e Azio sono vedute calcolate sul terreno di oggi, con il rilievo accentuato. Accampamenti, linee d'assedio, città, paludi, truppe e navi sono disegnati: posizioni e tracciati sono indicativi, il numero di figure e di scafi è simbolico.
+
+## Immagini rese in 3D
+
+Non sono generate con l'IA: l'apertura (`img/apertura.webp`, `img/apertura-m.webp`) e lo sfondo dell'ultima tavola (`clipeo`) sono riprese della sala tridimensionale della pagina. Lo scudo d'oro (`scudo`) si rigenera con `src/scudo/clipeo.html`: forma e divisione delle righe seguono la copia in marmo di Arles (AE 1952, 165), il metallo quello descritto in *Res gestae* 34.

@@ -20,37 +20,51 @@ function geom(pts, bend) {
   return { d, end: pts[pts.length - 1], ang, S };
 }
 function newScene(m) { return { m, under: '', lines: '', marks: '', hud: '', labels: [], obs: [], rects: [], cam: null }; }
-function addObsLine(S, samples, r) { let last = null; samples.forEach(p => { if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 4) { S.obs.push([p[0], p[1], r]); last = p; } }); }
+function addObsLine(S, samples, r, L) { let last = null; samples.forEach(p => { if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 4) { S.obs.push([p[0], p[1], r, L]); last = p; } }); }
+/* freccia di campagna: un nastro che si allarga verso la punta e compare a tratti, senza maschere */
 function Arrow(S, lls, col, delay, o = {}) {
-  const g = geom(lls.map(l => pt(S.m, l)), o.bend), w = (o.w || 3.2) * (MOB ? 1.15 : 1);
-  S.lines += `<path class="dr" pathLength="1" d="${g.d}" fill="none" stroke="#3A2614" stroke-opacity=".16" stroke-width="${w + 2}" stroke-linecap="round" transform="translate(1.5 2.5)" style="animation-delay:${delay}s"/><path class="dr" pathLength="1" d="${g.d}" fill="none" stroke="#FBF6EA" stroke-width="${w + 3}" stroke-linecap="round" stroke-opacity=".75" style="animation-delay:${delay}s"/><path class="dr" pathLength="1" d="${g.d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" style="animation-delay:${delay}s"/>`;
-  const a = f1(g.ang * 180 / Math.PI), z = MOB ? 1.2 : 1;
-  S.marks += `<polygon class="pop" points="0,0 ${-13 * z},${-6.5 * z} ${-13 * z},${6.5 * z}" fill="${col}" stroke="#FBF6EA" stroke-width="1" transform="translate(${g.end[0]} ${g.end[1]}) rotate(${a})" style="animation-delay:${delay + 1.3}s"/>`;
-  addObsLine(S, g.S, w / 2 + 3); S.obs.push([g.end[0], g.end[1], 10]);
-  if (o.label) { const at = o.lp ? pt(S.m, o.lp) : g.S[Math.floor(g.S.length / 2)]; S.labels.push({ t: o.label, col, d: delay + .9, pri: 2, type: 'free', at, max: 110, size: o.size || 13 }); }
+  const g = geom(lls.map(l => pt(S.m, l)), o.bend), w = (o.w || 3.2) * (MOB ? 1.12 : 1), Q = [[g.S[0], 0]];
+  g.S.forEach(p => { const u = Q[Q.length - 1], dd = Math.hypot(p[0] - u[0][0], p[1] - u[0][1]); if (dd > .6) Q.push([p, u[1] + dd]); });
+  const L = Q[Q.length - 1][1], hl = Math.min(w * 4.3, L * .45), hw = hl * .5, at = d => { d = Math.min(L, Math.max(0, d)); let i = 1; while (i < Q.length - 1 && Q[i][1] < d) i++; const a = Q[i - 1], b = Q[i], t = (d - a[1]) / ((b[1] - a[1]) || 1); return [a[0][0] + (b[0][0] - a[0][0]) * t, a[0][1] + (b[0][1] - a[0][1]) * t, Math.atan2(b[0][1] - a[0][1], b[0][0] - a[0][0])]; };
+  const side = (d, h) => { const p = at(d), x = -Math.sin(p[2]) * h, y = Math.cos(p[2]) * h; return [[f1(p[0] + x), f1(p[1] + y)], [f1(p[0] - x), f1(p[1] - y)]]; };
+  const end = L - hl * .72, wd = d => w * (.2 + .5 * Math.pow(d / end, .8)), N = Math.max(4, Math.min(11, Math.round(end / 16))), nb = 3, dur = 1.15;
+  const strip = (d0, d1, ex) => { const a = [], b = []; for (let i = 0; i <= nb; i++) { const d = d0 + (d1 - d0) * i / nb, q = side(d, wd(Math.min(d, end)) + ex); a.push(q[0].join(' ')); b.unshift(q[1].join(' ')); } return `M${a.concat(b).join('L')}Z`; };
+  const tip = at(L), bk = at(L - hl), nk = at(L - hl * .74), hx = (h) => [[-Math.sin(tip[2]) * h, Math.cos(tip[2]) * h]].map(v => `M${f1(tip[0])} ${f1(tip[1])}L${f1(bk[0] + v[0])} ${f1(bk[1] + v[1])}L${f1(nk[0])} ${f1(nk[1])}L${f1(bk[0] - v[0])} ${f1(bk[1] - v[1])}Z`)[0], hd = hx(hw), an = t => `style="animation-delay:${(delay + t).toFixed(2)}s;animation-duration:.24s"`;
+  let sh = '', rb = ''; for (let i = 0; i < N; i++) { const d0 = end * i / N, d1 = end * (i + 1) / N + (i < N - 1 ? .8 : hl * .12), t = i / N * dur; sh += `<path class="conq" d="${strip(d0, d1, 1.5)}" ${an(t)}/>`; rb += `<path class="conq" d="${strip(d0, d1, 0)}" ${an(t)}/>`; }
+  S.lines += aTempo(`<g fill="#120E0C" stroke="none" opacity=".62">${sh}<path class="conq" d="${hd}" stroke="#120E0C" stroke-width="3.2" stroke-linejoin="round" ${an(dur)}/></g>`, delay, o.til);
+  const nastro = aTempo(`<g fill="${col}">${rb}<path class="conq" d="${hd}" stroke="${col}" stroke-width=".6" stroke-linejoin="round" ${an(dur)}/></g>`, delay, o.til); if (o.sotto) S.lines += nastro; else S.marks = nastro + S.marks; // o.sotto: la freccia passa sotto le navi
+  if (o.terra) { const LD = LAND[S.m], inn = p => { let c = false; LD.forEach(R => { for (let i = 0, j = R.length - 1; i < R.length; j = i++) if ((R[i][1] > p[1]) !== (R[j][1] > p[1]) && p[0] < (R[j][0] - R[i][0]) * (p[1] - R[i][1]) / (R[j][1] - R[i][1]) + R[i][0]) c = !c; }); return c; }, bad = g.S.filter(p => p[0] > 0 && p[1] > 0 && p[0] < W && p[1] < H && !inn(p)).length; if (bad) console.error(`  ! MARCIA IN MARE (${S.m}): ${Math.round(bad / g.S.length * 100)}% da ${lls[0]}`); }
+  const TL = o.til ? { d: delay, til: o.til } : null; addObsLine(S, g.S, w * .7 + 3, TL); S.obs.push([g.end[0], g.end[1], 9, TL]);
+  if (o.label) { const la = o.lp ? pt(S.m, o.lp) : g.S[Math.floor(g.S.length / 2)]; S.labels.push({ til: o.til, t: o.label, col, d: delay + .9, pri: 2, type: 'free', at: la, max: 110, size: o.size || 13 }); }
 }
 function Line(S, lls, delay, o = {}) {
   const g = geom(lls.map(l => pt(S.m, l)), 0);
-  S.lines += `<path d="${g.d}" fill="none" stroke="#FBF6EA" stroke-width="4.5" stroke-opacity=".7" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="${o.col || '#7A5A3A'}" stroke-width="${o.w || 1.8}" stroke-dasharray="${o.dash || '6 4'}" stroke-linecap="round"/>`;
+  S.lines += `<path d="${g.d}" fill="none" stroke="#120E0C" stroke-width="3.4" stroke-opacity=".5" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="${o.col || '#7A5A3A'}" stroke-width="${o.w || 1.3}" stroke-dasharray="${o.dash || '6 4'}" stroke-linecap="round"/>`;
   addObsLine(S, g.S, 3.5);
   if (o.name) S.labels.push({ t: o.name, col: o.col || '#7A5A3A', d: 0, pri: 3, type: 'free', at: pt(S.m, o.lp), max: 34, size: 10.5, kind: 'it' });
 }
+/* i fiumi sono già nel rilievo: qui si aggiunge solo il nome */
+function Fiume(S, ll, name, o = {}) { S.labels.push({ t: name, col: '#5E93C8', d: o.d || 0, pri: 3, type: 'free', at: pt(S.m, ll), max: 40, size: o.size || 10.5, kind: 'it' }); }
+/* un segno che vale solo per un tratto del racconto: compare a `da` e svanisce a `til` */
+function aTempo(s, da, til) { return til ? `<g class="act tmp" style="animation-delay:${da}s;animation-duration:${f1(til - da)}s">${s}</g>` : s; }
 function City(S, ll, name, delay, o = {}) {
-  const p = pt(S.m, ll), r = (o.r || 3.6) * (MOB ? 1.2 : 1);
-  S.marks += `<circle class="pop" cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${o.col || C.ink}" stroke="#FBF6EA" stroke-width="1.5" style="animation-delay:${delay}s"/>`;
-  S.obs.push([p[0], p[1], r + 2]);
-  if (name) S.labels.push({ t: name, col: o.tcol || C.ink, d: delay, pri: 1, type: 'pt', at: p, rad: r + 2, pref: o.side, size: o.size || 12.5 });
+  const p = pt(S.m, ll), r = (o.r || 2.7) * (MOB ? 1.2 : 1);
+  S.marks += aTempo(`<g class="pop" style="animation-delay:${delay}s"><circle cx="${p[0]}" cy="${p[1]}" r="${f1(r + 2.6)}" fill="#120E0C" fill-opacity=".72" stroke="${o.col || C.ink}" stroke-width="1"/><circle cx="${p[0]}" cy="${p[1]}" r="${f1(r * .82)}" fill="${o.col || C.ink}"/></g>`, delay, o.til);
+  S.obs.push([p[0], p[1], r + 3, o.til ? { d: delay, til: o.til } : null]);
+  if (name) S.labels.push({ til: o.nome || o.til, t: name, col: o.tcol || C.ink, d: delay, pri: 1, type: 'pt', at: p, rad: r + 3, pref: o.side, size: o.size || 12.5 });
 }
+/* battaglia: due lame d'oro incrociate su un disco scuro, con un alone rosso */
 function Battle(S, ll, name, delay, o = {}) {
-  const p = pt(S.m, ll), z = o.z || (MOB ? 1.3 : 1.2), d2 = (delay + .15).toFixed(2), d3 = (delay + .55).toFixed(2);
-  S.marks += `<g class="pop" style="animation-delay:${delay}s"><g transform="translate(${p[0]} ${p[1]}) scale(${z})"><circle r="13.5" fill="#FBF6EA" stroke="#7A1F2B" stroke-width="2"/>${o.nopulse ? '' : '<circle class="pulse" r="13.5" fill="none" stroke="#7A1F2B" stroke-width="2"/>'}<g class="sw-l" style="animation-delay:${d2}s"><use href="#fg-sword"/></g><g class="sw-r" style="animation-delay:${d2}s"><use href="#fg-sword"/></g><path class="clash" d="M0,-12 l1.6,3.2 l3.4,.6 l-3.4,.8 l-1.6,3.2 l-1.6,-3.2 l-3.4,-.8 l3.4,-.6 Z" fill="#F2B632" style="animation-delay:${d3}s"/></g></g>`;
-  S.obs.push([p[0], p[1], 16 * z]);
-  if (name) S.labels.push({ t: name, col: '#7A1F2B', d: delay + .15, pri: 1, type: 'pt', at: p, rad: o.rad || 16 * z, pref: o.side, size: o.size || 12.5 });
+  const p = pt(S.m, ll), z = (o.z || (MOB ? 1.3 : 1.2)) * .92, d2 = (delay + .15).toFixed(2);
+  const bl = '<path d="M0-9.4L1.15-6.6V3.1H-1.15V-6.6Z" fill="#F3E3B8"/><path d="M0-9.4L1.15-6.6V3.1H0Z" fill="#C79C4A"/><path d="M-3.1 3.1H3.1V4.4H-3.1Z M-.75 4.4H.75V7.4H-.75Z" fill="#D9AE58"/><circle cy="8.3" r="1.25" fill="#D9AE58"/>';
+  S.marks += aTempo(`<g class="pop" style="animation-delay:${delay}s"><g transform="translate(${p[0]} ${p[1]}) scale(${f1(z * 100) / 100})"><circle r="21" fill="url(#fg-alone)"/>${o.nopulse ? '' : '<circle class="pulse" r="12" fill="none" stroke="#F0907E" stroke-width="1.4"/>'}<circle r="12" fill="#1C0D0B" stroke="#E6BE6A" stroke-width="1"/><circle r="10.3" fill="none" stroke="#E6BE6A" stroke-width=".4" stroke-opacity=".55"/><g class="sw-l" style="animation-delay:${d2}s">${bl}</g><g class="sw-r" style="animation-delay:${d2}s">${bl}</g></g></g>`, delay, o.til);
+  S.obs.push([p[0], p[1], 13.5 * z, o.til ? { d: delay, til: o.til } : null]);
+  if (name) S.labels.push({ til: o.nome || o.til, t: name, col: '#7A1F2B', d: delay + .15, pri: 1, type: 'pt', at: p, rad: o.rad || 14 * z, pref: o.side, size: o.size || 12.5 });
 }
 function Ring(S, ll, col, delay) { const p = pt(S.m, ll), r = MOB ? 20 : 17; S.marks += `<circle class="pop" cx="${p[0]}" cy="${p[1]}" r="${r}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="5 4" style="animation-delay:${delay}s"/>`; S.obs.push([p[0], p[1], r + 2]); }
 function Prov(S, ll, name, o = {}) { S.labels.push({ t: name, col: o.col || '#9C8768', d: 0, pri: o.pri || 4, type: 'free', at: pt(S.m, ll), max: o.max || (MOB ? 48 : 30), size: o.size || 11, kind: 'prov' }); }
 function Sea(S, ll, name, o = {}) { S.labels.push({ t: name, col: '#6E8A84', d: 0, pri: 5, type: 'free', at: pt(S.m, ll), max: 40, size: o.size || 12, kind: 'sea' }); }
-function Free(S, ll, name, col, delay, o = {}) { S.labels.push({ t: name, col, d: delay, pri: o.pri || 2, type: 'free', at: pt(S.m, ll), max: o.max || 90, size: o.size || 13 }); }
+function Free(S, ll, name, col, delay, o = {}) { S.labels.push({ til: o.til, t: name, col, d: delay, pri: o.pri || 2, type: 'free', at: pt(S.m, ll), max: o.max || 90, size: o.size || 13 }); }
 function Tint(S, ll, rx, ry, col, delay) { const p = pt(S.m, ll), k = MOB ? .7 : 1; S.under += `<ellipse class="pop" cx="${p[0]}" cy="${p[1]}" rx="${f1(rx * k)}" ry="${f1(ry * k)}" fill="${col}" fill-opacity=".16" stroke="${col}" stroke-opacity=".45" stroke-dasharray="4 4" style="animation-delay:${delay}s"/>`; }
 function Ships(S, ll, n, col, delay, o = {}) {
   const p = pt(S.m, ll), z = MOB ? 1.15 : 1; let s = `<g class="${o.cls || 'pop'}" style="animation-delay:${delay}s">`;
@@ -87,15 +101,17 @@ function box(L, x, y, anchor) {
 function placeLabels(S) {
   const placed = [], out = [];
   const order = S.labels.map((l, i) => [l, i]).sort((a, b) => a[0].pri - b[0].pri || a[1] - b[1]).map(a => a[0]);
+  let LC = null; // etichetta in esame: quelle che non sono mai in scena insieme possono occupare lo stesso posto
+  const insieme = r => !r.L || !LC || (r.L.d < (LC.til || 1e3) && LC.d < (r.L.til || 1e3));
   const hitCount = (b, strict) => {
     if (b[0] < 3 || b[2] > W - 3 || b[1] < 3 || b[3] > H - 3) return 1e9;
-    for (const r of S.rects.concat(placed)) if (!(b[2] < r[0] || b[0] > r[2] || b[3] < r[1] || b[1] > r[3])) return 1e9;
+    for (const r of S.rects.concat(placed)) if (insieme(r) && !(b[2] < r[0] || b[0] > r[2] || b[3] < r[1] || b[1] > r[3])) return 1e9;
     let n = 0;
-    for (const o of S.obs) { const dx = Math.max(b[0] - o[0], 0, o[0] - b[2]), dy = Math.max(b[1] - o[1], 0, o[1] - b[3]); if (dx * dx + dy * dy < o[2] * o[2]) { n++; if (strict) return n; } }
+    for (const o of S.obs) { if (o[3] && LC && !insieme({ L: o[3] })) continue; const dx = Math.max(b[0] - o[0], 0, o[0] - b[2]), dy = Math.max(b[1] - o[1], 0, o[1] - b[3]); if (dx * dx + dy * dy < o[2] * o[2]) { n++; if (strict) return n; } }
     return n;
   };
   for (const L of order) {
-    const fs = L.size * FS, nl = L.t.split('|').length, lh = fs * 1.18, H0 = lh * nl, cands = [];
+    LC = L; const fs = L.size * FS, nl = L.t.split('|').length, lh = fs * 1.18, H0 = lh * nl, cands = [];
     if (L.type === 'pt') {
       const [px, py] = L.at, dirs = ['E', 'W', 'N', 'S', 'NE', 'SE', 'NW', 'SW'];
       if (L.pref) { dirs.splice(dirs.indexOf(L.pref), 1); dirs.unshift(L.pref); }
@@ -120,9 +136,9 @@ function placeLabels(S) {
     if (!best && L.pri <= 2) for (const c of cands) { const b = box(L, c[0], c[1], c[2]), n = hitCount(b, false); if (n < bestN) { bestN = n; best = [c, b]; } }
     if (!best || bestN >= 1e9) { console.error((L.pri <= 2 ? '  ! NON piazzata: ' : '  - omessa: ') + L.t); continue; }
     if (bestN > 0) console.error('  ~ label con', bestN, 'contatti:', L.t);
-    placed.push(best[1]);
-    if (L.type === 'pt') { const [px, py] = L.at, b = best[1], qx = Math.min(Math.max(px, b[0]), b[2]), qy = Math.min(Math.max(py, b[1]), b[3]), dd = Math.hypot(qx - px, qy - py); if (dd > L.rad + 9) out.push(`<line class="pop" x1="${f1(px + (qx - px) / dd * L.rad)}" y1="${f1(py + (qy - py) / dd * L.rad)}" x2="${f1(qx)}" y2="${f1(qy)}" stroke="${L.col}" stroke-width="1" stroke-opacity=".7" style="animation-delay:${L.d}s"/>`); }
-    out.push({ svg: emitLabel(L, best[0]), b: best[1] });
+    best[1].L = L; placed.push(best[1]);
+    if (L.type === 'pt') { const [px, py] = L.at, b = best[1], qx = Math.min(Math.max(px, b[0]), b[2]), qy = Math.min(Math.max(py, b[1]), b[3]), dd = Math.hypot(qx - px, qy - py); if (dd > L.rad + 9) out.push(aTempo(`<line class="pop" x1="${f1(px + (qx - px) / dd * L.rad)}" y1="${f1(py + (qy - py) / dd * L.rad)}" x2="${f1(qx)}" y2="${f1(qy)}" stroke="${L.col}" stroke-width="1" stroke-opacity=".7" style="animation-delay:${L.d}s"/>`, L.d, L.til)); }
+    out.push({ svg: aTempo(emitLabel(L, best[0]), L.d, L.til), b: best[1] });
   }
   return out;
 }
@@ -132,14 +148,14 @@ function emitLabel(L, c) {
   if (L.kind === 'prov') st = `font-family:'Cinzel','Trajan Pro',Georgia,serif;font-size:${fs}px;letter-spacing:.14em;font-weight:600;paint-order:stroke;stroke:#F3EAD4;stroke-width:3px`;
   else if (L.kind === 'sea') st = `font-family:'Cinzel','Trajan Pro',Georgia,serif;font-size:${fs}px;letter-spacing:.14em;font-style:italic`;
   else if (L.kind === 'it') st = `font-family:'EB Garamond',Georgia,serif;font-size:${f1(fs * 1.14)}px;font-style:italic;font-weight:500;paint-order:stroke;stroke:#FBF6EA;stroke-width:3px`;
-  else st = `font-family:'EB Garamond',Georgia,serif;font-size:${f1(fs * 1.14)}px;font-weight:700;paint-order:stroke;stroke:#FBF6EA;stroke-width:4px;stroke-linejoin:round`;
+  else st = `font-family:'EB Garamond',Georgia,serif;font-variant-numeric:lining-nums;font-size:${f1(fs * 1.18)}px;font-weight:600;paint-order:stroke;stroke:#FBF6EA;stroke-width:4px;stroke-linejoin:round`;
   let s = `<text class="pop" x="${f1(x)}" y="${f1(y)}" text-anchor="${anchor}" fill="${L.col}" style="animation-delay:${L.d}s;${st}">`;
   lines.forEach((l, i) => { s += `<tspan x="${f1(x)}" dy="${i ? f1(lh) : 0}"${L.kind === 'prov' && i ? ` style="font-family:inherit;font-size:${f1(L.size * FS * .86)}px;letter-spacing:.02em;font-weight:400;font-style:italic"` : ''}>${l}</tspan>`; });
   return s + '</text>';
 }
 let CAMN = 0;
 function render(S) {
-  const items = placeLabels(S);
+  Chiave(S); const items = placeLabels(S);
   const T = S.cam ? S.cam[S.cam.length - 1][0] : 0, name = 'fgcam' + (CAMN++) + (MOB ? 'm' : 'd');
   // Con la camera le etichette non ingrandiscono quanto la mappa (crescono come s^0.45)
   // e, se sono in vista, vengono tenute dentro l'inquadratura.
@@ -148,7 +164,7 @@ function render(S) {
     const s = c[3], p = pt(S.m, [c[1], c[2]]), x = Math.min(Math.max(p[0], W / (2 * s)), W - W / (2 * s)), y = Math.min(Math.max(p[1], H / (2 * s)), H - H / (2 * s));
     return { pct: f1(c[0] / T * 100), s, tx: W / 2 - s * x, ty: H / 2 - s * y };
   }) : null;
-  const bot = H - (MOB ? 62 : 48);
+  const bot = H - (MOB ? 62 : 48), top = S.top || 6;
   const labels = items.map((it, li) => {
     if (typeof it === 'string') return it;
     if (!cams || !cams.some(c => c.s !== 1)) return it.svg;
@@ -157,16 +173,17 @@ function render(S) {
       if (c.s === 1) return `${c.pct}%{transform:none;opacity:1}`;
       const v = Math.pow(c.s, .45), k = v / c.s, sx = c.tx + c.s * cx, sy = c.ty + c.s * cy, hw = v * (x1 - x0) / 2, hh = v * (y1 - y0) / 2;
       let dx = 0, dy = 0, op = 1;
-      if (sx < 0 || sx > W || sy < 0 || sy > bot) op = 0;
+      if (sx < 0 || sx > W || sy < (S.top ? top - 14 : 0) || sy > bot) op = 0;
       else {
         if (2 * hw > W - 12) dx = W / 2 - sx; else if (sx - hw < 6) dx = 6 - (sx - hw); else if (sx + hw > W - 6) dx = W - 6 - (sx + hw);
-        if (sy - hh < 6) dy = 6 - (sy - hh); else if (sy + hh > bot) dy = bot - (sy + hh);
+        if (sy - hh < top) dy = top - (sy - hh); else if (sy + hh > bot) dy = bot - (sy + hh);
       }
       return `${c.pct}%{transform:translate(${f1(dx / c.s)}px,${f1(dy / c.s)}px) scale(${Math.round(k * 1000) / 1000});opacity:${op}}`;
     }).join('');
     return `<style>@keyframes ${ln}{${kf}}</style><g style="transform-origin:${f1(cx)}px ${f1(cy)}px;animation:${ln} ${T}s ease-in-out both">${it.svg}</g>`;
   }).join('');
-  let inner = `<use href="#fg-map-${S.m}${SUF}"/>` + S.under + S.lines + S.marks + labels;
+  const ved = !!VEDUTE[S.m + (MOB ? '-m' : '-d')], ril = `<use href="#fg-pt-m_${S.m}_${MOB ? 'm' : 'd'}"/>`;
+  let inner = (ved ? `<rect width="${W}" height="${H}" fill="#2A2A1E"/>${ril}${S.strati || ''}` : `<use href="#fg-map-${S.m}${SUF}"/>${ril}<use href="#fg-landp-${S.m}${SUF}" fill="none" stroke="#EBCF9A" stroke-width=".7" stroke-opacity=".5" stroke-linejoin="round"/>`) + S.under + S.lines + S.marks + labels;
   if (S.cam) {
     const kf = S.cam.map(c => {
       const pct = f1(c[0] / T * 100);
@@ -176,7 +193,7 @@ function render(S) {
     }).join('');
     inner = `<style>@keyframes ${name}{${kf}}</style><g class="cam" style="animation:${name} ${T}s ease-in-out both">${inner}</g>`;
   }
-  return inner + `<rect width="${W}" height="${H}" fill="url(#fg-vign)" pointer-events="none"/>` + S.hud;
+  return night(inner + `<rect width="${W}" height="${H}" fill="url(#fg-vign)" pointer-events="none"/>` + S.hud);
 }
 
 /* confini approssimativi delle province (c. 60–30 a.C.) */
@@ -199,7 +216,7 @@ const PBORD = [
 ];
 function ProvBorders(S, yr) {
   PBORD.forEach(b => { if ((b.min && yr < b.min) || (b.max && yr > b.max)) return; const g = geom(b.p.map(l => pt(S.m, l)), 0);
-    S.lines = `<path d="${g.d}" fill="none" stroke="#FBF6EA" stroke-width="3.6" stroke-opacity=".55" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="#8C6A4A" stroke-width="1.3" stroke-dasharray="5 4" stroke-linecap="round" opacity=".85"/>` + S.lines;
+    S.lines = `<path d="${g.d}" fill="none" stroke="#120E0C" stroke-width="2.8" stroke-opacity=".4" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="#8C6A4A" stroke-width=".9" stroke-dasharray="1 3.2" stroke-linecap="round" opacity=".9"/>` + S.lines;
     addObsLine(S, g.S, 2.5); });
 }
 
@@ -222,17 +239,28 @@ const REG = {
   ASI: [[26.2, 40.0], [27.0, 40.4], [29.0, 41.2], [31.5, 41.4], [34.0, 42.2], [34.0, 41.2], [33.5, 41.2], [32.2, 40.4], [31.0, 40.0], [31.2, 39.0], [30.8, 38.2], [32.5, 37.6], [34.0, 37.8], [35.5, 37.8], [36.3, 37.0], [36.2, 36.6], [35.95, 36.2], [35.2, 35.3], [34.8, 34.4], [32.2, 34.6], [32.0, 35.9], [29.5, 35.9], [27.0, 36.2], [25.9, 37.5]],
   SYR: [[35.95, 36.2], [36.2, 36.6], [36.3, 37.0], [37.87, 37.06], [38.0, 36.83], [38.3, 36.5], [38.2, 36.0], [39.0, 35.95], [38.5, 34.5], [37.5, 33.0], [36.9, 32.6], [36.3, 32.9], [35.6, 33.25], [34.95, 33.1], [34.5, 33.5], [35.2, 35.3]],
   EGY: [[25.1, 33.6], [25.1, 27.5], [34.4, 27.5], [34.95, 29.5], [34.6, 29.6], [34.2, 30.4], [33.8, 31.13], [33.8, 33.0]],
-  JUD: [[34.95, 33.1], [35.6, 33.25], [36.3, 32.9], [36.9, 32.6], [35.9, 31.0], [34.2, 30.4], [33.8, 31.13], [34.2, 32.0]],
-  ACTN: [[20.2, 39.3], [21.4, 39.3], [21.4, 39.0], [20.95, 38.98], [20.77, 38.955], [20.70, 38.955], [20.2, 38.95]],
-  ACTS: [[20.2, 38.95], [20.70, 38.955], [20.77, 38.955], [20.95, 38.98], [21.4, 39.0], [21.4, 38.5], [20.2, 38.5]]
+  JUD: [[34.95, 33.1], [35.6, 33.25], [36.3, 32.9], [36.9, 32.6], [35.9, 31.0], [34.2, 30.4], [33.8, 31.13], [34.2, 32.0]]
 };
+/* chi controlla cosa: campitura piena, confine e costa nel colore del padrone. Le regioni dello stesso padrone si fondono */
+let ARN = 0;
 function Area(S, keys, col, delay, o = {}) {
-  const d = keys.map(k => 'M' + REG[k].map(l => pt(S.m, l).join(' ')).join(' L') + ' Z').join(' ');
-  S.under += `<g clip-path="url(#fg-land-${S.m}${SUF})"><path class="${o.cls || 'pop'}" d="${d}" fill="${o.fill || col}" fill-opacity="${o.op || .2}" style="animation-delay:${delay}s${o.dur ? `;animation-duration:${o.dur}s` : ''}"/></g>`;
+  const U = pc.union(...keys.map(k => [REG[k].concat([REG[k][0]])])), d = U.map(g => g.map(r => 'M' + r.map(l => pt(S.m, l).join(' ')).join('L') + 'Z').join('')).join(''), id = 'fgar' + (ARN++) + (MOB ? 'm' : 'd'), hatch = !!o.fill, op = hatch ? 1 : (o.op || .2) < .15 ? .2 : .36;
+  S.under += `<g class="${o.cls || 'pop'}" style="animation-delay:${delay}s${o.dur ? `;animation-duration:${o.dur}s` : ''}"><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#fg-land-${S.m}${SUF})"><path d="${d}" fill="${o.fill || col}" fill-opacity="${op}" stroke="${col}" stroke-width="${MOB ? 2.6 : 3}" stroke-opacity="${hatch ? .45 : .8}" stroke-linejoin="round"/></g><use href="#fg-landp-${S.m}${SUF}" fill="none" stroke="${col}" stroke-width="${MOB ? 1.8 : 2.1}" stroke-opacity="${hatch ? .5 : .9}" stroke-linejoin="round" clip-path="url(#${id})"/></g>`;
+  S.chi = S.chi || []; if (!S.chi.some(c => c[0] === col)) S.chi.push([col, o.nome || PADRONI[col] || '', o.fill]);
+}
+const PADRONI = { [C.ott]: 'Ottaviano', [C.ant]: 'Antonio', [C.rep]: 'Bruto e Cassio', [C.sex]: 'Sesto Pompeo', [C.lep]: 'Lepido', [C.sen]: 'Senato', '#2F7FB8': 'Pompeo', '#7A1F2B': 'Roma' };
+/* la chiave dentro la mappa va nell'angolo più libero */
+function Chiave(S) {
+  const V = (S.chi || []).filter(c => c[1]); if (!V.length) return;
+  const fs = F(MOB ? 10.5 : 12), rh = fs * 1.55, w = Math.ceil(Math.max(tw('Chi controlla', fs * .92, 'n'), ...V.map(c => tw(c[1], fs, 'b') + fs * 1.9)) + 20), h = Math.ceil(rh * V.length + fs * 1.35 + 14), m = MOB ? 8 : 12, giu = H - m - h - (S.bassi || 0);
+  const lab = S.labels.filter(l => l.pri <= 2).map(l => l.at), best = [[m, giu], [W - m - w, giu], [m, m], [W - m - w, m]].map(([x, y]) => { let n = 0; const q = [x - 6, y - 6, x + w + 6, y + h + 6]; S.rects.forEach(r => { if (!(q[2] < r[0] || q[0] > r[2] || q[3] < r[1] || q[1] > r[3])) n += 1e4; }); S.obs.forEach(o => { if (o[0] > q[0] && o[0] < q[2] && o[1] > q[1] && o[1] < q[3]) n += 1; }); lab.forEach(a => { if (a[0] > q[0] - 20 && a[0] < q[2] + 20 && a[1] > q[1] - 8 && a[1] < q[3] + 8) n += 6; }); return [n, x, y]; }).sort((a, b) => a[0] - b[0])[0], [n, x, y] = best;
+  if (n > 40) console.error(`  ~ chiave (${S.m}) sopra ${n} elementi`);
+  S.rects.push([x - 4, y - 4, x + w + 4, y + h + 4]);
+  S.hud += `<g class="pop" style="animation-delay:.1s"><rect x="${f1(x)}" y="${f1(y)}" width="${w}" height="${h}" rx="5" fill="#120E0C" fill-opacity="${MOB ? .96 : .84}" stroke="#E6BE6A" stroke-opacity=".4"/><text x="${f1(x + 10)}" y="${f1(y + 7 + fs)}" fill="#CDBFAB" style="font-size:${f1(fs * .92)}px">Chi controlla</text>${V.map((c, i) => { const Y = y + 9 + fs * 1.35 + rh * (i + .5); return `<rect x="${f1(x + 10)}" y="${f1(Y - fs * .42)}" width="${f1(fs * 1.35)}" height="${f1(fs * .84)}" rx="2" fill="${c[2] || c[0]}" fill-opacity="${c[2] ? 1 : .75}" stroke="${c[0]}" stroke-width="1.4"/><text x="${f1(x + 10 + fs * 1.9)}" y="${f1(Y + fs * .35)}" fill="#F6EEE0" style="font-size:${f1(fs)}px;font-weight:600">${c[1]}</text>`; }).join('')}</g>`;
 }
 function RomanArea(S, keys, delay) {
   const hid = 'fgRA' + (CAMN) + (MOB ? 'm' : 'd');
-  S.under += `<defs><pattern id="${hid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#7A1F2B" fill-opacity=".1"/><line x1="0" y1="0" x2="0" y2="7" stroke="#7A1F2B" stroke-width="1.6" stroke-opacity=".3"/></pattern></defs>`;
+  S.under += `<defs><pattern id="${hid}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#7A1F2B" fill-opacity=".16"/><line x1="0" y1="0" x2="0" y2="7" stroke="#7A1F2B" stroke-width="1.8" stroke-opacity=".42"/></pattern></defs>`;
   Area(S, keys, '#7A1F2B', delay, { fill: `url(#${hid})`, op: 1 });
 }
 const EGB = S => { Line(S, [[25.15, 31.6], [25.1, 30.8], [25.0, 29.4]], 0); Line(S, [[33.8, 31.13], [34.2, 30.4], [34.6, 29.6], [34.95, 29.5]], 0); };
@@ -355,14 +383,8 @@ function sceneIdes() {
   const focusY = fy - 95, zs = 1.2;
   s += `<style>@keyframes ${id}cam{0%{transform:none}15%{transform:none}30%{transform:translate(${f1(W / 2 - zs * cx)}px,${f1(H * .52 - zs * focusY)}px) scale(${zs})}72%{transform:translate(${f1(W / 2 - zs * cx)}px,${f1(H * .52 - zs * focusY)}px) scale(${zs})}90%{transform:none}100%{transform:none}}</style>`;
   s += painted('idi', MOB ? [[0, .6, .5, 1], [25, .62, .5, 1.02], [72, .68, .52, 1.3], [100, .69, .52, 1.34]] : [[0, .5, .5, 1.02], [22, .54, .5, 1.06], [70, .68, .52, 1.32], [100, .72, .5, 1.28]], 9.5);
-  s += `<rect x="0" y="0" width="${W}" height="${MOB ? 92 : 66}" fill="#12060A" opacity=".86"/><rect x="0" y="${MOB ? 92 : 66}" width="${W}" height="1" fill="#A87B2A" opacity=".55"/>`;
-  if (MOB) {
-    s += `<text x="16" y="32" fill="#F1D99A" style="${CAP};font-size:${F(15)}px;font-weight:700;letter-spacing:.04em">Idi di marzo, 44 a.C.</text><text x="16" y="${f1(32 + F(16))}" fill="#C9B7A2" style="font-size:${F(10.5)}px">Curia di Pompeo</text>`;
-    s += `<text x="${W - 16}" y="44" text-anchor="end" fill="#F1D99A" style="${CAP};font-size:${F(30)}px;font-weight:700" data-count="23" data-delay="1.8" data-dur="3100">0</text><text x="${W - 16}" y="${f1(44 + F(15))}" text-anchor="end" fill="#E8D6C2" style="font-size:${F(10.5)}px">colpi</text>`;
-  } else {
-    s += `<text x="26" y="34" fill="#F1D99A" style="${CAP};font-size:20px;font-weight:700;letter-spacing:.04em">Idi di marzo, 44 a.C.</text><text x="26" y="54" fill="#C9B7A2" style="font-size:12.5px">Curia di Pompeo, Campo Marzio · più di sessanta congiurati</text>`;
-    s += `<text x="${W - 26}" y="46" text-anchor="end" fill="#F1D99A" style="${CAP};font-size:40px;font-weight:700" data-count="23" data-delay="1.8" data-dur="3100">0</text><text x="${W - 80}" y="42" text-anchor="end" fill="#E8D6C2" style="font-size:13px">colpi di pugnale</text>`;
-  }
+  s += `<rect width="${W}" height="${MOB ? 130 : 140}" fill="url(#fg-vt)"/>` + ttl('Le Idi di marzo', MOB ? '44 a.C., Curia di Pompeo' : '44 a.C. · Curia di Pompeo, Campo Marzio: più di sessanta congiurati');
+  s += `<text x="${W - MG()}" y="${MOB ? 50 : 62}" text-anchor="end" fill="${NT.ink}" style="${SER};font-size:${MOB ? 46 : 56}px;font-weight:600;letter-spacing:-.02em" data-count="23" data-delay="1.8" data-dur="3100">0</text>` + scr(W - MG(), MOB ? 68 : 80, MOB ? 'colpi' : 'colpi di pugnale', { s: 13.5, c: NT.soft, a: 'end' });
   const beats = [
     [0.2, 1.5, 'Tillio Cimbro lo afferra per la toga'],
     [1.5, 1.4, 'Casca colpisce per primo, da dietro'],
@@ -372,7 +394,7 @@ function sceneIdes() {
     [6.4, 99, 'Cade ai piedi della statua di Pompeo']
   ];
   const bh = MOB ? 58 : 44;
-  s += `<rect x="0" y="${H - bh}" width="${W}" height="${bh}" fill="#12060A" opacity=".72"/><rect x="0" y="${H - bh}" width="${W}" height="1.5" fill="#A87B2A" opacity=".8"/>`;
+  s += `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
   beats.forEach((b, i) => { s += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh / 2 + F(6))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:${b[0]}s;animation-duration:${b[1]}s;${CAP};font-size:${F(MOB ? 13.5 : 16)}px;font-weight:700;letter-spacing:.02em">${b[2]}</text>`; });
   return s;
 }
@@ -389,7 +411,7 @@ function sceneAugustus() {
   for (let i = 0; i < nc; i++) { const x = f1(W * (i + .5) / nc); s += `<rect x="${x - 16}" y="0" width="32" height="${H}" fill="#3A1A22" opacity=".35"/>`; }
   s += `<ellipse cx="${hx}" cy="${f1(iy + 330 * sc)}" rx="${f1(220 * sc)}" ry="${f1(360 * sc)}" fill="#F6D08A" opacity=".10"/>`;
   s += `<style>@keyframes ${id}kb{from{transform:translate(${f1(hx * -0.6)}px,${f1(hy * -0.6)}px) scale(1.6)}to{transform:none}}</style>`;
-  s += `<g style="animation:${id}kb 4.6s cubic-bezier(.3,.1,.2,1) both"><g class="pop" style="animation-duration:1.4s"><g filter="url(#${id}warm)"><use href="#fg-aug-img" transform="translate(${ix} ${iy}) scale(${sc})" mask="url(#${id}mk)"/></g></g></g>`;
+  s += `<g style="animation:${id}kb 4.6s cubic-bezier(.3,.1,.2,1) both"><g class="pop" style="animation-duration:1.4s"><g filter="url(#${id}warm)"><use href="#fg-pt-augusto" transform="translate(${ix} ${iy}) scale(${sc})" mask="url(#${id}mk)"/></g></g></g>`;
   const txt = (x, y, t, d, st, a) => `<text class="pop" x="${f1(x)}" y="${f1(y)}" text-anchor="${a || 'start'}" style="animation-delay:${d}s;${st}">${t}</text>`;
   const CAPS = `${CAP};font-weight:700`;
   const leaf = (x, y, r, flip) => { let l = `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)"><g class="pop" style="animation-delay:1.2s">`; l += `<path d="M0,0 C18,-6 36,-8 54,-4" fill="none" stroke="#6E8F3A" stroke-width="1.6"/>`; for (let i = 0; i < 6; i++) { const px = 8 + i * 8, py = -2 - i * .6; l += `<ellipse cx="${px}" cy="${py - 4}" rx="5" ry="2" transform="rotate(-35 ${px} ${py - 4})" fill="#6E9A45"/><ellipse cx="${px + 3}" cy="${py + 3}" rx="5" ry="2" transform="rotate(30 ${px + 3} ${py + 3})" fill="#4E7A34"/>`; } return l + '</g></g>'; };
@@ -421,46 +443,13 @@ function sceneAugustus() {
     s += txt(W / 2, H - 100 + F(38), 'sarà il princeps, il primo dei cittadini.', 3.0, `font-size:${F(12)}px;fill:#EFE3D0`, 'middle');
   }
   /* ---------- atto 2: lo scudo nella Curia ---------- */
-  let c2 = `<rect width="${W}" height="${H}" fill="#B8B4AC"/>`;
-  const wy = MOB ? 110 : 70, fl = MOB ? H - 110 : H - 70;
-  c2 += `<rect x="0" y="${wy - 16}" width="${W}" height="16" fill="#D8CDB4"/><rect x="0" y="${wy - 4}" width="${W}" height="4" fill="#8C7A5A"/>`;
-  const np = MOB ? 4 : 6;
-  for (let i = 0; i < np; i++) { const pw = W / np, X = i * pw + 8, Y = wy + 10, Wd = pw - 16, Hh = fl - wy - 30; if (i % 2 === 0) c2 += `<rect x="${f1(X)}" y="${Y}" width="${f1(Wd)}" height="${f1(Hh)}" fill="#7A1F2B"/><rect x="${f1(X + 6)}" y="${Y + 6}" width="${f1(Wd - 12)}" height="${f1(Hh - 12)}" fill="#9E9A92"/><path d="M${f1(X + Wd / 2)} ${f1(Y + Hh * .25)} l${f1(Wd * .22)} ${f1(Hh * .25)} l${f1(-Wd * .22)} ${f1(Hh * .25)} l${f1(-Wd * .22)} ${f1(-Hh * .25)} Z" fill="#D6B066"/>`; else c2 += `<rect x="${f1(X)}" y="${Y}" width="${f1(Wd)}" height="${f1(Hh)}" fill="#8E8A82"/><rect x="${f1(X + 10)}" y="${Y + 14}" width="${f1(Wd - 20)}" height="${f1(Hh - 28)}" fill="#7A1F2B"/><rect x="${f1(X + 16)}" y="${Y + 20}" width="${f1(Wd - 32)}" height="${f1(Hh - 40)}" fill="none" stroke="#D6B066" stroke-width="2"/>`; }
-  c2 += `<rect x="0" y="${fl}" width="${W}" height="${H - fl}" fill="#D6B066"/>`;
-  for (let q = 0; q < 10; q++) c2 += `<circle cx="${f1((q + .5) * W / 10)}" cy="${f1(fl + 22)}" r="11" fill="#7A1F2B" stroke="#3E6150" stroke-width="3"/>`;
-  c2 += `<path d="M${f1(W * .08)} 0 L${f1(W * .3)} 0 L${f1(W * .62)} ${H} L${f1(W * .34)} ${H} Z" fill="#FFF3D6" opacity=".08"/>`;
-  const vx = MOB ? W * .77 : W * .79, vb = fl, vs = MOB ? .95 : 1.15;
-  let vic = `<g transform="translate(${f1(vx)} ${f1(vb)}) scale(${vs})">`;
-  vic += `<ellipse cx="4" cy="0" rx="46" ry="6" fill="#000" opacity=".22"/>`;
-  vic += `<rect x="-30" y="-92" width="60" height="92" fill="#F2EBDD" stroke="#9C8E72"/><rect x="-30" y="-92" width="14" height="92" fill="#D8CDB4" opacity=".6"/><rect x="-35" y="-100" width="70" height="9" fill="#E6DCC6" stroke="#9C8E72"/><rect x="-35" y="-8" width="70" height="8" fill="#E6DCC6" stroke="#9C8E72"/>`;
-  vic += `<circle cx="0" cy="-118" r="18" fill="url(#${id}gd)" stroke="#6B4A1E"/><path d="M-12 -126 C-6 -132 4 -133 10 -128" stroke="#FFF1C0" stroke-width="2" fill="none" opacity=".6"/>`;
-  const wing = (sd) => { let w = `<g transform="translate(${sd * 5} -208) scale(${sd} 1)">`; [[-8, 58, 14], [8, 66, 15], [24, 70, 15], [40, 66, 14], [56, 54, 12]].forEach(([ang, len, wd], k) => { const a = (ang - 90) * Math.PI / 180, ex = Math.cos(a) * len + 8, ey = Math.sin(a) * len; w += `<path d="M2 4 C${f1(ex * .3 - wd * .5)} ${f1(ey * .5)} ${f1(ex - wd * .4)} ${f1(ey - 2)} ${f1(ex)} ${f1(ey)} C${f1(ex + wd * .4)} ${f1(ey + 4)} ${f1(ex * .4 + wd * .4)} ${f1(ey * .4)} 8 6 Z" fill="url(#${id}gd)" stroke="#6B4A1E" stroke-width=".8"/><path d="M5 5 C${f1(ex * .4)} ${f1(ey * .5)} ${f1(ex * .8)} ${f1(ey * .85)} ${f1(ex)} ${f1(ey)}" stroke="#8C6420" stroke-width=".7" fill="none"/>`; }); return w + `</g>`; };
-  vic += wing(-1) + wing(1);
-  vic += `<path d="M-13 -136 C-11 -150 -8 -170 -7 -190 C-6 -200 -4 -206 0 -208 C4 -206 6 -200 7 -190 C8 -170 11 -150 13 -136 C8 -132 -8 -132 -13 -136 Z" fill="url(#${id}gd)" stroke="#6B4A1E" stroke-width=".9"/>`;
-  vic += `<path d="M-6 -140 C-5 -158 -4 -176 -3 -192 M2 -140 C2 -158 2 -176 1 -192 M8 -140 C7 -158 5 -176 4 -192" stroke="#8C6420" stroke-width=".6" fill="none" opacity=".8"/><path d="M-7 -186 C-2 -183 3 -183 7 -186" stroke="#8C6420" stroke-width="1" fill="none"/><path d="M-3 -150 C0 -162 1 -176 1 -190" stroke="#FFF1C0" stroke-width="1.6" fill="none" opacity=".45"/>`;
-  vic += `<path d="M-4 -208 L4 -208 L3.4 -212 L-3.4 -212 Z" fill="url(#${id}gd)"/><ellipse cx="0" cy="-219" rx="6" ry="7.4" fill="url(#${id}gd)" stroke="#6B4A1E" stroke-width=".7"/><path d="M-5 -222 C-3 -228 4 -228 6 -222 C3 -225 -2 -225 -5 -222 Z" fill="#B8923E"/><circle cx="-4.6" cy="-219" r="2.2" fill="#B8923E"/>`;
-  vic += `<path d="M5 -203 C12 -210 18 -220 22 -232" stroke="url(#${id}gd)" stroke-width="3.8" stroke-linecap="round" fill="none"/><circle cx="24" cy="-242" r="9" fill="none" stroke="#4E8A34" stroke-width="3.2"/>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => { const a = k / 10 * Math.PI * 2, x = 24 + Math.cos(a) * 9, y = -242 + Math.sin(a) * 9; return `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="2.6" ry="1.2" transform="rotate(${f1(a * 180 / Math.PI + 90)} ${f1(x)} ${f1(y)})" fill="#6EAA48"/>`; }).join('')}`;
-  vic += `<path d="M-5 -200 C-9 -190 -12 -178 -13 -168" stroke="url(#${id}gd)" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M-13 -164 C-15 -186 -18 -206 -17 -222" stroke="#5E8A3C" stroke-width="1.8" fill="none"/>${[0, 1, 2, 3, 4].map(k => `<path d="M${f1(-15.4 - k * .4)} ${-176 - k * 9} l-6 -4 M${f1(-15.4 - k * .4)} ${-176 - k * 9} l5 -5" stroke="#6E9A45" stroke-width="1.3"/>`).join('')}`;
-  vic += `</g>`;
-  const ax = vx - (MOB ? 34 : 40), aS = MOB ? .95 : 1.15;
-  let alt = `<g transform="translate(${f1(ax)} ${f1(vb)}) scale(${aS})"><ellipse cx="0" cy="0" rx="26" ry="4" fill="#000" opacity=".2"/><rect x="-18" y="-40" width="36" height="40" fill="#EFE6D4" stroke="#9C8E72"/><rect x="-21" y="-46" width="42" height="7" fill="#7A1F2B" stroke="#4A1018"/><rect x="-16" y="-49" width="32" height="3" fill="url(#${id}gd)"/><circle cx="0" cy="-66" r="22" fill="#FFB050" opacity=".25"/>${fireTongue(0, -49, 20, 7, 91)}</g>`;
-  [ax - (MOB ? 34 : 44), vx + (MOB ? 40 : 50)].forEach(x => { alt += `<g transform="translate(${f1(x)} ${f1(vb)}) scale(${aS})"><path d="M-12 0 L10 -20 M12 0 L-10 -20" stroke="url(#${id}gd)" stroke-width="3"/><rect x="-14" y="-26" width="28" height="7" rx="2" fill="#9E2A34" stroke="#5A1018"/></g>`; });
-  c2 += vic + alt;
-  c2 += `<rect x="${f1(vx - (MOB ? 76 : 80))}" y="${f1(vb + 4)}" width="${MOB ? 152 : 160}" height="18" rx="9" fill="#FBF6EA" opacity=".9"/><text x="${f1(vx)}" y="${f1(vb + 17)}" text-anchor="middle" fill="#3A2A14" style="font-size:${F(MOB ? 9.5 : 10.5)}px;font-style:italic">la Vittoria sul suo altare</text>`;
-  const sxC = MOB ? W * .36 : W * .44, syC = MOB ? 250 : 196, sr = MOB ? 96 : 104;
-  const clip2 = (cx, cy, r, big) => { const lines = big ? ['CLVPEVM', 'VIRTVTIS', 'CLEMENTIAE', 'IVSTITIAE', 'PIETATIS'] : ['SENATVS', 'POPVLVSQVE · ROMANVS', 'IMP · CAESARI · DIVI · F', 'AVGVSTO · COS · VIII', 'DEDIT · CLVPEVM', 'VIRTVTIS · CLEMENTIAE', 'IVSTITIAE · PIETATIS', 'ERGA · DEOS', 'PATRIAMQVE'];
-    let g = `<g class="stamp" style="animation-delay:5.4s"><circle cx="${f1(cx + 8)}" cy="${f1(cy + 10)}" r="${r}" fill="#000" opacity=".3" filter="url(#${id}sh)"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#${id}gd)" stroke="#5A3A12" stroke-width="2"/><circle cx="${cx}" cy="${cy}" r="${f1(r * .94)}" fill="none" stroke="#8C6420" stroke-width="${f1(r * .05)}"/>`;
-    for (let k = 0; k < 48; k++) { const a = k / 48 * Math.PI * 2; g += `<circle cx="${f1(cx + Math.cos(a) * r * .97)}" cy="${f1(cy + Math.sin(a) * r * .97)}" r="${f1(r * .018)}" fill="#FBE7A6"/>`; }
-    for (let k = 0; k < 36; k++) { const a = k / 36 * Math.PI * 2, rr = r * .86, x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr; g += `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r * .05)}" ry="${f1(r * .022)}" transform="rotate(${f1(a * 180 / Math.PI + 60)} ${f1(x)} ${f1(y)})" fill="#A8843A" stroke="#6B4A1E" stroke-width=".4"/>`; }
-    g += `<circle cx="${cx}" cy="${cy}" r="${f1(r * .78)}" fill="none" stroke="#6B4A1E" stroke-width="1.2"/><circle cx="${cx}" cy="${cy}" r="${f1(r * .76)}" fill="none" stroke="#FBE7A6" stroke-width=".8" opacity=".7"/>`;
-    const fs = f1(r * (big ? .135 : .088)), lh = f1(r * (big ? .19 : .126)), y0 = big ? cy - lh * 1.75 : cy - lh * 4 + fs * .36;
-    lines.forEach((l, k) => { g += `<text x="${cx}" y="${f1(y0 + k * lh + .8)}" text-anchor="middle" fill="#FFF1C0" opacity=".55" style="${CAP};font-weight:700;font-size:${fs}px;letter-spacing:.04em">${l}</text><text x="${cx}" y="${f1(y0 + k * lh)}" text-anchor="middle" fill="#4A2E0E" style="${CAP};font-weight:700;font-size:${fs}px;letter-spacing:.04em">${l}</text>`; });
-    g += `<ellipse cx="${f1(cx - r * .35)}" cy="${f1(cy - r * .45)}" rx="${f1(r * .35)}" ry="${f1(r * .16)}" transform="rotate(-30 ${f1(cx - r * .35)} ${f1(cy - r * .45)})" fill="#FFF8E0" opacity=".35"/>`;
-    g += `<clipPath id="${id}cc"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><g clip-path="url(#${id}cc)"><rect class="tshine" x="${f1(cx - r * 2.4)}" y="${f1(cy - r)}" width="${f1(r * .5)}" height="${f1(r * 2)}" fill="url(#${id}shn)" transform="rotate(20 ${cx} ${cy})" style="animation-delay:6.4s"/></g>`;
-    return g + `</g>`; };
-  c2 += `<path d="M${f1(sxC - 12)} ${f1(syC - sr - 24)} L${f1(sxC)} ${f1(syC - sr - 4)} L${f1(sxC + 12)} ${f1(syC - sr - 24)}" stroke="#6B4A1E" stroke-width="1.6" fill="none"/><circle cx="${f1(sxC)}" cy="${f1(syC - sr - 26)}" r="3" fill="#8C6420"/><circle cx="${f1(sxC)}" cy="${syC}" r="${sr + 34}" fill="#FFE8B0" opacity=".22"/>` + clip2(f1(sxC), syC, sr, MOB);
-  { const lw = MOB ? 300 : 320, ly = syC + sr + (MOB ? 14 : 16); c2 += `<g class="pop" style="animation-delay:6.2s"><rect x="${f1(sxC - lw / 2)}" y="${f1(ly)}" width="${lw}" height="${F(MOB ? 22 : 24)}" rx="${F(MOB ? 11 : 12)}" fill="#12060A" opacity=".82"/><text x="${f1(sxC)}" y="${f1(ly + F(MOB ? 15.5 : 17))}" text-anchor="middle" fill="#F1D99A" style="${CAPS};font-size:${F(MOB ? 12 : 14)}px">il clipeus virtutis nella Curia</text></g>`; }
-  c2 += `<rect x="0" y="${H - 44}" width="${W}" height="44" fill="#12060A" opacity=".82"/>`;
+  /* lo sfondo è la sala 3D della pagina, vista come nella ripresa finale dell'aula: Vittoria a sinistra, scudo a destra */
+  let c2 = art('clipeo', MOB ? [[0, .47, .5, 1.12], [100, .49, .5, 1]] : [[0, .46, .5, 1.1], [100, .5, .5, 1]], 9, { top: 0, low: MOB ? 170 : 130, nolabel: 1 }) + `<rect width="${W}" height="${H}" fill="${NT.bg}" opacity=".3"/>`;
+  const sxC = MOB ? 316 : 560, syC = MOB ? 240 : 188, sr = MOB ? 112 : 136;
+  /* lo scudo d'oro è reso in src/scudo/clipeo.html: forma e righe dalla copia in marmo di Arles (AE 1952, 165); nell'immagine 1280x720 il disco ha raggio 340 */
+  c2 += `<defs><radialGradient id="${id}om"><stop offset=".72" stop-color="#000" stop-opacity=".62"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><clipPath id="${id}cc"><circle cx="${sxC}" cy="${syC}" r="${sr - .6}"/></clipPath></defs>
+<g class="stamp" style="animation-delay:5.4s"><circle cx="${sxC + 7}" cy="${syC + 11}" r="${f1(sr * 1.17)}" fill="url(#${id}om)"/><g clip-path="url(#${id}cc)"><use href="#fg-pt-scudo" transform="translate(${f1(sxC - 640 * sr / 339)} ${f1(syC - 360 * sr / 339)}) scale(${(sr / 339).toFixed(4)})"/><rect class="tshine" x="${f1(sxC - sr * 2.4)}" y="${f1(syC - sr)}" width="${f1(sr * .5)}" height="${f1(sr * 2)}" fill="url(#${id}shn)" transform="rotate(20 ${sxC} ${syC})" style="animation-delay:6.4s"/></g></g>`;
+  c2 += `<g class="pop" style="animation-delay:6.2s">${scr(sxC, syC + sr + (MOB ? 30 : 32), MOB ? 'Il clipeus virtutis' : 'Il clipeus virtutis nella Curia, con la Vittoria', { ser: 1, s: MOB ? 18 : 20, a: 'middle' })}</g>`;
   c2 += `<text class="beat" x="${W / 2}" y="${f1(H - (MOB ? 16 : 17))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:5.0s;animation-duration:3s;${CAPS};font-size:${F(MOB ? 11 : 14)}px">${MOB ? 'Uno scudo d\'oro nella Curia (Res gestae 34)' : 'Il Senato gli dedica uno scudo d\'oro, appeso nella Curia (Res gestae 34)'}</text>`;
   c2 += `<text class="beat last" x="${W / 2}" y="${f1(H - (MOB ? 16 : 17))}" text-anchor="middle" fill="#F1D99A" style="animation-delay:8.0s;${CAPS};font-size:${F(MOB ? 12 : 16)}px">Finisce la Repubblica, comincia il principato</text>`;
   const i0 = s.indexOf('</defs>') + 7;
@@ -473,8 +462,8 @@ function buildVizOld() {
   CAMN = 0;
   const V = [];
   V[0] = { svg: chartVote(), cap: 'Il conteggio tramandato da Appiano e Plutarco: una maggioranza schiacciante, ignorata dal console.', leg: [] };
-  V[1] = { svg: chartCaesar(), cap: 'Dittature e consolati di Cesare tra il 49 e il 44 a.C. Date e durate sono indicative.', leg: [['#7A1F2B', 'Dittatura'], ['#A87B2A', 'Consolato']] };
-  V[2] = { svg: sceneIdes(), cap: 'Ricostruzione simbolica basata su Svetonio (Cesare 82) e Plutarco (Cesare 66). Cesare porta la corona d\'alloro, di foglie verdi, e la veste purpurea da trionfatore concesse dal Senato; i senatori la toga bianca sulla tunica con la striscia di porpora. La statua di Pompeo segue il cosiddetto Pompeo Spada (Roma, Palazzo Spada): nudo eroico con mantello e globo, tradizionalmente identificato con quella della Curia, attribuzione discussa. Dei 23 colpi, secondo il medico Antistio, uno solo fu mortale.', leg: [] };
+  V[1] = null; // posto lasciato libero: gli indici seguenti sono usati da buildViz
+  V[2] = { svg: sceneIdes(), cap: 'Ricostruzione simbolica basata su Svetonio (Cesare 82) e Plutarco (Cesare 66). Cesare porta la corona d\'alloro, di foglie verdi, concessa dal Senato, e la veste purpurea: è quella che Tillio Cimbro afferra per dare il segnale (Appiano, Guerre civili II 117; per i giorni precedenti Cicerone, Filippiche II 85). I bordi d\'oro sono una scelta dell\'illustrazione. I senatori portano la toga bianca sulla tunica con la striscia di porpora. La statua di Pompeo segue il cosiddetto Pompeo Spada (Roma, Palazzo Spada): nudo eroico con mantello e globo, tradizionalmente identificato con quella della Curia, attribuzione discussa. Dei 23 colpi, secondo il medico Antistio, uno solo fu mortale.', leg: [] };
   V[3] = { svg: chartBalance(), cap: 'Amnistia per gli uccisori, validità di tutti gli atti del dittatore ucciso: un equilibrio che non poteva durare.', leg: [] };
   {
     const S = newScene('med');
@@ -491,13 +480,13 @@ function buildVizOld() {
   }
   const itaBase = S => { ProvBorders(S, 43); Prov(S, [13.7, 42.2], 'ITALIA'); Prov(S, [10.5, 45.65], 'GALLIA|Cisalpina'); Prov(S, [6.8, 44.85], 'GALLIA|Narbonense'); RUB(S); VAR(S); Sea(S, [10.4, 42.5], 'Mar Tirreno', { size: 13 }); Sea(S, [14.3, 43.5], 'Adriatico', { size: 13 }); };
   {
-    const S = newScene('ita'); Area(S, ['ITS'], C.sen, .1); Area(S, ['CIS'], C.rep, .1); Area(S, ['NARB'], C.lep, .1); itaBase(S);
+    const S = newScene('ita'); Area(S, ['ITS'], C.sen, .1, { nome: 'Consoli del Senato' }); Area(S, ['CIS'], C.rep, .1, { nome: 'Decimo Bruto' }); Area(S, ['NARB'], C.lep, .1); itaBase(S);
     City(S, [12.48, 41.89], 'Roma', 0, { side: 'W' }); City(S, [11.34, 44.49], 'Bologna', 0, { side: 'NE' }); City(S, [11.71, 44.35], 'Imola', .1, { side: 'E' });
     Ring(S, [10.93, 44.65], C.ant, .2); Free(S, [10.2, 45.05], 'Decimo Bruto assediato', C.rep, .3, { pri: 1, max: 60 });
     Arrow(S, [[12.48, 41.89], [12.9, 43.3], [11.9, 44.1], [11.34, 44.49], [11.05, 44.59]], C.sen, .7, { label: 'Pansa da Roma', lp: [13.4, 42.9] });
     Arrow(S, [[11.71, 44.35], [11.3, 44.3], [11.0, 44.5]], C.ott, 1.3, { bend: -.3, label: 'Irzio e Ottaviano', lp: [11.9, 43.95] });
     Battle(S, [11.07, 44.58], 'Forum Gallorum, 14 aprile|Modena, 21 aprile', 2.2, { side: 'S' });
-    Arrow(S, [[10.8, 44.6], [9.3, 44.5], [8.44, 44.27], [7.6, 43.8], [6.8, 43.45]], C.ant, 3.3, { label: 'Antonio ripiega oltre le Alpi', lp: [8.4, 44.75] });
+    Arrow(S, [[10.8, 44.6], [9.3, 44.75], [8.45, 44.42], [7.7, 43.98], [6.85, 43.55]], C.ant, 3.3, { terra: 1, label: 'Antonio ripiega oltre le Alpi', lp: [8.4, 44.75] });
     City(S, [6.74, 43.43], 'Forum Iulii|Lepido si unisce ad Antonio', 4.6, { col: C.lep, tcol: C.lep, side: 'S' });
     S.cam = [[0, 12.6, 42.4, 1.7], [.7, 12.6, 42.4, 1.7], [2.2, 11.2, 44.4, 1.9], [3.1, 11.0, 44.6, 1.9], [4.7, 8.1, 44.0, 1.6], [5.5, null, null, 1]];
     V[5] = { svg: render(S), cap: 'Aprile–maggio 43 a.C. Le battaglie di Forum Gallorum e Modena liberano Decimo Bruto, ma entrambi i consoli muoiono. Antonio passa in Gallia e ottiene l\'appoggio di Lepido.', leg: [[C.sen, 'Consoli del Senato'], [C.ott, 'Ottaviano'], [C.ant, 'Antonio'], [C.rep, 'Decimo Bruto'], [C.lep, 'Lepido']] };
@@ -508,17 +497,17 @@ function buildVizOld() {
     City(S, [12.48, 41.89], 'Roma', 0, { side: 'W' });
     Arrow(S, [[11.0, 44.6], [11.6, 44.2], [12.6, 43.4], [12.7, 42.6], [12.5, 42.0]], C.ott, .3, { label: MOB ? 'Agosto: Ottaviano|marcia su Roma' : 'Agosto: Ottaviano marcia su Roma|e diventa console a 19 anni', lp: MOB ? [10.3, 42.4] : [13.6, 42.9] });
     Arrow(S, [[12.4, 42.0], [11.9, 43.0], [11.4, 44.3]], C.ott, 1.9, { bend: .25 });
-    Arrow(S, [[6.9, 43.5], [8.4, 44.3], [10.0, 44.6], [11.2, 44.52]], C.ant, 2.1, { label: 'Antonio e Lepido dalla Gallia', lp: [8.3, 45.0] });
-    Arrow(S, [[7.1, 43.25], [8.6, 44.05], [10.2, 44.35], [11.22, 44.45]], C.lep, 2.3, {});
+    Arrow(S, [[7.3, 43.95], [8.5, 44.28], [10.0, 44.5], [11.2, 44.46]], C.ant, 2.1, { label: 'Antonio e Lepido dalla Gallia', lp: [8.3, 45.0] });
+    Arrow(S, [[7.0, 43.68], [8.4, 44.5], [10.1, 44.78], [11.22, 44.56]], C.lep, 2.3, {});
     const b = pt(S.m, [11.34, 44.49]), z = MOB ? 1.25 : 1;
-    S.marks += `<g class="pop" style="animation-delay:3.6s"><circle cx="${b[0]}" cy="${b[1]}" r="${13 * z}" fill="#7A1F2B" stroke="#F1D99A" stroke-width="2"/><text x="${b[0]}" y="${f1(b[1] + 5 * z)}" text-anchor="middle" fill="#F1D99A" style="font-family:'Cinzel',Georgia,serif;font-size:${f1(13 * z)}px;font-weight:700">III</text></g>`;
+    S.marks += `<g class="pop" style="animation-delay:3.6s"><circle cx="${b[0]}" cy="${b[1]}" r="${13 * z}" fill="#6A1722" stroke="#E6BE6A" stroke-width="2"/><text x="${b[0]}" y="${f1(b[1] + 5 * z)}" text-anchor="middle" fill="#F1D99A" style="font-family:'Cinzel',Georgia,serif;font-size:${f1(13 * z)}px;font-weight:700">III</text></g>`;
     S.obs.push([b[0], b[1], 16 * z]); S.labels.push({ t: 'Presso Bononia|nasce il triumvirato', col: '#7A1F2B', d: 3.8, pri: 1, type: 'pt', at: b, rad: 16 * z, pref: 'NE', size: 13 });
     S.cam = [[0, 11.2, 44.3, 1.6], [.3, 11.2, 44.3, 1.6], [1.8, 12.5, 42.3, 1.6], [2.5, 10.6, 43.7, 1.3], [3.7, 10.4, 44.3, 1.4], [4.5, null, null, 1]];
     V[6] = { svg: render(S), cap: 'Agosto–novembre 43 a.C. Ottaviano prende Roma con le legioni, poi si accorda con Antonio e Lepido su un isolotto fluviale presso Bononia. La lex Titia del 27 novembre dà forma legale al triumvirato.', leg: [[C.ott, 'Ottaviano'], [C.ant, 'Antonio'], [C.lep, 'Lepido']] };
   }
   {
     const S = newScene('gre');
-    Area(S, ['MAC', 'ASI'], C.rep, .1); Area(S, ['ITS', 'ILL'], C.ant, .1);
+    Area(S, ['MAC', 'ASI'], C.rep, .1); Area(S, ['ITS', 'ILL'], C.ant, .1, { nome: 'Triumviri' });
     Prov(S, [22.4, 41.9], 'MACEDONIA'); Prov(S, [25.6, 41.8], 'THRACIA|regno cliente'); Prov(S, [26.9, 38.9], 'ASIA'); NES(S); ProvBorders(S, 42);
     Sea(S, [24.9, 39.2], 'Egeo', { size: 14 }); Sea(S, [18.9, 38.4], 'Ionio', { size: 14 });
     Line(S, [[19.45, 41.32], [20.8, 41.12], [22.05, 40.8], [22.94, 40.64], [23.85, 40.82], [24.29, 41.01]], 0, { col: '#8C7A5A', dash: '2 5', w: 2, name: 'Via Egnatia', lp: [21.2, 41.45] });
@@ -568,28 +557,14 @@ function buildVizOld() {
     S.cam = [[0, 13.2, 41.6, 1.8], [.3, 13.2, 41.6, 1.8], [1.8, 25.5, 38.6, 1.8], [2.4, 25.5, 38.2, 1.7], [3.9, 22.5, 38.2, 1.6], [4.6, null, null, 1]];
     V[10] = { svg: render(S), cap: '32 a.C. Parte del Senato lascia Roma per raggiungere Antonio in Oriente (il numero di circa 300 è una deduzione). Antonio e Cleopatra si spostano poi in Grecia e svernano a Patrasso.', leg: [[C.ant, 'Antonio e i suoi senatori'], [C.ott, 'Ottaviano']] };
   }
-  {
-    const S = newScene('act');
-    ProvBorders(S, 31); Area(S, ['ACTN'], C.ott, .1, { op: .22 }); Area(S, ['ACTS'], C.ant, .1, { op: .22 }); Prov(S, [21.0, 39.12], 'EPIRO'); Prov(S, [21.05, 38.8], 'ACARNANIA'); Sea(S, [20.45, 38.8], 'Mar Ionio', { size: 14 }); Sea(S, [21.05, 38.99], 'Golfo di Ambracia', { size: 13 });
-    City(S, [20.73, 39.03], 'Campo di Ottaviano', 0, { col: C.ott, tcol: '#8A6208', side: 'E' });
-    City(S, [20.775, 38.935], 'Azio|campo di Antonio', .1, { col: C.ant, tcol: C.ant, side: 'SE' });
-    City(S, [20.705, 38.83], 'Leucade', .2, { side: 'E', size: 11.5 });
-    Ships(S, [20.83, 38.965], 5, C.ant, .5, { dx: 7, dy: 1.5 });
-    const sp = pt(S.m, [20.64, 38.915]); let sh = `<g class="sail" style="animation-delay:1.4s">`; for (let i = 0; i < 7; i++) { const z = MOB ? 1.15 : 1, x = sp[0], y = f1(sp[1] + 9 * i * z); sh += `<path d="M${x - 7 * z} ${y} Q${x} ${y + 4 * z} ${x + 7 * z} ${y} L${x + 5 * z} ${y - 2.5 * z} L${x - 5 * z} ${y - 2.5 * z} Z" fill="${C.ant}" stroke="#FBF6EA" stroke-width=".8"/>`; S.obs.push([x, y, 8 * z]); } S.marks += sh + '</g>';
-    Ships(S, [20.55, 38.905], 8, C.ott, 1.0, { dx: 0, dy: 9 });
-    Free(S, [20.53, 39.03], 'Flotta di Agrippa', '#8A6208', 1.6, { size: 12, max: 60 });
-    Battle(S, [20.6, 38.94], '2 settembre 31', 2.4, { side: 'N' });
-    Arrow(S, [[20.63, 38.88], [20.6, 38.81], [20.55, 38.74]], C.ant, 3.2, { w: 2.6, bend: .15, label: 'Cleopatra, poi Antonio,|rompono la linea verso sud', lp: [20.8, 38.76] });
-    S.cam = [[0, 20.72, 38.95, 1.4], [1.2, 20.72, 38.95, 1.4], [3.2, 20.62, 38.9, 1.3], [4.6, null, null, 1]];
-    V[11] = { svg: render(S), cap: '2 settembre 31 a.C. La flotta di Antonio esce dal golfo di Ambracia contro quella di Agrippa; la squadra di Cleopatra forza il passaggio verso sud e Antonio la segue in Egitto. Posizioni delle flotte schematiche.', leg: [[C.ant, 'Antonio e Cleopatra'], [C.ott, 'Ottaviano e Agrippa']] };
-  }
+  V[11] = null; // Azio: sceneAzio() in partD.mjs
   {
     const S = newScene('egy');
-    Area(S, ['SYR', 'CYR'], C.ott, .1, { op: .22 }); Area(S, ['JUD'], C.ott, .1, { op: .1 }); EGB(S); ProvBorders(S, 30); Prov(S, [30.8, 30.2], 'AEGYPTVS|regno di Cleopatra'); Prov(S, [36.2, 34.9], 'SYRIA'); Prov(S, [35.1, 31.5], MOB ? 'IVDAEA|con Ottaviano' : 'IVDAEA|Erode, alleato di Ottaviano'); if (!MOB) Prov(S, [25.8, 30.3], 'CYRENAICA');
-    Sea(S, [30.6, 33.7], 'MARE INTERNVM', { size: 13 });
-    Arrow(S, [[36.0, 35.3], [35.8, 33.6], [35.1, 32.1], [33.9, 31.1], [32.57, 31.0], [30.3, 31.2]], C.ott, .3, { label: 'Ottaviano dalla Siria', lp: [34.4, 33.3] });
+    Area(S, ['SYR', 'CYR'], C.ott, .1, { op: .22 }); Area(S, ['JUD'], C.ott, .1, { op: .1 }); S.chi = []; /* qui la legenda è già nel riquadro in alto */ EGB(S); ProvBorders(S, 30); Prov(S, [30.8, 30.2], 'AEGYPTVS|regno di Cleopatra'); Prov(S, [36.2, 34.9], 'SYRIA'); Prov(S, [35.1, 31.5], MOB ? 'IVDAEA|con Ottaviano' : 'IVDAEA|Erode, alleato di Ottaviano'); if (!MOB) Prov(S, [25.8, 30.3], 'CYRENAICA');
+    if (!MOB) Sea(S, [30.6, 33.7], 'MARE INTERNVM', { size: 13 });
+    Arrow(S, [[36.25, 35.3], [36.0, 33.9], [35.3, 32.4], [34.75, 31.45], [33.8, 30.98], [32.6, 30.93], [31.7, 30.75], [30.8, 30.82], [30.08, 31.08]], C.ott, .3, { terra: 1, label: 'Ottaviano dalla Siria', lp: [34.4, 33.3] });
     City(S, [32.57, 31.04], 'Pelusio', 1.6, { col: C.ott, side: 'S' });
-    Arrow(S, [[27.24, 31.35], [28.4, 31.05], [29.65, 31.12]], C.ott, 1.2, { label: 'Cornelio Gallo|da Paretonio', lp: [28.4, 30.45] });
+    Arrow(S, [[27.27, 31.22], [27.9, 30.96], [28.5, 30.86], [28.95, 30.68], [29.4, 30.74], [29.8, 30.98]], C.ott, 1.2, { terra: 1, label: 'Cornelio Gallo|da Paretonio', lp: [28.5, 30.3] });
     City(S, [27.24, 31.35], 'Paretonio', .9, { col: C.ott, side: 'N' });
     Battle(S, [29.92, 31.20], 'Alessandria|1 agosto 30', 2.6, { side: 'N' });
     const EP = REG.EGY.map(l => pt(S.m, l));
@@ -616,10 +591,10 @@ function buildVizOld() {
       [6.0, 2.5, 'Cleopatra si toglie la vita, forse col morso di un aspide'], [8.5, 99, 'Fine dei Tolomei: l\'Egitto passa a Ottaviano']] : [
       [.3, 2.3, 'Estate 30 a.C.: Ottaviano avanza dalla Siria, Cornelio Gallo da ovest'], [2.6, 1.4, '1 agosto: Ottaviano entra ad Alessandria'], [4.0, 2.0, 'Antonio si trafigge con la spada e muore tra le braccia di Cleopatra'],
       [6.0, 2.5, 'Cleopatra si toglie la vita nel suo mausoleo, forse col morso di un aspide'], [8.5, 99, 'Fine dei Tolomei: l\'Egitto passa a Ottaviano, governato da un prefetto']];
-    S.hud += `<rect x="0" y="${H - bh}" width="${W}" height="${bh}" fill="#FBF6EA" opacity=".94"/><rect x="0" y="${H - bh}" width="${W}" height="1.5" fill="${C.ott}" opacity=".8"/>`;
+    S.hud += `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
     beats.forEach((b, i) => { const L = MOB ? wrapT(b[2], 40) : [b[2]]; L.forEach((l, j) => { S.hud += `<text class="beat${i === beats.length - 1 ? ' last' : ''}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="#7A1F2B" style="animation-delay:${b[0]}s;animation-duration:${b[1]}s;font-size:${F(MOB ? 11.5 : 14)}px;font-weight:600">${l}</text>`; }); });
     S.rects.push([0, H - bh - 4, W, H]);
-    { const etx = MOB ? 'Egitto, dominio di Ottaviano' : 'Egitto: dominio personale di Ottaviano', bw = Math.ceil(tw(etx, F(MOB ? 10 : 12), 'cap') * .9 + 60), bx = MOB ? 8 : 14, by = MOB ? H - bh - 44 : H - bh - 42, bh3 = MOB ? 34 : 32;
+    { const etx = MOB ? 'Egitto, dominio di Ottaviano' : 'Egitto: dominio personale di Ottaviano', bw = Math.ceil(tw(etx, F(MOB ? 10 : 12), 'cap') * .9 + 60), bx = MOB ? 8 : 14, by = MOB ? H - bh - 44 : 14, bh3 = MOB ? 34 : 32;
       S.hud += `<g class="pop" style="animation-delay:9.2s"><rect x="${bx}" y="${by}" width="${bw}" height="${bh3}" rx="4" fill="#FBF6EA" stroke="#C99A0A" stroke-width="1.2"/><rect x="${bx + 10}" y="${by + bh3 / 2 - 7}" width="22" height="14" rx="2" fill="#F2C318" fill-opacity=".5" stroke="#C99A0A" stroke-dasharray="4 2"/><text x="${bx + 42}" y="${f1(by + bh3 / 2 + F(4.5))}" fill="#8A6208" style="${CAP};font-size:${F(MOB ? 10 : 12)}px;font-weight:700">${etx}</text></g>`;
       S.rects.push([bx - 4, by - 4, bx + bw + 4, by + bh3 + 4]); }
     S.cam = [[0, 33.6, 32.6, 1.35], [.3, 33.6, 32.6, 1.35], [1.8, 31.4, 31.6, 1.35], [2.7, 29.6, 31.5, 1.45], [3.8, 29.95, 31.3, 1.75], [7.6, 29.95, 31.3, 1.75], [8.6, null, null, 1], [10.0, null, null, 1]];
@@ -634,10 +609,28 @@ buildMaps(); const D = { defs, viz: buildViz() };
 W = 440; H = 520; FS = 1.3; MOB = true; SUF = '-m';
 console.error('--- mobile');
 buildMaps(); const Mo = { defs, viz: buildViz() };
-const fixActs = L => L.map(v => ({ ...v, svg: v.svg.replace(/class="act( last)?" style="animation-delay:(-?[\d.]+)s(?:;animation-duration:([\d.]+)s)?"/g, (m, last, d, t) => {
+const leggi = s => s.replace(/<text class="beat( last)?"([^>]*?) fill="#[0-9A-Fa-f]{6}" style="([^"]*?)(?:font-family:'Cinzel','Trajan Pro',Georgia,serif;)?font-size:([\d.]+)px;font-weight:\d+[^"]*"/g, (m, l, a, st, fs) => `<text class="beat${l || ''}"${a} fill="${NT.ink}" style="${st}${SER};font-size:${f1(Math.min(+fs * 1.27, MOB ? 18.6 : 20))}px;font-weight:500"`);
+/* quanto dura davvero una tavola: l'ultima animazione che finisce, più il tempo di leggere l'ultima didascalia */
+const durata = s => {
+  let t = 0;
+  for (const m of s.matchAll(/<\w+ (?:class="([^"]*)" )?[^>]*?style="([^"]*animation-delay:(-?[\d.]+)s[^"]*)"/g)) { if (/infinite/.test(m[2]) || /tmp/.test(m[1] || '')) continue; const d = +(m[2].match(/animation-duration:([\d.]+)s/) || [0, .8])[1], u = /\blast\b/.test(m[1] || '') || d > 60; t = Math.max(t, +m[3] + (u ? (/beat/.test(m[1] || '') ? 2.6 : .8) : d)); }
+  for (const m of s.matchAll(/animation:fgcam\w+ ([\d.]+)s ease-in-out (?:([\d.]+)s )?both/g)) if (+m[1] < 60) t = Math.max(t, +m[1] + +(m[2] || 0));
+  return Math.round(Math.max(4, t + .4) * 10) / 10;
+};
+const veste = svg => leggi(svg).replace(/class="act( last)?" style="animation-delay:(-?[\d.]+)s(?:;animation-duration:([\d.]+)s)?"/g, (m, last, d, t) => {
   const D = +d, a = `fgV4in .32s ease-out ${D}s both`;
   return `class="act${last || ''}" style="animation:${last || !t ? a : a + `, fgV4off .01s step-end ${(D + +t).toFixed(2)}s both`}"`;
-}) }));
+});
+/* una mappa che torna più volte nella stessa tavola si scrive una volta sola (rip): nel testo resta §indice,secondi§ e la pagina la ricompone.
+   apri() è la stessa funzione che sta in index.html: qui serve a controllare che il risultato sia identico */
+const apri = v => v.svg.replace(/§(\d+),([\d.]+)§/g, (m, i, o) => v.rip[i].replace(/(animation-delay:|fgV4in \.32s ease-out |fgV4off \.01s step-end )(-?[\d.]+)s/g, (q, p, x) => p + Math.round((+x + +o) * 100) / 100 + 's').replace(/(animation:fgcam\w+ [\d.]+s ease-in-out )both/g, (q, p) => p + o + 's both'));
+const numeri = s => s.replace(/(animation-delay:|fgV4in \.32s ease-out |fgV4off \.01s step-end |ease-in-out )(-?[\d.]+)s/g, (m, p, x) => p + Math.round(x * 100) / 100 + 's').replace(/ease-in-out 0s both/g, 'ease-in-out both');
+const fixActs = L => L.map(({ rip, ...v }, k) => {
+  const r = { ...v, dur: durata(v.svg), leg: (v.leg || []).map(l => [NIGHT[l[0]] || l[0], l[1]]), svg: veste(v.svg) }; if (!rip) return r;
+  let s = v.svg; rip.forEach(([g, off], i) => off.forEach(o => { const q = o ? shiftSvg(g, o) : g; if (!s.includes(q)) throw Error('ripetizione non trovata, tavola ' + (k + 1)); s = s.replace(q, () => `§${i},${Math.round(o * 100) / 100}§`); }));
+  const c = { ...r, svg: veste(s), rip: rip.map(x => veste(x[0])) }; if (numeri(apri(c)) !== numeri(r.svg)) throw Error('ripetizione diversa, tavola ' + (k + 1));
+  console.error(`  tavola ${k + 1}: ${Math.round(r.svg.length / 1024)} KB -> ${Math.round((c.svg.length + c.rip.join('').length) / 1024)} KB`); return c;
+});
 const OUT = { defs: D.defs + Mo.defs, viz: fixActs(D.viz), vizm: fixActs(Mo.viz) };
 fs.writeFileSync('viz.json', JSON.stringify(OUT));
 console.error('total', Math.round(JSON.stringify(OUT).length / 1024) + 'KB');

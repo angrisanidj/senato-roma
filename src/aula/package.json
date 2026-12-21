@@ -1,0 +1,8 @@
+{
+  "name": "senato-aula",
+  "private": true,
+  "type": "module",
+  "description": "Modella le figure dei senatori dell'aula 3D e le scrive in data/aula-d.js e data/aula-m.js",
+  "scripts": { "build": "node figure.mjs" },
+  "dependencies": { "meshoptimizer": "^0.22.0" }
+}
