@@ -844,6 +844,15 @@ function righe(beats, bh = MOB ? 58 : 44) {
 }
 const testata = (t, sub) => `<rect width="${W}" height="${MOB ? 120 : 130}" fill="url(#fg-vt)"/>${ttl(t, sub)}`;
 const quadro = (key, kf, dur, t, sub, beats) => painted(key, kf, dur) + righe(beats) + testata(t, sub);
+/* telefono: in verticale Cesare e Vercingetorige non stanno insieme a tutta altezza. Si parte da Vercingetorige in ginocchio, poi la camera si allarga e resta ferma su tutti e due.
+   L'illustrazione allargata e' alta circa meta' tavola: cielo e fango proseguono specchiati e sfumano nel buio, dietro titolo e didascalia. dur = quanto la scena resta visibile */
+function resaAlesia(delay, dur) {
+  const q = (x, y, z) => `transform:translate(${x}px,${y}px) scale(${z})`, A = q(-645, -84, .85), A2 = q(-633, -80, .84), B = q(-27.5, 82, .393), u = '<use href="#fg-pt-alesia"';
+  const buio = (id, y1, y2) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${y1}" x2="0" y2="${y2}"><stop offset="0" stop-color="#120A08" stop-opacity="0"/><stop offset="1" stop-color="#120A08" stop-opacity=".97"/></linearGradient>`;
+  return `<style>@keyframes fgresam{0%{${A}}17%{${A2};animation-timing-function:cubic-bezier(.45,0,.2,1)}46%,100%{${B}}}</style><defs>${buio('fgresa1', 0, -130)}${buio('fgresa2', 670, 860)}</defs><rect width="${W}" height="${H}" fill="#120A08"/>`
+    + `<g style="${B};animation-name:fgresam;animation-duration:${dur}s;animation-timing-function:linear;animation-delay:${delay}s;animation-fill-mode:both">${u} transform="translate(0 4) scale(1 -1)"/>${u} transform="translate(0 1436) scale(1 -1)"/>${u}/><rect y="-720" width="1280" height="720" fill="url(#fgresa1)"/><rect y="670" width="1280" height="770" fill="url(#fgresa2)"/></g>`
+    + `<rect width="${W}" height="${H}" fill="url(#fg-ptv)" pointer-events="none"/><text x="${W - 10}" y="${H - 66}" text-anchor="end" fill="#FFFFFF" fill-opacity=".62" style="font-size:${F(9.4)}px;letter-spacing:.04em;paint-order:stroke;stroke:#000;stroke-opacity:.35;stroke-width:2px">Illustrazione generata con IA</text>`;
+}
 function sceneAlesia() {
   const S = newScene('alesia'), ROM = CP.ces, GAL = '#2F6A9E', bh = MOB ? 58 : 44;
   S.top = MOB ? 78 : 90; S.rects.push([0, 0, MOB ? W : 330, MOB ? 74 : 86], [0, H - bh - 6, W, H]);
@@ -876,7 +885,7 @@ function sceneAlesia() {
   Colonna(S, GIRO, 4, 230, ROM, 10.8, { cav: 1, uomini: [4, 2], a: 58, da: 11.3, dur: 1.9, fuori: C1 });
   Arrow(S, GIRO, ROM, 11.4, { w: 2.6, til: 14.6, label: 'la cavalleria|alle spalle', lp: MOB ? [4.440, 47.553] : [4.434, 47.552], size: 12.5 });
   S.cam = [[0, 4.500, 47.5385, 1.55], [.6, 4.500, 47.5385, 1.55], [2.6, null, null, 1], [6.2, null, null, 1], [7.2, 4.468, 47.550, 1.3], [8.3, 4.468, 47.550, 1.3], [9.2, 4.476, 47.534, 1.3], [11.3, 4.464, 47.549, 1.4], [13.1, 4.462, 47.553, 1.4], [14.4, null, null, 1], [15.9, null, null, 1]];
-  const b = painted('alesia', MOB ? [[0, .24, .45, 1], [55, .5, .55, 1], [100, .78, .45, 1]] : [[0, .5, .5, 1], [100, .52, .56, 1.12]], 9, { delay: 11.3 });
+  const b = MOB ? resaAlesia(11.3, 5.9) : painted('alesia', [[0, .5, .5, 1], [100, .52, .56, 1.12]], 9, { delay: 11.3 });
   let s = `<g class="act" style="animation-delay:0s;animation-duration:15.9s">${render(S)}</g><g class="act last" style="animation-delay:15.6s">${shiftSvg(b, 4.3)}</g>`;
   s += righe(MOB ? [[.3, 2.2, 'Estate 52: Vercingetorige si chiude ad Alesia con 80.000 uomini'], [2.5, 2.1, 'Cesare la stringe con due anelli e la controlla dall\'alto'], [4.6, 1.9, 'Arriva un enorme esercito gallico di soccorso'], [6.5, 2.2, 'L\'assalto finale: i Galli attaccano da dentro e da fuori'], [8.7, 2.4, 'Cesare accorre fra le due linee, col mantello rosso'], [11.1, 2.2, 'La cavalleria esce e prende i Galli alle spalle'], [13.3, 2.3, 'Vista la rotta, gli assediati rientrano in città'], [15.6, 2.2, 'Vercingetorige getta le armi e cade in ginocchio, in silenzio'], [17.8, 99, 'Sarà ucciso a Roma nel 46, dopo il trionfo']] :
     [[.3, 2.2, 'Estate 52: Vercingetorige si chiude ad Alesia con 80.000 uomini'], [2.5, 2.1, 'Cesare la stringe con due anelli di fortificazioni e da un\'altura segue la battaglia'], [4.6, 1.9, 'Arriva l\'esercito gallico di soccorso: 250.000 uomini secondo Cesare'], [6.5, 2.2, 'L\'assalto finale: i Galli attaccano insieme da dentro e da fuori'], [8.7, 2.4, 'Cesare accorre con le riserve fra le due linee, col suo mantello rosso'], [11.1, 2.2, 'La cavalleria esce dalle fortificazioni e piomba alle spalle dei Galli'], [13.3, 2.3, 'Vista la rotta dei soccorsi, gli assediati abbandonano l\'assalto e rientrano in città'], [15.6, 2.2, 'Il giorno dopo Vercingetorige getta le armi e cade in ginocchio davanti a Cesare, in silenzio'], [17.8, 99, 'Sarà condotto a Roma e ucciso nel 46, dopo il trionfo di Cesare']], bh);

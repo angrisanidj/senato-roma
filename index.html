@@ -40,7 +40,7 @@ body{margin:0;background:#ffffff}
 /* sempre l'ultima versione: la pagina chiede al sito il numero in vigore (versione.json, mai dalla memoria del browser) e, se e' vecchia, si ricarica da sola nello stesso punto.
    Il numero lo scrive src/pagina/versione.py prima di ogni pubblicazione */
 (function(){
-var V='7f27650dd9',K='agg',ultimo=0;
+var V='487a67f357',K='agg',ultimo=0;
 if(!/^https?:$/.test(location.protocol)||!window.fetch||!window.URL)return;
 function vedi(){var t=Date.now();if(t-ultimo<30000)return;ultimo=t;
   fetch('versione.json?t='+t,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
@@ -1627,7 +1627,7 @@ function apri(v){if(!v.rip)return;v.svg=v.svg.replace(/§(\d+),([\d.]+)§/g,func
 function loadViz(isM,cb){var key=isM?'m':'d';function got(){var L=window.__fgViz[key];if(!L.ok){L.forEach(apri);L.ok=1}if(isM)VIZM=L;else VIZ=L}
   if(window.__fgViz&&window.__fgViz[key]){got();if(cb)cb();return}
   if(vizWait[key]){if(cb)vizWait[key].push(cb);return}vizWait[key]=cb?[cb]:[];
-  var x=document.createElement('script');x.src=FGBASE+'data/viz-'+key+'.js?v=7177e6f4';x.async=true;
+  var x=document.createElement('script');x.src=FGBASE+'data/viz-'+key+'.js?v=c7475eea';x.async=true;
   x.onload=function(){got();var q=vizWait[key];vizWait[key]=null;q.forEach(function(f){f()});root.dispatchEvent(new CustomEvent('fg:vizready'))};
   x.onerror=function(){vizWait[key]=null};document.head.appendChild(x)}
 /* scene e rilievi: immagini vere dentro la tavola, non rimandi <use>. Safari non ridisegna un <use> quando l'immagine a cui punta riceve l'indirizzo dopo, e la scena restava nera */
