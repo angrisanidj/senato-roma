@@ -612,12 +612,20 @@ W = 440; H = 520; FS = 1.3; MOB = true; SUF = '-m';
 console.error('--- mobile');
 buildMaps(); const Mo = { defs, viz: buildViz() };
 const leggi = s => s.replace(/<text class="beat( last)?"([^>]*?) fill="#[0-9A-Fa-f]{6}" style="([^"]*?)(?:font-family:'Cinzel','Trajan Pro',Georgia,serif;)?font-size:([\d.]+)px;font-weight:\d+[^"]*"/g, (m, l, a, st, fs) => `<text class="beat${l || ''}"${a} fill="${NT.ink}" style="${st}${SER};font-size:${f1(Math.min(+fs * 1.27, MOB ? 18.6 : 20))}px;font-weight:500"`);
+/* ritmo delle tavole: 1.05 = tutto dura il 5% in piu' dei tempi scritti in queste parti. Si allungano ritardi e durate insieme, cosi' la sincronia resta.
+   Le durate predefinite delle classi (.pop, .dr, .grow...) stanno in index.html e sono gia' allungate: se cambia LENTO vanno riscalate anche quelle */
+const LENTO = 1.05, x3 = v => String(+(v * LENTO).toFixed(3)).replace(/^(-?)0\./, '$1.');
+const lento = s => s.replace(/style="[^"]*"/g, q => q.replace(/(fgV4in \.32s|fgV4off \.01s)|(?<=[\s:,])(-?(?:\d+\.?\d*|\.\d+))(m?s)(?=[\s;,"])/g, (m, fisso, v, u) => fisso || x3(v) + u))
+  .replace(/data-(delay|dur)="([\d.]+)"/g, (m, k, v) => `data-${k}="${k === 'dur' ? Math.round(v * LENTO) : x3(v)}"`).replace(/§(\d+),([\d.]+)§/g, (m, i, o) => `§${i},${+(o * LENTO).toFixed(3)}§`);
 /* quanto dura davvero una tavola: l'ultima animazione che finisce, più il tempo di leggere l'ultima didascalia */
 const durata = s => {
   let t = 0;
   for (const m of s.matchAll(/<\w+ (?:class="([^"]*)" )?[^>]*?style="([^"]*animation-delay:(-?[\d.]+)s[^"]*)"/g)) { if (/infinite/.test(m[2]) || /tmp/.test(m[1] || '')) continue; const d = +(m[2].match(/animation-duration:([\d.]+)s/) || [0, .8])[1], u = /\blast\b/.test(m[1] || '') || d > 60; t = Math.max(t, +m[3] + (u ? (/beat/.test(m[1] || '') ? 2.6 : .8) : d)); }
   for (const m of s.matchAll(/animation:fgcam\w+ ([\d.]+)s ease-in-out (?:([\d.]+)s )?both/g)) if (+m[1] < 60) t = Math.max(t, +m[1] + +(m[2] || 0));
-  return Math.round(Math.max(4, t + .4) * 10) / 10;
+  /* anche i movimenti lenti delle scene dipinte: se no la pagina risale all'aula mentre l'immagine si muove ancora */
+  for (const m of s.matchAll(/style="([^"]*animation:fg(?!cam|V4)[^"]*)"/g)) { const d = +(m[1].match(/animation-delay:(-?[\d.]+)s/) || [0, 0])[1];
+    for (const a of m[1].matchAll(/fg\w+ ([\d.]+)s (?:cubic-bezier\([^)]*\)|steps\([^)]*\)|[a-z-]+)(?: (-?[\d.]+)s)?(?: \w+)*/g)) if (!/infinite/.test(a[0]) && +a[1] < 60) t = Math.max(t, +a[1] + (a[2] ? +a[2] : d)); }
+  return Math.ceil(Math.max(4, t + .4) * LENTO * 10 - 1e-6) / 10;
 };
 const veste = svg => leggi(svg).replace(/class="act( last)?" style="animation-delay:(-?[\d.]+)s(?:;animation-duration:([\d.]+)s)?"/g, (m, last, d, t) => {
   const D = +d, a = `fgV4in .32s ease-out ${D}s both`;
@@ -628,10 +636,10 @@ const veste = svg => leggi(svg).replace(/class="act( last)?" style="animation-de
 const apri = v => v.svg.replace(/§(\d+),([\d.]+)§/g, (m, i, o) => v.rip[i].replace(/(animation-delay:|fgV4in \.32s ease-out |fgV4off \.01s step-end )(-?[\d.]+)s/g, (q, p, x) => p + Math.round((+x + +o) * 100) / 100 + 's').replace(/(animation:fgcam\w+ [\d.]+s ease-in-out )both/g, (q, p) => p + o + 's both'));
 const numeri = s => s.replace(/(animation-delay:|fgV4in \.32s ease-out |fgV4off \.01s step-end |ease-in-out )(-?[\d.]+)s/g, (m, p, x) => p + Math.round(x * 100) / 100 + 's').replace(/ease-in-out 0s both/g, 'ease-in-out both');
 const fixActs = L => L.map(({ rip, ...v }, k) => {
-  const r = { ...v, dur: durata(v.svg), leg: (v.leg || []).map(l => [NIGHT[l[0]] || l[0], l[1]]), svg: veste(v.svg) }; if (!rip) return r;
+  const r = { ...v, dur: durata(v.svg), leg: (v.leg || []).map(l => [NIGHT[l[0]] || l[0], l[1]]), svg: veste(v.svg) }; if (!rip) return { ...r, svg: lento(r.svg) };
   let s = v.svg; rip.forEach(([g, off], i) => off.forEach(o => { const q = o ? shiftSvg(g, o) : g; if (!s.includes(q)) throw Error('ripetizione non trovata, tavola ' + (k + 1)); s = s.replace(q, () => `§${i},${Math.round(o * 100) / 100}§`); }));
   const c = { ...r, svg: veste(s), rip: rip.map(x => veste(x[0])) }; if (numeri(apri(c)) !== numeri(r.svg)) throw Error('ripetizione diversa, tavola ' + (k + 1));
-  console.error(`  tavola ${k + 1}: ${Math.round(r.svg.length / 1024)} KB -> ${Math.round((c.svg.length + c.rip.join('').length) / 1024)} KB`); return c;
+  console.error(`  tavola ${k + 1}: ${Math.round(r.svg.length / 1024)} KB -> ${Math.round((c.svg.length + c.rip.join('').length) / 1024)} KB`); return { ...c, svg: lento(c.svg), rip: c.rip.map(lento) };
 });
 const OUT = { defs: D.defs + Mo.defs, viz: fixActs(D.viz), vizm: fixActs(Mo.viz) };
 fs.writeFileSync('viz.json', JSON.stringify(OUT));

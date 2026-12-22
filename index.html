@@ -40,7 +40,7 @@ body{margin:0;background:#ffffff}
 /* sempre l'ultima versione: la pagina chiede al sito il numero in vigore (versione.json, mai dalla memoria del browser) e, se e' vecchia, si ricarica da sola nello stesso punto.
    Il numero lo scrive src/pagina/versione.py prima di ogni pubblicazione */
 (function(){
-var V='388b4c1b29',K='agg',ultimo=0;
+var V='2246c8725c',K='agg',ultimo=0;
 if(!/^https?:$/.test(location.protocol)||!window.fetch||!window.URL)return;
 function vedi(){var t=Date.now();if(t-ultimo<30000)return;ultimo=t;
   fetch('versione.json?t='+t,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
@@ -127,23 +127,24 @@ window.addEventListener('pageshow',function(e){if(e.persisted)vedi()});
 #fg-senato-44 .fg-vizleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
 #fg-senato-44 .fg-vizleg:empty{display:none}
 #fg-senato-44 .fg-vizleg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
-#fg-senato-44 .fg-viz .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:fgS44draw 1.5s ease-out forwards}
-#fg-senato-44 .fg-viz .pop{opacity:0;animation:fgS44pop .5s ease-out forwards}
-#fg-senato-44 .fg-viz .grow{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:fgS44grow 1.1s cubic-bezier(.2,.7,.2,1) forwards}
-#fg-senato-44 .fg-viz .stamp{opacity:0;transform-box:fill-box;transform-origin:center;animation:fgS44stamp .55s cubic-bezier(.3,1.6,.5,1) forwards}
-#fg-senato-44 .fg-viz .pulse{transform-box:fill-box;transform-origin:center;animation:fgS44pulse 2.2s ease-out 1s infinite}
-#fg-senato-44 .fg-viz .sbeam{animation:fgS44sbeam 3.2s ease-in-out .3s both}
-#fg-senato-44 .fg-viz .pan-l{transform-origin:200px 146px;animation:fgS44beamInv 3.2s ease-in-out .3s both}
-#fg-senato-44 .fg-viz .pan-r{transform-origin:600px 146px;animation:fgS44beamInv 3.2s ease-in-out .3s both}
-#fg-senato-44 .fg-viz .sail{animation:fgS44sail 2.4s ease-in-out both}
-#fg-senato-44 .fg-viz .cz-in{animation:fgS44in 1.1s cubic-bezier(.2,.7,.2,1) both}
-#fg-senato-44 .fg-viz .cz-back{animation:fgS44back 1s ease-out both}
-#fg-senato-44 .fg-viz .stab{animation:fgS44stab .8s ease-in-out both}
-#fg-senato-44 .fg-viz .spark{opacity:0;transform-box:fill-box;transform-origin:center;animation:fgS44spark .5s ease-out both}
-#fg-senato-44 .fg-viz .bl{opacity:0;animation:fgS44pop .3s ease-out forwards}
-#fg-senato-44 .fg-viz .cz-sway{animation:fgS44sway 3.4s ease-in-out both}
-#fg-senato-44 .fg-viz .cz-veil{opacity:0;animation:fgS44fade .5s ease-out both}
-#fg-senato-44 .fg-viz .cz-fall{animation:fgS44fall 1.3s cubic-bezier(.55,0,.8,.4) both}
+/* tempi delle tavole gia' allungati del 5% (LENTO in src/mapgen/partC.mjs) */
+#fg-senato-44 .fg-viz .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:fgS44draw 1.575s ease-out forwards}
+#fg-senato-44 .fg-viz .pop{opacity:0;animation:fgS44pop .525s ease-out forwards}
+#fg-senato-44 .fg-viz .grow{transform-box:fill-box;transform-origin:left center;transform:scaleX(0);animation:fgS44grow 1.155s cubic-bezier(.2,.7,.2,1) forwards}
+#fg-senato-44 .fg-viz .stamp{opacity:0;transform-box:fill-box;transform-origin:center;animation:fgS44stamp .578s cubic-bezier(.3,1.6,.5,1) forwards}
+#fg-senato-44 .fg-viz .pulse{transform-box:fill-box;transform-origin:center;animation:fgS44pulse 2.31s ease-out 1.05s infinite}
+#fg-senato-44 .fg-viz .sbeam{animation:fgS44sbeam 3.36s ease-in-out .315s both}
+#fg-senato-44 .fg-viz .pan-l{transform-origin:200px 146px;animation:fgS44beamInv 3.36s ease-in-out .315s both}
+#fg-senato-44 .fg-viz .pan-r{transform-origin:600px 146px;animation:fgS44beamInv 3.36s ease-in-out .315s both}
+#fg-senato-44 .fg-viz .sail{animation:fgS44sail 2.52s ease-in-out both}
+#fg-senato-44 .fg-viz .cz-in{animation:fgS44in 1.155s cubic-bezier(.2,.7,.2,1) both}
+#fg-senato-44 .fg-viz .cz-back{animation:fgS44back 1.05s ease-out both}
+#fg-senato-44 .fg-viz .stab{animation:fgS44stab .84s ease-in-out both}
+#fg-senato-44 .fg-viz .spark{opacity:0;transform-box:fill-box;transform-origin:center;animation:fgS44spark .525s ease-out both}
+#fg-senato-44 .fg-viz .bl{opacity:0;animation:fgS44pop .315s ease-out forwards}
+#fg-senato-44 .fg-viz .cz-sway{animation:fgS44sway 3.57s ease-in-out both}
+#fg-senato-44 .fg-viz .cz-veil{opacity:0;animation:fgS44fade .525s ease-out both}
+#fg-senato-44 .fg-viz .cz-fall{animation:fgS44fall 1.365s cubic-bezier(.55,0,.8,.4) both}
 @keyframes fgS44in{from{transform:translateX(-230px);opacity:0}to{transform:none;opacity:1}}
 @keyframes fgS44back{to{transform:translateX(-44px)}}
 @keyframes fgS44stab{0%{transform:rotate(-70deg)}45%{transform:rotate(-80deg)}60%{transform:rotate(34deg)}78%{transform:rotate(26deg)}100%{transform:rotate(-58deg)}}
@@ -151,21 +152,21 @@ window.addEventListener('pageshow',function(e){if(e.persisted)vedi()});
 @keyframes fgS44sway{0%{transform:none}20%{transform:rotate(-2deg)}40%{transform:rotate(2.5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(1.5deg)}100%{transform:rotate(-2deg)}}
 @keyframes fgS44fade{to{opacity:1}}
 @keyframes fgS44fall{from{transform:none}to{transform:translate(var(--tx),-38px) rotate(90deg)}}
-#fg-senato-44 .fg-viz .sw-l{animation:fgS44swl .55s cubic-bezier(.3,1.6,.5,1) both}
-#fg-senato-44 .fg-viz .sw-r{animation:fgS44swr .55s cubic-bezier(.3,1.6,.5,1) both}
-#fg-senato-44 .fg-viz .clash{opacity:0;transform-box:fill-box;transform-origin:center;animation:fgS44spark .6s ease-out both}
-#fg-senato-44 .fg-viz .cz-name{animation:fgS44nm 2s ease-in-out .2s both}
+#fg-senato-44 .fg-viz .sw-l{animation:fgS44swl .578s cubic-bezier(.3,1.6,.5,1) both}
+#fg-senato-44 .fg-viz .sw-r{animation:fgS44swr .578s cubic-bezier(.3,1.6,.5,1) both}
+#fg-senato-44 .fg-viz .clash{opacity:0;transform-box:fill-box;transform-origin:center;animation:fgS44spark .63s ease-out both}
+#fg-senato-44 .fg-viz .cz-name{animation:fgS44nm 2.1s ease-in-out .21s both}
 @keyframes fgS44swl{from{transform:rotate(-82deg)}to{transform:rotate(-38deg)}}
 @keyframes fgS44swr{from{transform:rotate(82deg)}to{transform:rotate(38deg)}}
 @keyframes fgS44nm{0%{opacity:0}18%{opacity:1}75%{opacity:1}100%{opacity:0}}
-#fg-senato-44 .fg-viz .flee{animation:fgS44flee 2.4s ease-in both}
-#fg-senato-44 .fg-viz .pool{opacity:0;transform-box:fill-box;transform-origin:center;animation:fgS44pool 1.8s ease-out both}
-#fg-senato-44 .fg-viz .reach{animation:fgS44reach .55s ease-in-out 4 alternate both}
-#fg-senato-44 .fg-viz .parryU{animation:fgS44parryU 2.4s ease-in-out both}
-#fg-senato-44 .fg-viz .parryF{animation:fgS44parryF 2.4s ease-in-out both}
-#fg-senato-44 .fg-viz .cz-arm-up{animation:fgS44armup .55s ease-out both}
+#fg-senato-44 .fg-viz .flee{animation:fgS44flee 2.52s ease-in both}
+#fg-senato-44 .fg-viz .pool{opacity:0;transform-box:fill-box;transform-origin:center;animation:fgS44pool 1.89s ease-out both}
+#fg-senato-44 .fg-viz .reach{animation:fgS44reach .578s ease-in-out 4 alternate both}
+#fg-senato-44 .fg-viz .parryU{animation:fgS44parryU 2.52s ease-in-out both}
+#fg-senato-44 .fg-viz .parryF{animation:fgS44parryF 2.52s ease-in-out both}
+#fg-senato-44 .fg-viz .cz-arm-up{animation:fgS44armup .578s ease-out both}
 #fg-senato-44 .fg-viz .beat{opacity:0;animation-name:fgS44beat;animation-timing-function:ease-out;animation-fill-mode:both}
-#fg-senato-44 .fg-viz .beat.last{animation-name:fgS44beatL;animation-duration:1s!important}
+#fg-senato-44 .fg-viz .beat.last{animation-name:fgS44beatL;animation-duration:1.05s!important}
 @keyframes fgS44flee{0%{transform:none;opacity:.9}100%{transform:translateX(300px);opacity:0}}
 @keyframes fgS44pool{from{opacity:0;transform:scaleX(.1)}to{opacity:.85;transform:scaleX(1)}}
 @keyframes fgS44reach{from{transform:rotate(0)}to{transform:rotate(-9deg)}}
@@ -173,51 +174,51 @@ window.addEventListener('pageshow',function(e){if(e.persisted)vedi()});
 @keyframes fgS44armup{from{transform:rotate(60deg)}to{transform:rotate(-100deg)}}
 @keyframes fgS44beat{0%{opacity:0;transform:translateY(6px)}14%{opacity:1;transform:none}84%{opacity:1}100%{opacity:0}}
 @keyframes fgS44beatL{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-#fg-senato-44 .fg-viz .expel{animation:fgS44expel 1.2s ease-in both}
-#fg-senato-44 .fg-viz .flick{animation:fgS44flick .9s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .flick2{animation:fgS44flick 1.7s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .flame{animation:fgS44flame .8s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .smoke{transform-box:fill-box;transform-origin:center;animation:fgS44smoke 4s ease-out infinite}
+#fg-senato-44 .fg-viz .expel{animation:fgS44expel 1.26s ease-in both}
+#fg-senato-44 .fg-viz .flick{animation:fgS44flick .945s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .flick2{animation:fgS44flick 1.785s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .flame{animation:fgS44flame .84s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .smoke{transform-box:fill-box;transform-origin:center;animation:fgS44smoke 4.2s ease-out infinite}
 @keyframes fgS44expel{0%{opacity:1;transform:none}60%{opacity:1}100%{opacity:.25;transform:translateY(18px)}}
 @keyframes fgS44flick{from{opacity:.65}to{opacity:1}}
 @keyframes fgS44flame{from{transform:scaleY(.82) skewX(-3deg)}to{transform:scaleY(1.08) skewX(3deg)}}
 @keyframes fgS44smoke{0%{opacity:0;transform:translateY(20px) scale(.6)}30%{opacity:.5}100%{opacity:0;transform:translateY(-90px) scale(1.5)}}
-#fg-senato-44 .fg-viz .conq{opacity:0;animation:fgS44fade 2s ease-out both}
-#fg-senato-44 .fg-viz .strike{stroke-dasharray:1;stroke-dashoffset:1;animation:fgS44draw .35s ease-out both}
-#fg-senato-44 .fg-viz .ember{opacity:0;animation:fgS44ember 3s linear infinite}
-#fg-senato-44 .fg-viz .smoke2{transform-box:fill-box;transform-origin:center;animation:fgS44smoke2 5s ease-out infinite}
+#fg-senato-44 .fg-viz .conq{opacity:0;animation:fgS44fade 2.1s ease-out both}
+#fg-senato-44 .fg-viz .strike{stroke-dasharray:1;stroke-dashoffset:1;animation:fgS44draw .367s ease-out both}
+#fg-senato-44 .fg-viz .ember{opacity:0;animation:fgS44ember 3.15s linear infinite}
+#fg-senato-44 .fg-viz .smoke2{transform-box:fill-box;transform-origin:center;animation:fgS44smoke2 5.25s ease-out infinite}
 @keyframes fgS44ember{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),-170px)}}
 @keyframes fgS44smoke2{0%{opacity:0;transform:translateY(30px) scale(.7)}25%{opacity:.55}100%{opacity:0;transform:translateY(-110px) scale(1.6)}}
-#fg-senato-44 .fg-viz .fa{animation:fgS44fa 1s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .fb{animation:fgS44fb .8s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .fc{animation:fgS44fc .6s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .lick{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:fgS44lick 1.2s ease-out infinite}
+#fg-senato-44 .fg-viz .fa{animation:fgS44fa 1.05s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .fb{animation:fgS44fb .84s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .fc{animation:fgS44fc .63s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .lick{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:fgS44lick 1.26s ease-out infinite}
 @keyframes fgS44fa{0%{transform:scale(1,1) skewX(0)}22%{transform:scale(.95,1.13) skewX(-4deg)}48%{transform:scale(1.05,.9) skewX(3deg)}74%{transform:scale(.97,1.08) skewX(-2deg)}100%{transform:scale(1.02,.96) skewX(1deg)}}
 @keyframes fgS44fb{0%{transform:scale(1,1) skewX(0)}30%{transform:scale(1.04,.88) skewX(4deg)}60%{transform:scale(.94,1.16) skewX(-3deg)}100%{transform:scale(1.02,1.02) skewX(2deg)}}
 @keyframes fgS44fc{0%{transform:scale(1,.92)}40%{transform:scale(.9,1.15)}100%{transform:scale(1.05,.95)}}
 @keyframes fgS44lick{0%{opacity:0;transform:translateY(0) scale(1)}20%{opacity:.9}100%{opacity:0;transform:translateY(-42px) scale(.35)}}
 #fg-senato-44 .fg-viz .act{opacity:0;animation-name:fgS44act;animation-timing-function:linear;animation-fill-mode:both}
-#fg-senato-44 .fg-viz .act.last{animation-name:fgS44actL;animation-duration:.8s}
+#fg-senato-44 .fg-viz .act.last{animation-name:fgS44actL;animation-duration:.84s}
 @keyframes fgS44act{0%{opacity:0}7%{opacity:1}93%{opacity:1}100%{opacity:0}}
 @keyframes fgS44actL{from{opacity:0}to{opacity:1}}
-#fg-senato-44 .fg-viz .asp-sway{transform-origin:0 0;animation:fgS44asp 2.4s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .asp-tongue{animation:fgS44tongue 1.8s ease-in-out infinite}
+#fg-senato-44 .fg-viz .asp-sway{transform-origin:0 0;animation:fgS44asp 2.52s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .asp-tongue{animation:fgS44tongue 1.89s ease-in-out infinite}
 @keyframes fgS44asp{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 @keyframes fgS44tongue{0%,60%,100%{transform:scaleX(0)}68%,82%{transform:scaleX(1)}75%{transform:scaleX(.6)}}
-#fg-senato-44 .fg-viz .fadeout{animation:fgS44fo 1.2s ease-in both}
+#fg-senato-44 .fg-viz .fadeout{animation:fgS44fo 1.26s ease-in both}
 @keyframes fgS44fo{from{opacity:1}to{opacity:0}}
-#fg-senato-44 .fg-viz .fist{animation:fgS44fist .5s ease-out both}
+#fg-senato-44 .fg-viz .fist{animation:fgS44fist .525s ease-out both}
 @keyframes fgS44fist{from{transform:rotate(95deg)}to{transform:none}}
-#fg-senato-44 .fg-viz .wave{animation:fgS44wave 2.4s linear infinite}
+#fg-senato-44 .fg-viz .wave{animation:fgS44wave 2.52s linear infinite}
 @keyframes fgS44wave{from{transform:translateX(0)}to{transform:translateX(-20px)}}
-#fg-senato-44 .fg-viz .twinkle{animation:fgS44tw 2.6s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .drift{animation:fgS44drift 9s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .shim{animation:fgS44shim 2.2s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .mist{animation:fgS44mist 7s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .hbob{animation:fgS44hbob .45s ease-in-out 4.3s 6 alternate}
-#fg-senato-44 .fg-viz .cloak{transform-origin:-2px -52px;animation:fgS44cloak 1.6s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .splash{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:fgS44splash .9s ease-out both}
-#fg-senato-44 .fg-viz .tshine{animation:fgS44tshine 1.6s ease-in-out both}
+#fg-senato-44 .fg-viz .twinkle{animation:fgS44tw 2.73s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .drift{animation:fgS44drift 9.45s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .shim{animation:fgS44shim 2.31s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .mist{animation:fgS44mist 7.35s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .hbob{animation:fgS44hbob .473s ease-in-out 4.515s 6 alternate}
+#fg-senato-44 .fg-viz .cloak{transform-origin:-2px -52px;animation:fgS44cloak 1.68s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .splash{opacity:0;transform-box:fill-box;transform-origin:center bottom;animation:fgS44splash .945s ease-out both}
+#fg-senato-44 .fg-viz .tshine{animation:fgS44tshine 1.68s ease-in-out both}
 @keyframes fgS44tw{from{opacity:.2}to{opacity:.9}}
 @keyframes fgS44drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
 @keyframes fgS44shim{from{opacity:.15;transform:translateX(-4px)}to{opacity:.7;transform:translateX(4px)}}
@@ -226,20 +227,20 @@ window.addEventListener('pageshow',function(e){if(e.persisted)vedi()});
 @keyframes fgS44cloak{from{transform:skewX(0)}to{transform:skewX(-8deg)}}
 @keyframes fgS44splash{0%{opacity:0;transform:scaleY(.2)}30%{opacity:1;transform:scaleY(1.2)}100%{opacity:0;transform:scaleY(.8)}}
 @keyframes fgS44tshine{from{transform:translateX(0)}to{transform:translateX(720px)}}
-#fg-senato-44 .fg-viz .unroll{transform:scaleX(.08);animation:fgS44unroll .9s ease-out both}
-#fg-senato-44 .fg-viz .rise{opacity:0;animation:fgS44rise 1s ease-out both}
-#fg-senato-44 .fg-viz .oar{animation:fgS44oar 1.1s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .bird{opacity:0;animation:fgS44bird 6s linear both}
+#fg-senato-44 .fg-viz .unroll{transform:scaleX(.08);animation:fgS44unroll .945s ease-out both}
+#fg-senato-44 .fg-viz .rise{opacity:0;animation:fgS44rise 1.05s ease-out both}
+#fg-senato-44 .fg-viz .oar{animation:fgS44oar 1.155s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .bird{opacity:0;animation:fgS44bird 6.3s linear both}
 @keyframes fgS44unroll{from{transform:scaleX(.08)}to{transform:none}}
 @keyframes fgS44rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 @keyframes fgS44oar{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes fgS44bird{0%{opacity:0;transform:translate(0,0)}10%{opacity:.9}100%{opacity:0;transform:translate(260px,-40px)}}
-#fg-senato-44 .fg-viz .legA{transform-origin:14px -12px;animation:fgS44leg .5s ease-in-out 4.3s 6 alternate}
-#fg-senato-44 .fg-viz .legB{transform-origin:-12px -12px;animation:fgS44leg .5s ease-in-out 4.55s 6 alternate}
-#fg-senato-44 .fg-viz .reed{animation:fgS44reed 3.2s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .lhbeam{animation:fgS44lh 6s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .dust{animation:fgS44dust 6s ease-in-out infinite alternate}
-#fg-senato-44 .fg-viz .wake{animation:fgS44wake 1.8s ease-out infinite}
+#fg-senato-44 .fg-viz .legA{transform-origin:14px -12px;animation:fgS44leg .525s ease-in-out 4.515s 6 alternate}
+#fg-senato-44 .fg-viz .legB{transform-origin:-12px -12px;animation:fgS44leg .525s ease-in-out 4.777s 6 alternate}
+#fg-senato-44 .fg-viz .reed{animation:fgS44reed 3.36s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .lhbeam{animation:fgS44lh 6.3s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .dust{animation:fgS44dust 6.3s ease-in-out infinite alternate}
+#fg-senato-44 .fg-viz .wake{animation:fgS44wake 1.89s ease-out infinite}
 @keyframes fgS44leg{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 @keyframes fgS44reed{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
 @keyframes fgS44lh{from{transform:rotate(-10deg)}to{transform:rotate(190deg)}}
@@ -1652,7 +1653,7 @@ function apri(v){if(!v.rip)return;v.svg=v.svg.replace(/§(\d+),([\d.]+)§/g,func
 function loadViz(isM,cb){var key=isM?'m':'d';function got(){var L=window.__fgViz[key];if(!L.ok){L.forEach(apri);L.ok=1}if(isM)VIZM=L;else VIZ=L}
   if(window.__fgViz&&window.__fgViz[key]){got();if(cb)cb();return}
   if(vizWait[key]){if(cb)vizWait[key].push(cb);return}vizWait[key]=cb?[cb]:[];
-  var x=document.createElement('script');x.src=FGBASE+'data/viz-'+key+'.js?v=c7475eea';x.async=true;
+  var x=document.createElement('script');x.src=FGBASE+'data/viz-'+key+'.js?v=06ada6eb';x.async=true;
   x.onload=function(){got();var q=vizWait[key];vizWait[key]=null;q.forEach(function(f){f()});root.dispatchEvent(new CustomEvent('fg:vizready'))};
   x.onerror=function(){vizWait[key]=null};document.head.appendChild(x)}
 /* scene e rilievi: immagini vere dentro la tavola, non rimandi <use>. Safari non ridisegna un <use> quando l'immagine a cui punta riceve l'indirizzo dopo, e la scena restava nera */
@@ -1715,7 +1716,7 @@ function renderViz(k){clearTimeout(attiT);var pila=null;var box=$('fg-vizbox'),i
   var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var conta=[].slice.call(box.querySelectorAll('[data-count]'));if(pila)pila._atti.forEach(function(x){conta=conta.concat([].slice.call(x.el.querySelectorAll('[data-count]')))});
   if(pila)atti(pila,rm);
-  conta.forEach(function(el){var to=+el.getAttribute('data-count'),dl=(+el.getAttribute('data-delay')||0)*1000,du=+el.getAttribute('data-dur')||1100,t0=null;if(rm){el.textContent=to;return}
+  conta.forEach(function(el){var to=+el.getAttribute('data-count'),dl=(+el.getAttribute('data-delay')||0)*1000,du=+el.getAttribute('data-dur')||1155,t0=null;if(rm){el.textContent=to;return}
     function st(ts){if(t0===null)t0=ts;var u=Math.min(1,(ts-t0)/du);el.textContent=Math.round(to*(du>2000?u:1-Math.pow(1-u,3)));if(u<1)requestAnimationFrame(st)}setTimeout(function(){requestAnimationFrame(st)},dl)})}
 var vizMode=null,vizK=0;
 function sizeDesc(){var fd=$('fg-fdesc');if(!fd)return;if((window.matchMedia&&matchMedia('(hover: none)').matches)||root.clientWidth<560){fd.style.minHeight='';return}var keep=fd.innerHTML,cls=fd.className,mx=0;fd.style.minHeight='0';fd.className='fg-fdesc';
@@ -1733,7 +1734,8 @@ function capFit(){if(!capBtn)return;var c=$('fg-vizcap');capSet(false);capBtn.hi
 capBtn.addEventListener('click',function(){capSet(capBtn.getAttribute('aria-expanded')!=='true')});
 (function(){var w=window.innerWidth,t;window.addEventListener('resize',function(){if(window.innerWidth===w)return;w=window.innerWidth;clearTimeout(t);t=setTimeout(capFit,200)})})();
 window.addEventListener('resize',function(){var isM=($('fg-vizbox').clientWidth||root.clientWidth)<560;if(vizMode!==null&&isM!==vizMode)renderViz(vizK)});
-var DUR=[4.2,5.6,7.8,4.6,6.2,75.3,4.4,19.3,4.8,46.3,15.8,13.6,5.9,9.9,4.4,15.1,5.9,4.6,22.3,4.1,6.1,5,20.7,18.9,4,11],READ=5.5,PLAYI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2 L13 8 L5 12.8 Z"/></svg>',PAUSEI='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.2" width="3" height="9.6" rx="1"/><rect x="9" y="3.2" width="3" height="9.6" rx="1"/></svg>';
+var DUR=[5.7,5.9,9.9,6.8,6.8,79.1,4.7,20.3,6.2,48.7,16.6,14.3,6.2,10.4,5.7,15.9,6.2,6.8,23.5,4.4,6.5,5.3,21.8,19.9,5.7,11.6],READ=5.5,PLAYI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2 L13 8 L5 12.8 Z"/></svg>',PAUSEI='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.2" width="3" height="9.6" rx="1"/><rect x="9" y="3.2" width="3" height="9.6" rx="1"/></svg>';
+function tavola(k){return Math.round((DUR[k]||5)*1000)}
 function setPlayUI(on){var b=$('fg-play');b.setAttribute('aria-pressed',on);$('fg-pico').innerHTML=on?PAUSEI:PLAYI;$('fg-plab').textContent=on?'Pausa':'Riproduci';var f=$('fg-pfill');f.style.transition='none';f.style.width='0'}
 var playing=false,storyT=[],storyOn=false,AULA_MS=4200,RMq=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');
 function stop(){playing=false;if(timer){clearTimeout(timer);timer=null}setPlayUI(false)}
@@ -1746,15 +1748,18 @@ function scrollStory(){var vb=$('fg-vizbox'),tx=$('fg-txt'),blk=(tx&&tx.closest&
 function storyGo(k,done){
   clearStory();storyOn=true;k=(k+NP)%NP;var rm=RMq&&RMq.matches;
   showStory(k,true);scrollStory();
-  storyT.push(setTimeout(function(){renderViz(k)},rm?0:600));
-  storyT.push(setTimeout(function(){storyOn=false;showAula(k);var sc=$('fg-scene'),fl=$('fg-flat'),au=(sc&&sc.offsetHeight>0)?sc:((fl&&fl.offsetHeight>0)?fl:$('fg-stage'));scrollToEl(au,'center');
-    storyT.push(setTimeout(function(){if(done)done()},rm?0:700))},Math.round((DUR[k]||5)*1000)+(rm?300:1300)));
+  /* il conto parte quando la tavola compare davvero: se si sta ancora scaricando si aspetta (al massimo 12 secondi) */
+  storyT.push(setTimeout(function(){renderViz(k);var att=0;(function via(){
+    if(!(vizMode?VIZM:VIZ)&&att++<120){storyT.push(setTimeout(via,100));return}
+    if(att&&playing)progress(tavola(k)+1400+AULA_MS);
+    storyT.push(setTimeout(function(){storyOn=false;showAula(k);var sc=$('fg-scene'),fl=$('fg-flat'),au=(sc&&sc.offsetHeight>0)?sc:((fl&&fl.offsetHeight>0)?fl:$('fg-stage'));scrollToEl(au,'center');
+      storyT.push(setTimeout(function(){if(done)done()},rm?0:700))},tavola(k)+(rm?300:700)))})()},rm?0:600));
 }
 function interruptStory(e){if(!storyOn)return;if(e&&e.target&&e.target.closest&&e.target.closest('.fg-ctrl'))return;clearStory();showAula(cur);if(playing)stop()}
 window.addEventListener('wheel',interruptStory,{passive:true});window.addEventListener('touchmove',interruptStory,{passive:true});
 window.addEventListener('keydown',function(e){if(/Arrow|Page|Home|End|Space/.test(e.code||''))interruptStory(e)});
 function progress(ms){var f=$('fg-pfill');f.style.transition='none';f.style.width='0';void f.offsetWidth;f.style.transition='width '+ms+'ms linear';f.style.width='100%'}
-function advance(){if(!playing)return;if(cur>=NP-1){stop();return}var k=cur+1;progress(Math.round((DUR[k]||5)*1000)+2000+AULA_MS);
+function advance(){if(!playing)return;if(cur>=NP-1){stop();return}var k=cur+1;progress(tavola(k)+2000+AULA_MS);
   storyGo(k,function(){if(!playing)return;timer=setTimeout(advance,AULA_MS)})}
 function schedule(){timer=setTimeout(advance,900)}
 function go(k){stop();clearStory();show((k+NP)%NP)}
@@ -1769,7 +1774,7 @@ $('fg-play').addEventListener('click',function(){
   playing=true;setPlayUI(true);schedule();
 });
 root._fg={P:P,G:G,eras:DATA.eras,roman:roman,vizSvg:function(k){var b=$('fg-vizbox'),set=((b&&b.clientWidth)||root.clientWidth)<560?VIZM:VIZ;return set&&set[k]?set[k].svg:''},cur:function(){return cur},go:go,playing:function(){return playing},
-  playFrom:function(k){stop();clearStory();playing=true;setPlayUI(true);progress(Math.round((DUR[k]||5)*1000)+2000+AULA_MS);storyGo(k,function(){if(!playing)return;timer=setTimeout(advance,AULA_MS)})}};
+  playFrom:function(k){stop();clearStory();playing=true;setPlayUI(true);progress(tavola(k)+2000+AULA_MS);storyGo(k,function(){if(!playing)return;timer=setTimeout(advance,AULA_MS)})}};
 
 if(root.parentElement===document.body){document.documentElement.classList.add('fg-sa')}
 var dragging=false;
