@@ -37,9 +37,11 @@ function Arrow(S, lls, col, delay, o = {}) {
   const TL = o.til ? { d: delay, til: o.til } : null; addObsLine(S, g.S, w * .7 + 3, TL); S.obs.push([g.end[0], g.end[1], 9, TL]);
   if (o.label) { const la = o.lp ? pt(S.m, o.lp) : g.S[Math.floor(g.S.length / 2)]; S.labels.push({ til: o.til, t: o.label, col, d: delay + .9, pri: 2, type: 'free', at: la, max: 110, size: o.size || 13 }); }
 }
+/* un tracciato tutto fuori dal riquadro non si vede mai: non va nemmeno scritto */
+const fuori = g => g.S.every(p => p[0] < -8) || g.S.every(p => p[0] > W + 8) || g.S.every(p => p[1] < -8) || g.S.every(p => p[1] > H + 8);
 function Line(S, lls, delay, o = {}) {
   const g = geom(lls.map(l => pt(S.m, l)), 0);
-  S.lines += `<path d="${g.d}" fill="none" stroke="#120E0C" stroke-width="3.4" stroke-opacity=".5" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="${o.col || '#7A5A3A'}" stroke-width="${o.w || 1.3}" stroke-dasharray="${o.dash || '6 4'}" stroke-linecap="round"/>`;
+  if (!fuori(g)) S.lines += `<path d="${g.d}" fill="none" stroke="#120E0C" stroke-width="3.4" stroke-opacity=".5" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="${o.col || '#7A5A3A'}" stroke-width="${o.w || 1.3}" stroke-dasharray="${o.dash || '6 4'}" stroke-linecap="round"/>`;
   addObsLine(S, g.S, 3.5);
   if (o.name) S.labels.push({ t: o.name, col: o.col || '#7A5A3A', d: 0, pri: 3, type: 'free', at: pt(S.m, o.lp), max: 34, size: 10.5, kind: 'it' });
 }
@@ -183,7 +185,7 @@ function render(S) {
     return `<style>@keyframes ${ln}{${kf}}</style><g style="transform-origin:${f1(cx)}px ${f1(cy)}px;animation:${ln} ${T}s ease-in-out both">${it.svg}</g>`;
   }).join('');
   const ved = !!VEDUTE[S.m + (MOB ? '-m' : '-d')], ril = `<use href="#fg-pt-m_${S.m}_${MOB ? 'm' : 'd'}"/>`;
-  let inner = (ved ? `<rect width="${W}" height="${H}" fill="#2A2A1E"/>${ril}${S.strati || ''}` : `<use href="#fg-map-${S.m}${SUF}"/>${ril}<use href="#fg-landp-${S.m}${SUF}" fill="none" stroke="#EBCF9A" stroke-width=".7" stroke-opacity=".5" stroke-linejoin="round"/>`) + S.under + S.lines + S.marks + labels;
+  let inner = (ved ? `<rect width="${W}" height="${H}" fill="#2A2A1E"/>${ril}${S.strati || ''}` : `<rect width="${W}" height="${H}" fill="#142A33"/>${ril}<use href="#fg-landp-${S.m}${SUF}" fill="none" stroke="#EBCF9A" stroke-width=".7" stroke-opacity=".5" stroke-linejoin="round"/>`) + S.under + S.lines + S.marks + labels;
   if (S.cam) {
     const kf = S.cam.map(c => {
       const pct = f1(c[0] / T * 100);
@@ -216,7 +218,7 @@ const PBORD = [
 ];
 function ProvBorders(S, yr) {
   PBORD.forEach(b => { if ((b.min && yr < b.min) || (b.max && yr > b.max)) return; const g = geom(b.p.map(l => pt(S.m, l)), 0);
-    S.lines = `<path d="${g.d}" fill="none" stroke="#120E0C" stroke-width="2.8" stroke-opacity=".4" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="#8C6A4A" stroke-width=".9" stroke-dasharray="1 3.2" stroke-linecap="round" opacity=".9"/>` + S.lines;
+    if (!fuori(g)) S.lines = `<path d="${g.d}" fill="none" stroke="#120E0C" stroke-width="2.8" stroke-opacity=".4" stroke-linecap="round"/><path d="${g.d}" fill="none" stroke="#8C6A4A" stroke-width=".9" stroke-dasharray="1 3.2" stroke-linecap="round" opacity=".9"/>` + S.lines;
     addObsLine(S, g.S, 2.5); });
 }
 
