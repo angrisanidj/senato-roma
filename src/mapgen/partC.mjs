@@ -102,6 +102,7 @@ function box(L, x, y, anchor) {
 }
 function placeLabels(S) {
   const placed = [], out = [];
+  // ospite: etichetta di passaggio (i campi invernali), messa per ultima perche' non sposti quelle fisse; i suoi ostacoli valgono solo tra ospiti
   const order = S.labels.map((l, i) => [l, i]).sort((a, b) => a[0].pri - b[0].pri || a[1] - b[1]).map(a => a[0]);
   let LC = null; // etichetta in esame: quelle che non sono mai in scena insieme possono occupare lo stesso posto
   const insieme = r => !r.L || !LC || (r.L.d < (LC.til || 1e3) && LC.d < (r.L.til || 1e3));
@@ -109,7 +110,7 @@ function placeLabels(S) {
     if (b[0] < 3 || b[2] > W - 3 || b[1] < 3 || b[3] > H - 3) return 1e9;
     for (const r of S.rects.concat(placed)) if (insieme(r) && !(b[2] < r[0] || b[0] > r[2] || b[3] < r[1] || b[1] > r[3])) return 1e9;
     let n = 0;
-    for (const o of S.obs) { if (o[3] && LC && !insieme({ L: o[3] })) continue; const dx = Math.max(b[0] - o[0], 0, o[0] - b[2]), dy = Math.max(b[1] - o[1], 0, o[1] - b[3]); if (dx * dx + dy * dy < o[2] * o[2]) { n++; if (strict) return n; } }
+    for (const o of S.obs) { if (o[4] && !(LC && LC.ospite)) continue; if (o[3] && LC && !insieme({ L: o[3] })) continue; const dx = Math.max(b[0] - o[0], 0, o[0] - b[2]), dy = Math.max(b[1] - o[1], 0, o[1] - b[3]); if (dx * dx + dy * dy < o[2] * o[2]) { n++; if (strict) return n; } }
     return n;
   };
   for (const L of order) {
@@ -117,7 +118,7 @@ function placeLabels(S) {
     if (L.type === 'pt') {
       const [px, py] = L.at, dirs = ['E', 'W', 'N', 'S', 'NE', 'SE', 'NW', 'SW'];
       if (L.pref) { dirs.splice(dirs.indexOf(L.pref), 1); dirs.unshift(L.pref); }
-      for (const dd of [3, 9, 17, 28, 42, 60, 80, 100]) {
+      for (const dd of L.ospite ? [2, 6, 11, 17, 24, 34, 46, 60] : [3, 9, 17, 28, 42, 60, 80, 100]) {
         const dist = L.rad + dd;
         for (const dr of dirs) {
           const e = dr.includes('E'), wv = dr.includes('W'), n = dr.includes('N'), s = dr.includes('S'), diag = (e || wv) && (n || s), dx = diag ? dist * .75 : dist;
@@ -135,8 +136,8 @@ function placeLabels(S) {
     let best = null, bestN = 1e9;
     for (const c of cands) { const b = box(L, c[0], c[1], c[2]), n = hitCount(b, true); if (n === 0) { best = [c, b]; bestN = 0; break; } }
     if (!best && L.pri <= 2 && L.type === 'free') { const [ax, ay] = L.at; for (let r = L.max + 8; r <= 170 && !best; r += 8) for (let k = 0; k < 24; k++) { const an = k * Math.PI / 12, cc = [ax + Math.cos(an) * r * 1.3, ay + Math.sin(an) * r - H0 / 2 + fs * .82, 'middle']; const b = box(L, cc[0], cc[1], cc[2]); if (hitCount(b, true) === 0) { best = [cc, b]; bestN = 0; break; } } }
-    if (!best && L.pri <= 2) for (const c of cands) { const b = box(L, c[0], c[1], c[2]), n = hitCount(b, false); if (n < bestN) { bestN = n; best = [c, b]; } }
-    if (!best || bestN >= 1e9) { console.error((L.pri <= 2 ? '  ! NON piazzata: ' : '  - omessa: ') + L.t); continue; }
+    if (!best && (L.pri <= 2 || L.ospite)) for (const c of cands) { const b = box(L, c[0], c[1], c[2]), n = hitCount(b, false); if (n < bestN) { bestN = n; best = [c, b]; } }
+    if (!best || bestN >= 1e9) { console.error((L.pri <= 2 || L.ospite ? '  ! NON piazzata: ' : '  - omessa: ') + L.t); continue; }
     if (bestN > 0) console.error('  ~ label con', bestN, 'contatti:', L.t);
     best[1].L = L; placed.push(best[1]);
     if (L.type === 'pt') { const [px, py] = L.at, b = best[1], qx = Math.min(Math.max(px, b[0]), b[2]), qy = Math.min(Math.max(py, b[1]), b[3]), dd = Math.hypot(qx - px, qy - py); if (dd > L.rad + 9) out.push(aTempo(`<line class="pop" x1="${f1(px + (qx - px) / dd * L.rad)}" y1="${f1(py + (qy - py) / dd * L.rad)}" x2="${f1(qx)}" y2="${f1(qy)}" stroke="${L.col}" stroke-width="1" stroke-opacity=".7" style="animation-delay:${L.d}s"/>`, L.d, L.til)); }

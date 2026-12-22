@@ -214,8 +214,20 @@ function sceneDictator() {
   }
   return s;
 }
+/* gli inverni: pause inserite nel racconto della Gallia, [istante, durata]. galT porta un istante del racconto sull'orologio della tavola */
+const INVERNI = [[4.75, 1.6], [8.85, 1.6], [12.85, 1.6], [16.95, 1.4], [18.85, 2.3], [23.25, 1.7], [33.25, 1.9], [36.95, 2.1]];
+const galT = t => Math.round((t + INVERNI.reduce((s, [q, d]) => s + (t > q ? d : 0), 0)) * 100) / 100, inv = i => Math.round((galT(INVERNI[i][0] - .01) + .01) * 100) / 100;
+/* campo invernale: una tenda di cuoio dentro il vallo */
+function Campo(S, ll, name, delay, til, side) {
+  const p = pt(S.m, ll), z = MOB ? 1 : .88;
+  S.marks += aTempo(`<g class="pop" style="animation-delay:${delay}s"><g transform="translate(${p[0]} ${p[1]}) scale(${z})"><rect x="-8" y="-8" width="16" height="16" rx="2.6" fill="#1C0D0B" stroke="#E9E2D2" stroke-width="1.1"/><path d="M-5.9 4.9L0-5.2L5.9 4.9Z" fill="#EFE0BC"/><path d="M0-5.2L5.9 4.9H0Z" fill="#CBB384"/><path d="M-1.7 4.9L0-.4L1.7 4.9Z" fill="#1C0D0B"/><path d="M0-5.2L-1.1-6.6M0-5.2L1.1-6.6" stroke="#EFE0BC" stroke-width=".8"/></g></g>`, delay, til);
+  S.obs.push([p[0], p[1], 9 * z, { d: delay, til: til || 1e3 }, 1]);
+  if (name) S.labels.push({ til, t: name, col: '#EFE0BC', d: delay + .1, pri: 6, ospite: 1, type: 'pt', at: p, rad: 10.5 * z, pref: side, size: 11 });
+}
 function mapGallia() {
   const S = newScene('gal'); ProvBorders(S, 55); const R_ = '#8E1B24', BZ = { z: MOB ? .95 : .85, nopulse: 1, size: 11.5 };
+  const tl = o => ({ ...o, ...(o.til ? { til: galT(o.til) } : {}), ...(o.nome ? { nome: galT(o.nome) } : {}) });
+  const bat = (S, l, n, d, o = {}) => Battle(S, l, n, galT(d), tl(o)), cty = (S, l, n, d, o = {}) => City(S, l, n, galT(d), tl(o)), fre = (S, L, k, d, o = {}) => Arrow(S, L, k, galT(d), tl(o));
   const reg = (lls, col, d) => { const Q = lls.map(l => pt(S.m, l)); S.under += `<g clip-path="url(#fg-land-gal${SUF})"><path class="pop" d="M${Q.map(p => p.join(' ')).join('L')}Z" fill="${col}" fill-opacity=".2" stroke="${col}" stroke-width="1.2" stroke-opacity=".7" style="animation-delay:${d}s"/></g>`; };
   reg([[-2.6, 43.3], [-1.75, 43.3], [-0.6, 42.8], [0.75, 42.7], [1.44, 43.6], [1.0, 44.1], [0.2, 44.45], [-0.5, 44.85], [-0.95, 45.35], [-2.6, 45.8]], '#D99A12', .1);
   reg([[0.0, 49.45], [0.9, 49.4], [1.6, 49.05], [2.35, 48.85], [3.4, 49.05], [4.4, 48.95], [5.0, 48.5], [5.3, 47.95], [6.3, 48.1], [7.2, 48.6], [8.1, 49.0], [8.27, 50.0], [7.6, 50.36], [7.1, 50.73], [6.96, 50.94], [6.76, 51.43], [6.25, 51.83], [4.2, 52.1], [1.9, 51.2], [1.3, 50.1]], '#2F6A9E', .1);
@@ -228,67 +240,76 @@ function mapGallia() {
   Prov(S, [8.2, 45.2], 'ITALIA|Gallia Cisalpina', { pri: MOB ? 3 : 2, max: 60, col: RPc });
   Prov(S, [-0.4, 44.75], 'AQUITANI', { pri: 2, max: 60, col: '#9A6A08', size: 12 }); Prov(S, [3.2, 50.95], 'BELGI', { pri: 2, max: 90, col: '#1E5A8A', size: 12 }); Prov(S, [0.4, 48.2], 'CELTI|o Galli', { pri: 2, max: 110, col: '#6F5A3A', size: 12 });
   Prov(S, [4.6, 43.75], 'PROVINCIA|romana dal 121 a.C.', { pri: MOB ? 3 : 2, max: 80, col: RPc }); Prov(S, [9.4, 51.3], 'GERMANIA'); Prov(S, MOB ? [-1.8, 52.0] : [-2.9, 51.0], 'BRITANNIA', { pri: MOB ? 4 : 2, max: MOB ? 48 : 70 }); Sea(S, [-4.6, 45.6], 'Oceano', { size: 13 });
-  Fiume(S, [8.75, 49.25], 'Reno'); Fiume(S, [-0.75, 45.5], 'Garonna'); Fiume(S, [0.75, 49.72], 'Senna'); Fiume(S, [5.35, 44.6], 'Rodano'); Fiume(S, [0.3, 47.15], 'Loira'); Fiume(S, [-1.0, 51.87], 'Tamigi', { size: 12, d: 15.2 });
+  Fiume(S, [8.75, 49.25], 'Reno'); Fiume(S, [-0.75, 45.5], 'Garonna'); if (!MOB) Fiume(S, [0.75, 49.72], 'Senna'); Fiume(S, [5.35, 44.6], 'Rodano'); Fiume(S, [0.3, 47.15], 'Loira'); Fiume(S, [-1.0, 51.87], 'Tamigi', { size: 12, d: galT(15.2) });
   /* gli anni di guerra, uno per uno (Cesare, La guerra gallica I-VIII). Le tappe minori restano in scena solo durante il loro anno */
-  const cit = (ll, n, d, til, side, o = {}) => City(S, ll, n, d, { col: CP.ces, tcol: R_, side, size: 11.5, til, r: 2.3, ...o }), ANNI = [4.9, 9, 13, 17.1, 21.7, 23.4, 34.9], fine = d => ANNI.find(t => t > d + .3), mar = (L, d, o = {}) => Arrow(S, L, CP.ces, d, { terra: 1, w: 2.4, til: fine(d), ...o }), DT = !MOB;
+  const cit = (ll, n, d, til, side, o = {}) => cty(S, ll, n, d, { col: CP.ces, tcol: R_, side, size: 11.5, til, r: 2.3, ...o }), ANNI = [4.75, 8.85, 12.85, 16.95, 18.85, 21.7, 23.25, 33.25], fine = d => ANNI.find(t => t > d + .3), mar = (L, d, o = {}) => fre(S, L, CP.ces, d, { terra: 1, w: 2.4, til: fine(d), ...o }), DT = !MOB;
   // 58: Elvezi, Ariovisto
   cit([6.15, 46.2], 'Ginevra', .6, 4.8, 'S');
   mar([[6.0, 46.15], [5.2, 46.3], [4.75, 46.6], [4.25, 46.85]], .9, { bend: .1 });
-  Battle(S, [4.03, 46.93], 'Bibracte 58', 1.8, { ...BZ, side: 'S', til: 13 });
+  bat(S, [4.03, 46.93], 'Bibracte 58', 1.8, { ...BZ, side: 'S', til: 13 });
   mar([[4.3, 46.95], [5.8, 47.15], [7.1, 47.65]], 2.8, { bend: 0 });
-  Battle(S, [7.3, 47.85], 'Ariovisto 58', 3.6, { ...BZ, side: 'SE' });
+  bat(S, [7.3, 47.85], 'Ariovisto 58', 3.6, { ...BZ, side: 'SE' });
   // 57: Belgi
   mar([[6.0, 47.4], [5.0, 48.5], [4.1, 49.25]], 4.9);
-  Battle(S, [3.90, 49.41], 'Aisne 57', 5.5, { ...BZ, z: BZ.z * .8, side: 'E', size: 11, til: 8.9 });
+  bat(S, [3.90, 49.41], 'Aisne 57', 5.5, { ...BZ, z: BZ.z * .8, side: 'E', size: 11, til: 8.9 });
   mar([[3.6, 49.5], [3.4, 49.95], [3.8, 50.2]], 5.9);
-  Battle(S, [3.97, 50.28], 'Sabis 57', 6.5, { ...BZ, side: 'W' });
+  bat(S, [3.97, 50.28], 'Sabis 57', 6.5, { ...BZ, side: 'W' });
   cit([4.87, 50.47], 'Aduatuci', 7.6, 8.9, MOB ? 'S' : 'E');
   // 56: Atlantico e Aquitania
   mar([[0.4, 47.35], [-1.2, 47.35], [-2.5, 47.6]], 8.9);
-  Battle(S, [-3.0, 47.45], 'Veneti 56', 9.7, { ...BZ, side: 'S' });
+  bat(S, [-3.0, 47.45], 'Veneti 56', 9.7, { ...BZ, side: 'S' });
   mar([[0.2, 47.2], [0.35, 46.0], [0.25, 44.5]], 10.7, { w: 2, bend: .08 });
-  Battle(S, [0.20, 44.1], 'Aquitania 56', 11.4, { ...BZ, z: BZ.z * .8, side: MOB ? 'E' : 'S', size: 11 });
+  bat(S, [0.20, 44.1], 'Aquitania 56', 11.4, { ...BZ, z: BZ.z * .8, side: MOB ? 'E' : 'S', size: 11 });
   mar([[0.1, 47.6], [-0.4, 48.4], [-1.0, 48.95]], 10.9, { w: 2 });
   cit([-1.25, 49.15], 'Unelli', 11.6, 12.9, 'E');
   // 55: Germani, Reno, Britannia
   mar([[4.4, 49.6], [5.6, 50.2], [5.95, 50.95]], 12.9, { til: 15.2 });
   cit([6.05, 51.25], 'Usipeti e|Tencteri', 13.6, 15.2, MOB ? 'W' : 'NW');
-  City(S, [7.46, 50.43], MOB ? '' : 'Reno 55, 53', 14.3, { col: CP.ces, tcol: R_, side: MOB ? 'W' : 'E', size: 12, nome: MOB ? 23.4 : 0 });
-  Arrow(S, [[2.9, 50.6], [2.0, 50.9], [1.5, 51.15]], CP.ces, 15.3, { w: 2.4, bend: .15, til: 21.7 });
-  City(S, [1.40, 51.22], 'Britannia 55, 54', 16.0, { col: CP.ces, tcol: R_, side: 'N', size: 12 });
+  cty(S, [7.46, 50.43], MOB ? '' : 'Reno 55, 53', 14.3, { col: CP.ces, tcol: R_, side: MOB ? 'W' : 'E', size: 12, nome: MOB ? 23.4 : 0 });
+  fre(S, [[2.9, 50.6], [2.0, 50.9], [1.5, 51.15]], CP.ces, 15.3, { w: 2.4, bend: .15, til: 21.7 });
+  cty(S, [1.40, 51.22], 'Britannia 55, 54', 16.0, { col: CP.ces, tcol: R_, side: 'N', size: 12 });
   // 54: di nuovo in Britannia, poi l'inverno dei Belgi
   { const th = geom([[0.95, 51.49], [0.72, 51.475], [0.5, 51.485], [0.37, 51.45], [0.24, 51.47], [0.07, 51.5], [-0.09, 51.507], [-0.21, 51.468], [-0.31, 51.44], [-0.33, 51.4], [-0.49, 51.39], [-0.52, 51.435], [-0.61, 51.487], [-0.70, 51.525], [-0.78, 51.565], [-0.90, 51.538], [-0.96, 51.465], [-1.13, 51.52], [-1.12, 51.60], [-1.28, 51.67], [-1.25, 51.75], [-1.37, 51.77], [-1.69, 51.69], [-1.86, 51.645], [-2.03, 51.69]].map(l => pt(S.m, l)), 0).d;
-    S.under += aTempo(`<g class="pop" style="animation-delay:17.1s"><path class="flick2" d="${th}" fill="none" stroke="#8FD0EE" stroke-width="${MOB ? 2.6 : 2.4}" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="${th}" fill="none" stroke="#86C8E8" stroke-width="${MOB ? 1.3 : 1.1}" stroke-linecap="round" stroke-linejoin="round"/></g>`, 17.1, 18.9); }
+    S.under += aTempo(`<g class="pop" style="animation-delay:${galT(17.1)}s"><path class="flick2" d="${th}" fill="none" stroke="#8FD0EE" stroke-width="${MOB ? 2.6 : 2.4}" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/><path d="${th}" fill="none" stroke="#86C8E8" stroke-width="${MOB ? 1.3 : 1.1}" stroke-linecap="round" stroke-linejoin="round"/></g>`, galT(17.1), galT(18.9)); }
   mar([[1.3, 51.2], [0.5, 51.22], [-0.15, 51.33], [-0.32, 51.82]], 17.1, { w: 2.2 });
-  Battle(S, [5.46, 50.78], 'Atuatuca 54', 19.0, { ...BZ, side: 'N' });
-  mar([[2.4, 49.9], [3.2, 50.15], [4.0, 50.45]], 20.2, { w: 2.2 });
-  cit([4.25, 50.52], MOB ? 'campo|di Cicerone' : 'campo di Cicerone', 19.7, 21.6, 'S');
+  bat(S, [5.46, 50.78], 'Atuatuca 54', 19.0, { ...BZ, side: 'N' });
+  mar(MOB ? [[2.4, 49.9], [3.2, 50.15], [4.0, 50.45]] : [[2.4, 49.9], [3.3, 49.95], [4.3, 50.2]], 20.2, { w: 2.2 });
   // 53: rappresaglie
   mar([[4.9, 49.9], [6.0, 50.05], [7.1, 50.35]], 21.7, { w: 2.2 });
   // 52: la grande rivolta
   cit([1.90, 47.90], 'Cenabo', 23.4, 25.9, 'W');
   mar([[3.6, 44.2], [3.9, 45.8], [3.7, 47.4], [2.9, 48.05], [2.1, 47.95]], 23.4, { w: 2.6 });
-  Battle(S, [2.40, 47.08], 'Avarico 52', 24.9, { ...BZ, side: 'W' });
+  bat(S, [2.40, 47.08], 'Avarico 52', 24.9, { ...BZ, side: 'W' });
   mar([[2.55, 46.9], [3.1, 46.4], [3.15, 45.95]], 25.9, { w: 2.6 });
-  Battle(S, [3.12, 45.71], 'Gergovia 52', 26.6, { ...BZ, side: 'E' });
+  bat(S, [3.12, 45.71], 'Gergovia 52', 26.6, { ...BZ, side: 'E' });
   mar([[3.1, 48.15], [2.75, 48.5], [2.45, 48.75]], 28.3, { w: 2.1 });
-  Battle(S, [2.35, 48.86], 'Lutezia 52', 28.9, { ...BZ, z: BZ.z * .8, side: 'N', size: 11 });
+  bat(S, [2.35, 48.86], 'Lutezia 52', 28.9, { ...BZ, z: BZ.z * .8, side: 'N', size: 11 });
   mar([[3.3, 46.0], [3.5, 47.0], [4.0, 47.6], [4.35, 47.6]], 29.9, { w: 2.6 });
   const al = pt(S.m, [4.50, 47.54]), rr = MOB ? 1.15 : 1.05;
-  S.marks += `<g class="pop" style="animation-delay:31.0s"><circle cx="${al[0]}" cy="${al[1]}" r="${f1(21 * rr)}" fill="none" stroke="${CP.ces}" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="${al[0]}" cy="${al[1]}" r="${f1(28 * rr)}" fill="none" stroke="${CP.ces}" stroke-width="1.6" stroke-dasharray="3 2"/></g>`;
+  S.marks += `<g class="pop" style="animation-delay:${galT(31)}s"><circle cx="${al[0]}" cy="${al[1]}" r="${f1(21 * rr)}" fill="none" stroke="${CP.ces}" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="${al[0]}" cy="${al[1]}" r="${f1(28 * rr)}" fill="none" stroke="${CP.ces}" stroke-width="1.6" stroke-dasharray="3 2"/></g>`;
   S.obs.push([al[0], al[1], 30 * rr]);
-  Battle(S, [4.50, 47.54], 'Alesia 52', 30.7, { z: rr, nopulse: 1, size: 13.5, side: 'NE', rad: 31 * rr });
+  bat(S, [4.50, 47.54], 'Alesia 52', 30.7, { z: rr, nopulse: 1, size: 13.5, side: 'NE', rad: 31 * rr });
   // 51: le ultime resistenze
-  Battle(S, [2.75, 49.40], 'Bellovaci 51', 33.4, { ...BZ, z: BZ.z * .8, side: 'W', size: 11 });
-  Battle(S, [1.73, 44.95], 'Uxelloduno 51', 35.2, { ...BZ, side: 'W' });
+  bat(S, [2.75, 49.40], 'Bellovaci 51', 33.4, { ...BZ, z: BZ.z * .8, side: 'W', size: 11 });
+  bat(S, [1.73, 44.95], 'Uxelloduno 51', 35.2, { ...BZ, side: 'W' });
   const GP = [[-1.9, 43.35], [-0.6, 42.9], [0.8, 42.85], [1.3, 43.4], [2.2, 43.9], [3.4, 44.3], [3.9, 45.0], [4.6, 45.6], [5.5, 45.9], [6.1, 46.2], [6.8, 46.4], [7.6, 47.55], [7.75, 48.58], [8.27, 50.0], [7.6, 50.36], [7.1, 50.73], [6.96, 50.94], [6.76, 51.43], [6.25, 51.83], [4.4, 51.95], [1.55, 51.05], [-1.0, 50.3], [-5.8, 49.3], [-6.2, 43.5]].map(l => pt(S.m, l));
-  S.under += `<g clip-path="url(#fg-land-gal${SUF})"><path class="conq" d="M${GP.map(p => p.join(' ')).join(' L')} Z" fill="${CP.ces}" fill-opacity=".2" stroke="${CP.ces}" stroke-width="2.4" stroke-dasharray="7 4" style="animation-delay:37.1s"/></g>`;
+  S.under += `<g clip-path="url(#fg-land-gal${SUF})"><path class="conq" d="M${GP.map(p => p.join(' ')).join(' L')} Z" fill="${CP.ces}" fill-opacity=".2" stroke="${CP.ces}" stroke-width="2.4" stroke-dasharray="7 4" style="animation-delay:${galT(37.1)}s"/></g>`;
   { const t1 = MOB ? 'Già romane nel 58 a.C.' : 'Già romane prima del 58 a.C.', t2 = MOB ? 'Conquistate da Cesare' : 'Conquistate da Cesare, 58–51', bfs = F(MOB ? 10 : 12);
     const bw = Math.ceil(Math.max(tw(t1, bfs, 'cap'), tw(t2, bfs, 'cap')) * .86 + 60), bx = W - bw - (MOB ? 8 : 14), bh2 = MOB ? 34 : 32, by1 = MOB ? 10 : 12, by2 = by1 + bh2 + 6;
     const badge = (y, sw, txt, d) => `<g class="pop" style="animation-delay:${d}s"><rect x="${bx}" y="${y}" width="${bw}" height="${bh2}" rx="4" fill="#FBF6EA" stroke="${RPc}" stroke-width="1.1"/>${sw(bx + 10, y + bh2 / 2 - 7)}<text x="${bx + 42}" y="${f1(y + bh2 / 2 + F(4.5))}" fill="${RPc}" style="${CAP};font-size:${F(MOB ? 10 : 12)}px;font-weight:700">${txt}</text></g>`;
     S.hud += badge(by1, (x, y) => `<rect x="${x}" y="${y}" width="22" height="14" rx="2" fill="url(#${hid})" stroke="${RPc}"/>`, t1, .3);
-    S.hud += badge(by2, (x, y) => `<rect x="${x}" y="${y}" width="22" height="14" rx="2" fill="${CP.ces}" fill-opacity=".25" stroke="${CP.ces}" stroke-dasharray="4 2"/>`, t2, 37.5);
+    S.hud += badge(by2, (x, y) => `<rect x="${x}" y="${y}" width="22" height="14" rx="2" fill="${CP.ces}" fill-opacity=".25" stroke="${CP.ces}" stroke-dasharray="4 2"/>`, t2, galT(37.5));
     S.rects.push([bx - 4, 0, W, by2 + bh2 + 4]); }
+  /* i campi invernali, un inverno per volta (I 54; II 35; III 29; IV 38; V 24 e 46; VI 44; VII 90; VIII 46): dove Cesare nomina solo un popolo il punto e' indicativo */
+  const campi = (i, til, L) => L.forEach(([ll, n, side, fin], k) => Campo(S, ll, n, Math.round((inv(i) + .1 + k * .14) * 100) / 100, fin || til, side));
+  campi(0, galT(4.9) + .6, [[[6.02, 47.24], 'Sequani', 'S']]);
+  campi(1, galT(8.9) + .3, [[[1.4, 48.25], 'Carnuti', 'N'], [[0.75, 47.4], 'Turoni', 'S'], [[-0.55, 47.47], 'Andi', 'S']]);
+  campi(2, galT(12.9) + .3, [[[0.2, 48.0], 'Aulerci', 'S'], [[1.15, 48.95], '', 'S'], [[0.23, 49.15], 'Lessovi', 'S']]);
+  campi(3, galT(17.0) + .2, [[[2.2, 50.55], '', 'S'], [[3.3, 49.98], '', 'S'], [[2.5, 49.75], '', 'S']]);
+  campi(4, galT(21.6), [[[2.3, 49.9], MOB ? '' : 'Samarobriva', 'W'], [[2.1, 49.35], MOB ? '' : 'Bellovaci', 'S'], [[3.05, 49.7], '', 'S'], [[2.35, 50.65], MOB ? '' : 'Morini', 'N'], [[4.6, 50.3], 'Cicerone', 'S'], [[5.05, 49.33], 'Labieno', 'S'], [[0.1, 48.7], 'Esubi', 'S'], [[5.46, 50.78], MOB ? '' : 'Eburoni', 'N', galT(19.0)]]);
+  campi(5, galT(23.4) + .3, [[[3.28, 48.2], 'Agedinco', 'W'], [[5.33, 47.86], 'Lingoni', 'S'], [MOB ? [6.75, 49.35] : [6.2, 49.33], 'Treviri', MOB ? 'S' : 'E']]);
+  campi(6, galT(33.4) + .2, [[[4.03, 46.93], 'Cesare|a Bibracte', 'W'], [[6.02, 47.24], 'Sequani', 'E'], [[4.03, 49.25], 'Remi', 'E'], [[4.86, 46.72], '', 'E'], [[4.83, 46.3], 'Edui', 'S'], [[2.1, 46.65], 'Biturigi', 'S'], [[2.85, 44.35], 'Ruteni', 'E']]);
+  campi(7, 0, [[[2.78, 50.29], 'Nemetocenna', 'W'], [[4.3, 46.75], 'Edui', 'S'], [[0.75, 47.4], 'Turoni', 'W'], [[1.9, 46.2], 'Lemovici', 'W']]);
   const beats = [
     [.3, 2.4, '58', 'Cesare ferma gli Elvezi a Ginevra e li batte presso Bibracte'], [2.7, 2.1, '58', 'Poi ricaccia oltre il Reno i Germani di Ariovisto'],
     [4.8, 2.6, '57', 'Contro i Belgi: al Sabis i Nervi quasi travolgono le legioni'], [7.4, 1.5, '57', 'Presa la città degli Aduatuci: 53.000 venduti schiavi'],
@@ -297,8 +318,11 @@ function mapGallia() {
     [17.0, 1.9, '54', 'Il secondo sbarco: cinque legioni arrivano oltre il Tamigi'], [18.9, 2.7, '54', 'D\'inverno gli Eburoni distruggono una legione e mezza ad Atuatuca'],
     [21.6, 1.7, '53', 'Di nuovo oltre il Reno, poi il paese degli Eburoni è devastato'],
     [23.3, 2.5, '52', 'La strage dei Romani a Cenabo apre la rivolta; Cesare prende Avarico'], [25.8, 2.3, '52', 'Cesare risale l\'Allier e assale Gergovia'], [28.1, 1.7, '52', 'Respinto a Gergovia, torna a nord; Labieno vince a Lutezia'], [29.8, 3.5, '52', 'Vercingetorige si chiude ad Alesia'],
-    [33.3, 1.8, '51', 'Vinti i Bellovaci, tra le genti più forti dei Belgi'], [35.1, 1.9, '51', 'Uxelloduno, l\'ultima resistenza'], [37.0, 99, '51', 'Tutta la Gallia fino al Reno è romana']
-  ];
+    [33.3, 1.8, '51', 'Vinti i Bellovaci, tra le genti più forti dei Belgi'], [35.1, 1.9, '51', 'Uxelloduno, l\'ultima resistenza'], [37.0, 99, '50', 'Tutta la Gallia fino al Reno è romana']
+  ].map(b => [galT(b[0]), ...b.slice(1)]).concat([
+    ['58–57', 'Inverno: le legioni restano in Gallia, tra i Sequani'], ['57–56', 'Inverno sulla Loira, tra Carnuti, Turoni e Andi'], ['56–55', 'Inverno tra i popoli appena vinti: Aulerci e Lessovi'], ['55–54', 'Inverno: tutte le legioni tra i Belgi'],
+    ['54', 'Il raccolto è scarso: le legioni svernano divise in otto campi'], ['53–52', 'Inverno: sei legioni ad Agedinco, quattro tra Lingoni e Treviri'], ['52–51', 'Inverno: le legioni sparse dai Remi ai Ruteni, Cesare a Bibracte'], ['51–50', 'L\'ultimo inverno: dieci legioni sorvegliano la Gallia']
+  ].map((b, i) => [Math.round((inv(i) + .05) * 100) / 100, INVERNI[i][1], ...b])).sort((a, b) => a[0] - b[0]);
   const bh = MOB ? 60 : 40;
   S.hud += `<rect y="${H - bh - 46}" width="${W}" height="${bh + 46}" fill="url(#fg-vb)"/>`;
   S.hud += `<rect x="${MOB ? 10 : 14}" y="${MOB ? 10 : 12}" width="${MOB ? 118 : 104}" height="${MOB ? 40 : 34}" rx="4" fill="#FBF6EA" stroke="${CP.ces}" stroke-width="1.2"/>`;
@@ -309,7 +333,10 @@ function mapGallia() {
     L.forEach((l, j) => { S.hud += `<text class="beat${last}" x="${W / 2}" y="${f1(H - bh / 2 + F(5) + (j - (L.length - 1) / 2) * F(15))}" text-anchor="middle" fill="${R_}" style="animation-delay:${b[0]}s;animation-duration:${b[1]}s;font-size:${F(MOB ? 11.5 : 14)}px;font-weight:600">${l}</text>`; });
   });
   S.rects.push([0, 0, MOB ? 134 : 124, MOB ? 56 : 52], [0, H - bh - 4, W, H]);
-  S.cam = [[0, 5.3, 46.8, 1.8], [.8, 5.3, 46.8, 1.8], [2.6, 5.6, 47.0, 1.8], [3.8, 6.2, 47.5, 1.7], [4.8, 6.0, 47.9, 1.6], [6.4, 4.0, 49.8, 1.7], [8.7, 4.0, 49.9, 1.7], [9.8, -0.6, 47.5, 1.6], [10.8, -0.4, 47.3, 1.5], [11.6, -0.4, 46.4, 1.35], [12.8, -0.2, 46.6, 1.35], [14.0, 6.2, 50.7, 1.7], [15.2, 5.2, 50.7, 1.6], [16.4, 1.0, 51.1, 1.9], [18.6, 1.0, 51.1, 1.9], [19.6, 4.6, 50.5, 1.8], [21.4, 4.6, 50.4, 1.8], [22.4, 6.2, 50.3, 1.7], [23.2, 5.0, 49.0, 1.5], [24.2, 2.9, 46.9, 1.6], [25.8, 2.7, 46.9, 1.7], [27.0, 3.12, 45.95, 2.3], [28.3, 3.12, 45.95, 2.3], [29.5, 2.9, 47.5, 1.6], [30.9, 4.4, 47.4, 2.3], [33.1, 4.4, 47.4, 2.3], [34.1, 2.8, 48.8, 1.6], [34.9, 2.6, 47.4, 1.5], [35.7, 2.0, 45.8, 1.6], [36.9, 2.0, 45.8, 1.6], [38.1, null, null, 1]];
+  S.cam = [[0, 5.3, 46.8, 1.8], [.8, 5.3, 46.8, 1.8], [2.6, 5.6, 47.0, 1.8], [3.8, 6.2, 47.5, 1.7], [4.8, 6.0, 47.9, 1.6], [6.4, 4.0, 49.8, 1.7], [8.7, 4.0, 49.9, 1.7], [9.8, -0.6, 47.5, 1.6], [10.8, -0.4, 47.3, 1.5], [11.6, -0.4, 46.4, 1.35], [12.8, -0.2, 46.6, 1.35], [14.0, 6.2, 50.7, 1.7], [15.2, 5.2, 50.7, 1.6], [16.4, 1.0, 51.1, 1.9], [18.6, 1.0, 51.1, 1.9], [19.6, 4.6, 50.5, 1.8], [21.4, 4.6, 50.4, 1.8], [22.4, 6.2, 50.3, 1.7], [23.2, 5.0, 49.0, 1.5], [24.2, 2.9, 46.9, 1.6], [25.8, 2.7, 46.9, 1.7], [27.0, 3.12, 45.95, 2.3], [28.3, 3.12, 45.95, 2.3], [29.5, 2.9, 47.5, 1.6], [30.9, 4.4, 47.4, 2.3], [33.1, 4.4, 47.4, 2.3], [34.1, 2.8, 48.8, 1.6], [34.9, 2.6, 47.4, 1.5], [35.7, 2.0, 45.8, 1.6], [36.9, 2.0, 45.8, 1.6], [38.1, null, null, 1]].map(k => [galT(k[0]), ...k.slice(1)]);
+  // d'inverno la camera si ferma sui campi: [quale inverno, arrivo, lon, lat, scala]
+  [[1, .8, .5, 47.9, 1.6], [2, .6, .4, 48.6, 1.6], [3, .55, 2.6, 50.4, 1.7], [4, .7, 2.9, 49.8, MOB ? 1.25 : 1.45], [5, .6, 4.5, 48.9, 1.5], [6, .7, 4.0, 46.9, MOB ? 1 : 1.3], [7, 1.0, null, null, 1]].forEach(([i, d, ...q]) => S.cam.push([Math.round((inv(i) + d) * 100) / 100, ...q], [Math.round((inv(i) + INVERNI[i][1]) * 100) / 100, ...q]));
+  S.cam.push([galT(17.6), 1.0, 51.1, 1.9]); S.cam.sort((a, b) => a[0] - b[0]);
   return render(S);
 }
 function mapCarre() {
@@ -1128,7 +1155,7 @@ function buildViz() {
     { svg: chartCensors(), cap: 'I censori del 70 a.C., Lucio Gellio Publicola e Gneo Cornelio Lentulo Clodiano, cancellano 64 nomi dall\'albo del Senato (epitome di Livio 98). Ogni tratto è un senatore; quali siano quelli cancellati è puramente illustrativo.', leg: [] },
     { svg: chartDebate(), cap: 'Il pallino indica solo l\'orientamento dell\'aula secondo i racconti di Sallustio e Plutarco: i voti non furono contati.', leg: [] },
     { svg: chartTriumv(), cap: 'Un patto privato, senza base legale: ciascuno dei tre ottiene ciò che il Senato gli negava.', leg: [] },
-    { svg: mapGallia(), cap: '58–51 a.C. Le campagne di Cesare anno per anno, fino alla resa di Vercingetorige ad Alesia (52). «La Gallia è divisa in tre parti»: Belgi, Aquitani e Celti, che i Romani chiamano Galli; la Garonna li separa dagli Aquitani, la Senna e la Marna dai Belgi (Cesare, La guerra gallica I 1). Ad Atuatuca (54) viene distrutta una legione e mezza; a Gergovia (52) Cesare è respinto. Nel 58 Cesare chiude agli Elvezi il passaggio del Rodano a Ginevra (I 7–8); nel 57 vende gli Aduatuci (II 33); nel 55 stermina Usipeti e Tencteri (IV 14–15); nel 54 passa il Tamigi (V 18; il punto del guado non è noto, qui è indicativo) e libera il campo di Quinto Cicerone, fratello dell\'oratore (V 48–52); nel 52 Labieno vince presso Lutezia, oggi Parigi (VII 57–62). La campagna del 51 è narrata da Aulo Irzio (libro VIII). Luoghi di Ariovisto, del Sabis, di Atuatuca e di Usipeti e Tencteri discussi; percorsi schematici.', leg: [[CP.ces, 'Cesare'], ['#2F6A9E', 'Belgi'], ['#D99A12', 'Aquitani']] },
+    { svg: mapGallia(), cap: '58–51 a.C. Le campagne di Cesare anno per anno, fino alla resa di Vercingetorige ad Alesia (52). «La Gallia è divisa in tre parti»: Belgi, Aquitani e Celti, che i Romani chiamano Galli; la Garonna li separa dagli Aquitani, la Senna e la Marna dai Belgi (Cesare, La guerra gallica I 1). Ad Atuatuca (54) viene distrutta una legione e mezza; a Gergovia (52) Cesare è respinto. Nel 58 Cesare chiude agli Elvezi il passaggio del Rodano a Ginevra (I 7–8); nel 57 vende gli Aduatuci (II 33); nel 55 stermina Usipeti e Tencteri (IV 14–15); nel 54 passa il Tamigi (V 18; il punto del guado non è noto, qui è indicativo) e libera il campo di Quinto Cicerone, fratello dell\'oratore (V 48–52); nel 52 Labieno vince presso Lutezia, oggi Parigi (VII 57–62). La campagna del 51 è narrata da Aulo Irzio (libro VIII). Le tende sono i campi invernali, dove le legioni passavano i mesi freddi: i luoghi sono quelli dati da Cesare inverno per inverno (I 54; II 35; III 29; IV 38; V 24; VI 44; VII 90) e da Irzio (VIII 46); quando il testo nomina solo un popolo la posizione è indicativa. Nell\'autunno del 54 il raccolto scarso costringe a dividere le legioni: Labieno sverna tra i Remi, Quinto Cicerone tra i Nervi, e gli Eburoni di Ambiorige ne approfittano (V 24–37). Nel 52 una legione sverna anche tra gli Ambivareti, di sede incerta e qui non segnati; nell\'inverno 57–56 la legione di Galba, attaccata sulle Alpi, ripiega tra gli Allobrogi (III 1–6). Luoghi di Ariovisto, del Sabis, di Atuatuca e di Usipeti e Tencteri discussi; percorsi schematici.', leg: [[CP.ces, 'Cesare'], ['#2F6A9E', 'Belgi'], ['#D99A12', 'Aquitani']] },
     { svg: mapCarre(), cap: 'Giugno 53 a.C. Crasso invade il regno dei Parti e viene sconfitto presso Carre. La morte di Giulia (54) e quella di Crasso lasciano soli Cesare e Pompeo.', leg: [[CP.tri, 'Crasso'], [CP.par, 'Parti']] },
     { svg: sceneCuria(), cap: 'Ricostruzione simbolica dei fatti del 52 a.C., secondo Asconio (commento alla Pro Milone): lo scontro sulla via Appia presso Boville, il rogo del corpo di Clodio nella Curia Ostilia, che brucia con la Basilica Porcia, e la nomina di Pompeo a console senza collega. Sarà Cesare a far costruire la nuova sede, la Curia Iulia.', leg: [] },
     O[0],
@@ -1141,7 +1168,7 @@ function buildViz() {
   const V = N.concat(O.slice(4));
   { const g0 = V[22].svg, AT = 6.2, AD = 7.4; V[22] = { svg: `<g class="act" style="animation-delay:0s;animation-duration:${AT + .3}s">${g0}</g><g class="act" style="animation-delay:${AT}s;animation-duration:${AD + .3}s">${shiftSvg(sceneCleoDeath(), AT)}</g><g class="act last" style="animation-delay:${AT + AD}s">${shiftSvg(g0, AD)}</g>`, rip: [[g0, [0, AD]]], cap: V[22].cap + ' La scena della morte segue Plutarco (Antonio 85–86): il cesto di fichi, il letto d\'oro, le ancelle Iras e Carmione; lo stesso Plutarco riferisce anche altre versioni, come il veleno nascosto in un pettine.', leg: V[22].leg }; }
   /* mappa fino a Gergovia, la veduta, di nuovo la mappa fino ad Alesia, l'assedio, poi il 51 e la mappa finale */
-  { const g0 = V[4].svg, TG = 27.9, TA = 32.7, GD = 13.8, AD = 21.5, act = (t, d, x) => `<g class="act${d ? '' : ' last'}" style="animation-delay:${f1(t)}s${d ? `;animation-duration:${f1(d + .3)}s` : ''}">${t ? shiftSvg(x[0], x[1]) : x[0]}</g>`;
+  { const g0 = V[4].svg, TG = galT(27.9), TA = galT(32.7), GD = 13.8, AD = 21.5, act = (t, d, x) => `<g class="act${d ? '' : ' last'}" style="animation-delay:${f1(t)}s${d ? `;animation-duration:${f1(d + .3)}s` : ''}">${t ? shiftSvg(x[0], x[1]) : x[0]}</g>`;
     V[4] = { svg: act(0, TG, [g0]) + act(TG, GD, [sceneGergovia(), TG]) + act(TG + GD, TA - TG, [g0, GD]) + act(TA + GD, AD, [sceneAlesia(), f1(TA + GD)]) + act(TA + GD + AD, 0, [g0, f1(GD + AD)]), rip: [[g0, [0, GD, +f1(GD + AD)]]], cap: V[4].cap + ' A Gergovia (primavera 52) Cesare ammette quasi 700 morti e 46 centurioni caduti (VII 51); i due campi e il fossato sono quelli individuati dagli scavi del 1995–96, i movimenti sono schematici. Il muro esterno, a mezza costa, è quello alto sei piedi che i legionari superano prima di arrivare sotto la città (VII 46). Cesare segue l\'assalto con la decima legione, si ferma sul pendio e da lì copre la ritirata (VII 47–51): il punto esatto è indicativo. Ad Alesia (settembre 52) la contravallazione misurava circa 11 miglia romane e la circonvallazione 14, cioè 16 e 21 km (Cesare, La guerra gallica VII 69–89). Il posto di comando di Cesare è messo sul monte di Flavigny per ipotesi: il testo dice solo «un luogo adatto» da cui vedeva tutto (VII 85). Sulla resa di Vercingetorige le fonti divergono: la scena segue Cassio Dione (XL 41), che lo descrive in ginocchio e in silenzio; per Plutarco (Cesare 27) si siede ai piedi del vincitore, Cesare scrive solo che gli fu consegnato (VII 89). La veduta è costruita sulle quote reali di Alise-Sainte-Reine, in Borgogna, con i rilievi accentuati; il tracciato delle linee e la posizione dei campi sono indicativi.', leg: V[4].leg }; }
   /* mappa fino a Durazzo, la battaglia, di nuovo la mappa fino a Farsalo, la battaglia, poi la fuga di Pompeo */
   { const g1 = mapCivA(1), TF = 3.8, Q = [[sceneRubicon(), 7.9], [V[8].svg, 5.8], [sceneDurazzo(), 11.2], [g1, TF], [sceneFarsalo(), 13.4], [g1, 0, TF]]; let t = 0, z = ''; const rip = [[g1, []]];

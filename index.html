@@ -40,7 +40,7 @@ body{margin:0;background:#ffffff}
 /* sempre l'ultima versione: la pagina chiede al sito il numero in vigore (versione.json, mai dalla memoria del browser) e, se e' vecchia, si ricarica da sola nello stesso punto.
    Il numero lo scrive src/pagina/versione.py prima di ogni pubblicazione */
 (function(){
-var V='2246c8725c',K='agg',ultimo=0;
+var V='b322cbc978',K='agg',ultimo=0;
 if(!/^https?:$/.test(location.protocol)||!window.fetch||!window.URL)return;
 function vedi(){var t=Date.now();if(t-ultimo<30000)return;ultimo=t;
   fetch('versione.json?t='+t,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
@@ -1653,7 +1653,7 @@ function apri(v){if(!v.rip)return;v.svg=v.svg.replace(/§(\d+),([\d.]+)§/g,func
 function loadViz(isM,cb){var key=isM?'m':'d';function got(){var L=window.__fgViz[key];if(!L.ok){L.forEach(apri);L.ok=1}if(isM)VIZM=L;else VIZ=L}
   if(window.__fgViz&&window.__fgViz[key]){got();if(cb)cb();return}
   if(vizWait[key]){if(cb)vizWait[key].push(cb);return}vizWait[key]=cb?[cb]:[];
-  var x=document.createElement('script');x.src=FGBASE+'data/viz-'+key+'.js?v=06ada6eb';x.async=true;
+  var x=document.createElement('script');x.src=FGBASE+'data/viz-'+key+'.js?v=5dae3459';x.async=true;
   x.onload=function(){got();var q=vizWait[key];vizWait[key]=null;q.forEach(function(f){f()});root.dispatchEvent(new CustomEvent('fg:vizready'))};
   x.onerror=function(){vizWait[key]=null};document.head.appendChild(x)}
 /* scene e rilievi: immagini vere dentro la tavola, non rimandi <use>. Safari non ridisegna un <use> quando l'immagine a cui punta riceve l'indirizzo dopo, e la scena restava nera */
@@ -1734,7 +1734,7 @@ function capFit(){if(!capBtn)return;var c=$('fg-vizcap');capSet(false);capBtn.hi
 capBtn.addEventListener('click',function(){capSet(capBtn.getAttribute('aria-expanded')!=='true')});
 (function(){var w=window.innerWidth,t;window.addEventListener('resize',function(){if(window.innerWidth===w)return;w=window.innerWidth;clearTimeout(t);t=setTimeout(capFit,200)})})();
 window.addEventListener('resize',function(){var isM=($('fg-vizbox').clientWidth||root.clientWidth)<560;if(vizMode!==null&&isM!==vizMode)renderViz(vizK)});
-var DUR=[5.7,5.9,9.9,6.8,6.8,79.1,4.7,20.3,6.2,48.7,16.6,14.3,6.2,10.4,5.7,15.9,6.2,6.8,23.5,4.4,6.5,5.3,21.8,19.9,5.7,11.6],READ=5.5,PLAYI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2 L13 8 L5 12.8 Z"/></svg>',PAUSEI='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.2" width="3" height="9.6" rx="1"/><rect x="9" y="3.2" width="3" height="9.6" rx="1"/></svg>';
+var DUR=[5.7,5.9,9.9,6.8,6.8,94,4.7,20.3,6.2,48.7,16.6,14.3,6.2,10.4,5.7,15.9,6.2,6.8,23.5,4.4,6.5,5.3,21.8,19.9,5.7,11.6],READ=5.5,PLAYI='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2 L13 8 L5 12.8 Z"/></svg>',PAUSEI='<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3.2" width="3" height="9.6" rx="1"/><rect x="9" y="3.2" width="3" height="9.6" rx="1"/></svg>';
 function tavola(k){return Math.round((DUR[k]||5)*1000)}
 function setPlayUI(on){var b=$('fg-play');b.setAttribute('aria-pressed',on);$('fg-pico').innerHTML=on?PAUSEI:PLAYI;$('fg-plab').textContent=on?'Pausa':'Riproduci';var f=$('fg-pfill');f.style.transition='none';f.style.width='0'}
 var playing=false,storyT=[],storyOn=false,AULA_MS=4200,RMq=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)');
