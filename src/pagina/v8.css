@@ -402,3 +402,12 @@ html:not(.fg-sa) @R{margin:28px auto !important}
 /* tratteggi e ritagli condivisi tra le scene di una tavola: restano validi anche quando la scena che li definisce è nascosta */
 @R .fg-viz pattern,@R .fg-viz clipPath,@R .fg-viz mask,@R .fg-viz marker,@R .fg-viz symbol{visibility:visible}
 @media (min-width:1100px) and (max-width:1279px){html.fg-sa @R .fg-step span{font-size:12px}}
+/* mappe a strati su telefono: vedi strati() in index.html */
+@R .fg-st{position:relative;overflow:hidden;height:0;background:#0E0A09}
+@R .fg-st>.act,@R .fg-vizbox .fg-st svg,@R .fg-st img{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none;max-height:none!important;margin:0;padding:0;border:0;border-radius:0}
+@R .fg-st>.act{overflow:hidden}
+@R .fg-st-cam{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+@R .fg-vizbox .fg-st svg,@R .fg-st img{will-change:transform}
+@R .fg-vizbox .fg-st svg.fg-st-et{overflow:visible;transform-origin:50% 50%}
+/* l'alone delle battaglie resta fermo: pulsando faceva ridisegnare le frecce per tutta la durata della mappa */
+@R .fg-viz .fg-st .pulse{animation:none}

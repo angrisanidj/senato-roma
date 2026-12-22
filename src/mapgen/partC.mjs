@@ -182,10 +182,10 @@ function render(S) {
       }
       return `${c.pct}%{transform:translate(${f1(dx / c.s)}px,${f1(dy / c.s)}px) scale(${Math.round(k * 1000) / 1000});opacity:${op}}`;
     }).join('');
-    return `<style>@keyframes ${ln}{${kf}}</style><g style="transform-origin:${f1(cx)}px ${f1(cy)}px;animation:${ln} ${T}s ease-in-out both">${it.svg}</g>`;
+    return `<style>@keyframes ${ln}{${kf}}</style><g data-b="${f1(x0)} ${f1(y0)} ${f1(x1 - x0)} ${f1(y1 - y0)}" style="transform-origin:${f1(cx)}px ${f1(cy)}px;animation:${ln} ${T}s ease-in-out both">${it.svg}</g>`;
   }).join('');
   const ved = !!VEDUTE[S.m + (MOB ? '-m' : '-d')], ril = `<use href="#fg-pt-m_${S.m}_${MOB ? 'm' : 'd'}"/>`;
-  let inner = (ved ? `<rect width="${W}" height="${H}" fill="#2A2A1E"/>${ril}${S.strati || ''}` : `<rect width="${W}" height="${H}" fill="#142A33"/>${ril}<use href="#fg-landp-${S.m}${SUF}" fill="none" stroke="#EBCF9A" stroke-width=".7" stroke-opacity=".5" stroke-linejoin="round"/>`) + S.under + S.lines + S.marks + labels;
+  let inner = (ved ? `<rect width="${W}" height="${H}" fill="#2A2A1E"/>${ril}${S.strati || ''}<g data-s="u">` : `<rect width="${W}" height="${H}" fill="#142A33"/>${ril}<g data-s="u"><use href="#fg-landp-${S.m}${SUF}" fill="none" stroke="#EBCF9A" stroke-width=".7" stroke-opacity=".5" stroke-linejoin="round"/>`) + S.under + '</g><g data-s="o">' + S.lines + S.marks + '</g><g data-s="e">' + labels + '</g>'; // u, o, e: gli strati che la pagina separa su telefono (strati() in index.html)
   if (S.cam) {
     const kf = S.cam.map(c => {
       const pct = f1(c[0] / T * 100);
