@@ -40,7 +40,7 @@ body{margin:0;background:#ffffff}
 /* sempre l'ultima versione: la pagina chiede al sito il numero in vigore (versione.json, mai dalla memoria del browser) e, se e' vecchia, si ricarica da sola nello stesso punto.
    Il numero lo scrive src/pagina/versione.py prima di ogni pubblicazione */
 (function(){
-var V='487a67f357',K='agg',ultimo=0;
+var V='6c74d83c82',K='agg',ultimo=0;
 if(!/^https?:$/.test(location.protocol)||!window.fetch||!window.URL)return;
 function vedi(){var t=Date.now();if(t-ultimo<30000)return;ultimo=t;
   fetch('versione.json?t='+t,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
@@ -1881,11 +1881,11 @@ var MARMI=null;
 function marmi(cb){if(MARMI){cb();return}
   var got={},done=false;function end(m){if(done)return;done=true;MARMI=m;cb()}
   function here(){if(done)return;var m={};fgMarmi(function(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c},LITE3,function(k,c){m[k]={c:c,f:true}});end(m)}
-  try{if(!window.Worker||!window.OffscreenCanvas||!OffscreenCanvas.prototype.transferToImageBitmap)throw 0;
-    /* le immagini partono già capovolte: con ImageBitmap WebGL ignora flipY */
-    var src=fgMarmi.toString()+';onmessage=function(e){function nc(w,h){return new OffscreenCanvas(w,h)}fgMarmi(nc,e.data,function(k,c){var o=nc(c.width,c.height),x=o.getContext("2d");x.translate(0,c.height);x.scale(1,-1);x.drawImage(c,0,0);var b=o.transferToImageBitmap();postMessage({k:k,b:b},[b])});postMessage({end:1})}',
+  try{if(!window.Worker||!window.OffscreenCanvas)throw 0;
+    /* arrivano come pixel già capovolti, non come ImageBitmap: se il telefono azzera la grafica (memoria scarsa), su Safari le ImageBitmap tornano nere, i pixel no */
+    var src=fgMarmi.toString()+';onmessage=function(e){function nc(w,h){return new OffscreenCanvas(w,h)}fgMarmi(nc,e.data,function(k,c){var o=nc(c.width,c.height),x=o.getContext("2d");x.translate(0,c.height);x.scale(1,-1);x.drawImage(c,0,0);var b=x.getImageData(0,0,c.width,c.height).data.buffer;postMessage({k:k,b:b,w:c.width,h:c.height},[b])});postMessage({end:1})}',
       u=URL.createObjectURL(new Blob([src],{type:'text/javascript'})),w=new Worker(u),t=setTimeout(function(){w.terminate();here()},9000);
-    w.onmessage=function(e){if(e.data.end){clearTimeout(t);w.terminate();URL.revokeObjectURL(u);end(got)}else got[e.data.k]={c:e.data.b,f:false}};
+    w.onmessage=function(e){if(e.data.end){clearTimeout(t);w.terminate();URL.revokeObjectURL(u);end(got)}else got[e.data.k]={p:new Uint8Array(e.data.b),w:e.data.w,h:e.data.h,f:false}};
     w.onerror=function(){clearTimeout(t);w.terminate();here()};w.postMessage(LITE3)}catch(e){here()}}
 function init3D(){
   var T=window.THREE;if(!T||!T.OrbitControls)return null;
@@ -1917,7 +1917,10 @@ function init3D(){
   function LC(h){return new T.Color(h).convertSRGBToLinear()}
 
   /* texture preparate da marmi() */
-  function mt(k,srgb){var o=MARMI[k],t=new T.Texture(o.c);t.flipY=o.f;if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=aniso;t.needsUpdate=true;return t}
+  function mt(k,srgb){var o=MARMI[k],t;
+    if(o.p&&!R.capabilities.isWebGL2&&!o.c){o.c=document.createElement('canvas');o.c.width=o.w;o.c.height=o.h;var x=o.c.getContext('2d'),d=x.createImageData(o.w,o.h);d.data.set(o.p);x.putImageData(d,0,0)}
+    if(o.c)t=new T.Texture(o.c);else{t=new T.DataTexture(o.p,o.w,o.h,T.RGBAFormat);t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true}
+    t.flipY=o.f;if(srgb)t.encoding=T.sRGBEncoding;t.anisotropy=aniso;t.needsUpdate=true;return t}
   function stoneTex(k,m){var t=mt(k,true);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/(m||3),1/(m||3));return t}
   var floorTex=mt('floor',true);
   var plasterTex=tex(256,256,function(x,w,h){var r=rnd(5);x.fillStyle='#e0cfae';x.fillRect(0,0,w,h);for(var i=0;i<2600;i++){x.fillStyle='rgba('+(r()<.5?'255,250,238':'120,95,60')+','+(r()*.1).toFixed(3)+')';x.fillRect(r()*w,r()*h,1+r()*2,1+r()*2)}for(var rr=0;rr<4;rr++){var yy=rr*h/4;x.fillStyle='rgba(110,85,55,.32)';x.fillRect(0,yy,w,1.4);x.fillStyle='rgba(255,250,238,.35)';x.fillRect(0,yy+1.4,w,1);var off=rr%2?w/4:0;for(var cc=0;cc<2;cc++){var xx=off+cc*w/2;x.fillStyle='rgba(110,85,55,.3)';x.fillRect(xx,yy,1.3,h/4);x.fillStyle='rgba(255,250,238,.3)';x.fillRect(xx+1.3,yy,1,h/4)}}},9,7);
@@ -1934,7 +1937,7 @@ function init3D(){
   var shadowOnly=new T.MeshBasicMaterial({colorWrite:false,depthWrite:false});
   var envEq=(function(){var c=document.createElement('canvas');c.width=512;c.height=256;var x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,256);g.addColorStop(0,'#fff2d6');g.addColorStop(.42,'#d8c29a');g.addColorStop(.55,'#a8906c');g.addColorStop(1,'#3a2c1e');x.fillStyle=g;x.fillRect(0,0,512,256);
     x.fillStyle='rgba(255,246,220,.9)';[80,130,180,336,386,436].forEach(function(px){x.fillRect(px,70,22,34)});var t=new T.CanvasTexture(c);t.mapping=T.EquirectangularReflectionMapping;t.encoding=T.sRGBEncoding;return t})();
-  var envMap=null;try{var pm=new T.PMREMGenerator(R);envMap=pm.fromEquirectangular(envEq).texture;pm.dispose()}catch(e){}
+  var envMap=null;function cielo(){try{var pm=new T.PMREMGenerator(R);envMap=pm.fromEquirectangular(envEq).texture;pm.dispose()}catch(e){}}cielo();
   var M={
     floor:std({map:floorTex,roughness:.3}),
     step:std({map:stoneTex('pavon',2.6),color:'#e2d8ca',roughness:.42}),
@@ -2274,6 +2277,11 @@ function init3D(){
   function lume(){var off=[];scene.traverse(function(o){var m=o.material;if(m&&!Array.isArray(m)&&(m.transparent||m===shadowOnly)&&off.indexOf(m)<0)off.push(m)});off.forEach(function(m){m.visible=false}); /* i trasparenti falserebbero la mappa */
     try{var pg=new T.PMREMGenerator(R);scene.position.y=-5.5;scene.updateMatrixWorld(true);R.shadowMap.needsUpdate=true;scene.environment=pg.fromScene(scene,.02,.1,100).texture;pg.dispose();hemi.intensity=.14;scene.traverse(function(o){var m=o.material;if(m&&m.isMeshStandardMaterial&&!m.envMap)m.envMapIntensity=.78})}catch(e){}
     scene.position.y=0;scene.updateMatrixWorld(true);off.forEach(function(m){m.visible=true});R.shadowMap.needsUpdate=true}
+
+  /* memoria scarsa: il telefono può azzerare la grafica e poi restituirla. three.js ricarica forme e immagini, ma luce della sala e riflessi, calcolati qui, vanno rifatti */
+  var hemi0=hemi.intensity;cv.addEventListener('webglcontextrestored',function(){setTimeout(function(){if(R.getContext().isContextLost())return;var old=envMap;cielo();
+    if(old&&envMap!==old)scene.traverse(function(o){if(o.material)[].concat(o.material).forEach(function(m){if(m.envMap===old)m.envMap=envMap})});
+    if(scene.environment){scene.environment=null;hemi.intensity=hemi0;['zm','zp','xm','xp'].forEach(function(q){walls[q].visible=true});ceil.visible=true;wallK='';lume()}R.shadowMap.needsUpdate=true},0)});
 
   /* pavimento lucidato: la sala vi si specchia (solo schermi grandi) */
   var mir=null;
