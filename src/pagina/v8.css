@@ -95,6 +95,13 @@ html.fg-sa @R .fg-main{margin:-2px calc(50% - 50vw) 0;padding:32px max(20px,calc
 @R .fg-stat strong{font-family:var(--serif);font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.01em;color:var(--ink);font-variant-numeric:lining-nums}
 @R .fg-stat strong.fg-sm{font-size:24px;line-height:1.15}
 @R .fg-stat em{font-size:14px;line-height:1.3;font-style:normal;color:var(--muted)}
+@R .fg-stat em:empty{display:none}
+@R .fg-fuori{grid-column:1/-1;margin-top:10px;display:grid;gap:9px}@R .fg-fuori[hidden]{display:none}
+@R .fg-fuori summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;cursor:pointer;list-style:none;font-size:15px;line-height:1.3;color:var(--ink)}@R .fg-fuori summary::-webkit-details-marker{display:none}
+@R .fg-fu-n::after{content:'+';margin-left:7px;color:var(--gold);font-weight:700}@R .fg-fuori [open] .fg-fu-n::after{content:'–'}
+@R .fg-fuori summary b{font-weight:700;font-variant-numeric:lining-nums tabular-nums}@R .fg-fuori summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@R .fg-fu-f{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 2px}@R .fg-fu-f svg{width:10px;height:18.6px;display:block}
+@R .fg-fuori p{margin:7px 0 3px;font-size:14.5px;line-height:1.45;color:var(--muted)}
 
 /* una colonna: la linea del tempo in testa, i comandi subito sotto la sala */
 @R .fg-ctrl{order:6}@R .fg-tl{order:0}@R .fg-barwrap{order:8}@R .fg-barlab{order:9}@R .fg-stats{order:10}@R .fg-cast{order:11}@R #fg-capt{order:12;margin-top:24px}
@@ -301,10 +308,12 @@ html #fg-share#fg-share a:hover,html #fg-share#fg-share button:hover,html #fg-sh
   html.fg-sa @R .fg-barlab{grid-row:6}
   html.fg-sa @R .fg-cast{grid-row:7}
   html.fg-sa @R .fg-colB #fg-legend{gap:0}
-  html.fg-sa @R .fg-colB .fg-row{min-height:34px;padding:2px}
-  html.fg-sa @R .fg-colB .fg-fdesc{margin:14px 0 12px}
+  html.fg-sa @R .fg-colB .fg-row{min-height:32px;padding:2px}
+  html.fg-sa @R .fg-colB .fg-fdesc{margin:10px 0 6px}
   html.fg-sa @R .fg-colB .fg-stats{margin-top:auto;grid-template-columns:1fr 1fr}
-  html.fg-sa @R .fg-colB .fg-stat:nth-child(2){padding-bottom:12px}
+  /* colonna stretta: figure piu' piccole, cosi' tre gruppi fuori dall'aula non allungano la sala */
+  html.fg-sa @R .fg-colB .fg-fuori{gap:4px;margin-top:6px}html.fg-sa @R .fg-colB .fg-fuori summary{font-size:14px;line-height:1.2;gap:2px 12px}html.fg-sa @R .fg-fu-f{gap:2px 1.6px}html.fg-sa @R .fg-fu-f svg{width:7.8px;height:14.5px}html.fg-sa @R .fg-colB #fg-outn{display:none}
+  html.fg-sa @R .fg-colB .fg-stat:nth-child(2){padding-bottom:8px}
   html.fg-sa @R .fg-colA .fg-castrow{grid-template-columns:repeat(4,minmax(0,1fr))}
   html.fg-sa @R .fg-step.fg-alt span{margin-top:0}
   html.fg-sa @R .fg-story{grid-template-columns:minmax(0,390px) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;grid-template-areas:"k viz" "t viz" "txt viz" "src viz";column-gap:60px;margin:0;padding:clamp(60px,6vw,96px) 0 0;border:0}
