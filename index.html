@@ -40,7 +40,7 @@ body{margin:0;background:#ffffff}
 /* sempre l'ultima versione: la pagina chiede al sito il numero in vigore (versione.json, mai dalla memoria del browser) e, se e' vecchia, si ricarica da sola nello stesso punto.
    Il numero lo scrive src/pagina/versione.py prima di ogni pubblicazione */
 (function(){
-var V='6c74d83c82',K='agg',ultimo=0;
+var V='38db63a8b5',K='agg',ultimo=0;
 if(!/^https?:$/.test(location.protocol)||!window.fetch||!window.URL)return;
 function vedi(){var t=Date.now();if(t-ultimo<30000)return;ultimo=t;
   fetch('versione.json?t='+t,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){
@@ -819,7 +819,7 @@ html.fg-sa #fg-senato-44#fg-senato-44 .fg-main{margin:-2px calc(50% - 50vw) 0;pa
 #fg-senato-44#fg-senato-44 .fg-barwrap{margin-top:26px}
 #fg-senato-44#fg-senato-44 .fg-bar{height:30px;border-radius:0;box-shadow:none;background:var(--stone2)}
 #fg-senato-44#fg-senato-44 .fg-seg{background-image:none!important}
-#fg-senato-44#fg-senato-44 .fg-seg::after{font-size:14.5px;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+#fg-senato-44#fg-senato-44 .fg-seg::after{position:relative;left:var(--sp,0);font-size:14.5px;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 #fg-senato-44#fg-senato-44 .fg-mid{top:-7px;height:44px;border-left:2px solid #fff}
 #fg-senato-44#fg-senato-44 .fg-mid::after{left:6px;top:-13px;font-size:14px;font-weight:500;color:var(--ink);letter-spacing:0}
 #fg-senato-44#fg-senato-44 .fg-barlab{font-size:14.5px;margin-top:8px;color:var(--muted)}
@@ -1553,6 +1553,11 @@ function alloc(g){
   return fl;
 }
 
+/* la linea della meta' non deve tagliare una percentuale: il numero che ci finirebbe sotto va al centro della parte piu' larga del suo segmento */
+var barra=[];
+function numeri(){var W=bar.clientWidth||340;barra.forEach(function(q){var c=(q[1]+q[2])/2,n=c;if(q[1]<50&&q[2]>50&&Math.abs(c-50)*W/100<24)n=q[2]-50>=50-q[1]?(50+q[2])/2:(q[1]+50)/2;
+  segs[q[0]].style.setProperty('--sp',((n-c)/(q[2]-q[1])*100).toFixed(2)+'%')})}
+window.addEventListener('resize',numeri);
 function showAula(k){
   var p=P[k],prev={};
   if(k>0)P[k-1].g.forEach(function(x){prev[x[0]]=x[1]});
@@ -1567,7 +1572,7 @@ function showAula(k){
 
   Object.keys(segs).forEach(function(id){segs[id].style.width='0';segs[id].style.borderRightWidth='0'});
   present.forEach(function(x,o){segs[x[0]].style.width=(x[1]/inA*100)+'%';segs[x[0]].style.order=o;segs[x[0]].style.borderRightWidth=o<present.length-1?'2px':'0'});
-  Object.keys(segs).forEach(function(id){var x=info[id],pc=x&&!G[id].h?Math.round(x.v/inA*100):0;segs[id].setAttribute('data-p',pc>=7?pc+'%':'');segs[id].title=pc?G[id].n+': '+pc+'%':''});
+  Object.keys(segs).forEach(function(id){var x=info[id],pc=x&&!G[id].h?Math.round(x.v/inA*100):0;segs[id].setAttribute('data-p',pc>=7?pc+'%':'');segs[id].title=pc?G[id].n+': '+pc+'%':''});barra=[];var da=0;present.forEach(function(x){var w=x[1]/inA*100;barra.push([x[0],da,da+w]);da+=w});numeri();
   $('fg-half').textContent="Metà dell'aula: "+fmt(Math.floor(inA/2)+1);
 
   var big=present.slice().sort(function(a,b){return b[1]-a[1]})[0];

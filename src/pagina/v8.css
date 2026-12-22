@@ -136,7 +136,7 @@ html.fg-sa @R .fg-main{margin:-2px calc(50% - 50vw) 0;padding:32px max(20px,calc
 @R .fg-barwrap{margin-top:26px}
 @R .fg-bar{height:30px;border-radius:0;box-shadow:none;background:var(--stone2)}
 @R .fg-seg{background-image:none!important}
-@R .fg-seg::after{font-size:14.5px;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.55)}
+@R .fg-seg::after{position:relative;left:var(--sp,0);font-size:14.5px;letter-spacing:0;text-shadow:0 1px 2px rgba(0,0,0,.55)}
 @R .fg-mid{top:-7px;height:44px;border-left:2px solid #fff}
 @R .fg-mid::after{left:6px;top:-13px;font-size:14px;font-weight:500;color:var(--ink);letter-spacing:0}
 @R .fg-barlab{font-size:14.5px;margin-top:8px;color:var(--muted)}
