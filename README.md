@@ -63,7 +63,7 @@ npm install
 npm run build
 ```
 
-Il formato compatto è descritto in `figGeo`, dentro `index.html`. Se si cambiano le figure va aumentato il numero `?v=` di `data/aula-*.js` in `index.html`.
+Il formato compatto è descritto in `figGeo`, dentro `index.html`. Il numero `?v=` dei file lo aggiorna `src/pagina/versione.py`.
 
 ### Rilievo delle mappe e battaglie
 
@@ -95,3 +95,5 @@ Vedi [CREDITS.md](CREDITS.md).
 ## Aspetto della pagina
 
 Il foglio di stile attivo è `src/pagina/v8.css`. Dopo ogni modifica va reinserito in `index.html` con `python src/pagina/monta.py`.
+
+Prima di ogni pubblicazione, come ultimo passo, va lanciato `python src/pagina/versione.py`: firma immagini e dati (`?v=`) e aggiorna `versione.json`. È quel file che dice alle pagine rimaste in memoria nel browser di ricaricarsi.

@@ -263,15 +263,19 @@ html #fg-share#fg-share a:hover,html #fg-share#fg-share button:hover,html #fg-sh
 /* la navigazione tra le sedute sta nella barra in alto, dove c'e' posto: non copre piu' il testo */
 @media (min-width:1240px){html.fg-sa #fg-dock#fg-dock{top:0;bottom:auto;z-index:66;height:50px;transform:translate(-50%,-110%)}html.fg-sa #fg-dock#fg-dock.on{transform:translate(-50%,0)}html.fg-sa #fg-dock#fg-dock .fg-dk-t{max-width:min(300px,20vw)}}
 @media (max-width:979px){
-  #fg-share#fg-share{padding:0 8px env(safe-area-inset-bottom,0px);gap:0;justify-content:space-around;background:#0E0A09;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
-  #fg-share#fg-share a,#fg-share#fg-share button{width:44px;height:52px;aspect-ratio:auto}
+  /* telefono e tablet: una barretta staccata dai bordi. La pagina le scorre dietro, sotto come sopra, senza lastre nere */
+  #fg-share#fg-share,#fg-dock#fg-dock{left:12px;right:12px;max-width:520px;margin:0 auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:0;box-sizing:border-box;border:1px solid rgba(214,176,103,.34);border-radius:14px;background:#0E0A09;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:0 14px 34px -12px rgba(0,0,0,.6)}
+  #fg-share#fg-share{padding:0 6px;gap:0;justify-content:space-around;transition:transform .35s ease,opacity .25s,visibility 0s}
+  html.fg-sh-off #fg-share#fg-share{transform:translateY(calc(100% + 40px));opacity:0;visibility:hidden;transition:transform .35s ease,opacity .25s,visibility 0s .35s}
+  #fg-share#fg-share a,#fg-share#fg-share button{width:auto;min-width:0;max-width:56px;flex:1 1 0;height:52px;aspect-ratio:auto}
   #fg-share#fg-share svg{width:19px;height:19px}
-  #fg-dock#fg-dock{left:0;right:0;max-width:none;bottom:calc(52px + env(safe-area-inset-bottom,0px));transform:translate(0,120%)}
+  #fg-dock#fg-dock{transform:translateY(calc(100% + 40px))}
   #fg-dock#fg-dock.on{transform:none}
-  html.fg-sh-off #fg-dock#fg-dock{bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
-  #fg-dock#fg-dock .fg-dk-b{height:54px;flex:0 0 46px}
+  #fg-dock#fg-dock .fg-dk-b{height:52px;flex:0 0 46px;border-radius:13px}
   #fg-dock#fg-dock .fg-dk-i{flex:1;min-width:0}
   #fg-dock#fg-dock .fg-dk-t{max-width:none;min-width:0;flex:1}
+  /* l'avanzamento lo dice gia' la barretta (6 / 26): in alto la linea finiva sopra il contenuto */
+  #fg-prog#fg-prog{display:none}
 }
 
 @media (min-width:1100px){
