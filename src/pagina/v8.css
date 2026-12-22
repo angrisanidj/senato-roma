@@ -105,6 +105,9 @@ html.fg-sa @R .fg-main{margin:-2px calc(50% - 50vw) 0;padding:32px max(20px,calc
 @R .fg-nav svg{stroke:var(--ink);stroke-width:2;width:20px;height:20px}
 @R .fg-nav:hover,@R .fg-ctrl .fg-btn:hover{background:rgba(241,234,223,.1);border-color:var(--gold)}
 @R .fg-ctrl .fg-btn{font-family:var(--ui);font-weight:500;font-size:16px;letter-spacing:0}
+@R .fg-ctrl .fg-inizio{justify-content:center;gap:9px;padding:0 18px;white-space:nowrap}
+@R .fg-ctrl .fg-inizio[hidden]{display:none}
+@R .fg-inizio svg{width:19px;height:19px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @R .fg-playbtn{height:48px;padding:0 24px 0 18px;gap:11px;border:0;border-radius:2px;background:var(--gold);box-shadow:none;color:#1B1109;font-family:var(--ui);font-size:17.5px;font-weight:700;letter-spacing:0;text-shadow:none}
 @R .fg-playbtn:hover{filter:none;background:#EBCB8A}
 @R .fg-pico{width:16px;height:16px;background:none;box-shadow:none}
@@ -220,8 +223,6 @@ html.fg-sa @R .fg-colo{margin-top:clamp(64px,8vw,120px)}
 @R .fg-colo-b div span,@R .fg-colo-s{font-size:15px;line-height:1.5;color:#BDB1A1}
 @R .fg-colo-s b{font-family:var(--ui);font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:#F1EADF;margin:0}
 @R .fg-colo-l a{font-size:16px;color:#F1EADF}
-@R #fg-totop{min-height:44px;padding:0;border:0;border-radius:0;background:none;font-family:var(--ui);font-size:16px;font-weight:700;letter-spacing:0;color:#D6B067}
-@R #fg-totop:hover{background:none;color:#EBCB8A}
 @R .fg-fade,@R .fg-p,@R .fg-row.fg-enter{animation:none}
 
 /* --- barre fisse --- */
@@ -295,6 +296,7 @@ html #fg-share#fg-share a:hover,html #fg-share#fg-share button:hover,html #fg-sh
   html.fg-sa @R .fg-main>*,html.fg-sa @R .fg-colA>*{order:0}
   html.fg-sa @R .fg-colA>.fg-ctrl{grid-row:2;justify-self:end;align-self:end;margin:0 0 22px}
   html.fg-sa @R .fg-ctrl .fg-count{order:-1;width:auto;margin:0 14px 0 0}
+  html.fg-sa @R .fg-ctrl .fg-inizio{width:48px;padding:0}html.fg-sa @R .fg-inizio span{display:none}
   html.fg-sa @R .fg-barwrap{grid-row:5}
   html.fg-sa @R .fg-barlab{grid-row:6}
   html.fg-sa @R .fg-cast{grid-row:7}
@@ -352,6 +354,7 @@ html #fg-share#fg-share a:hover,html #fg-share#fg-share button:hover,html #fg-sh
   @R .fg-nav{width:46px}
   @R .fg-playbtn{padding:0 15px 0 12px;gap:9px}
   @R .fg-count{font-size:16px}
+  @R .fg-ctrl .fg-inizio{flex:1 0 100%;height:44px;margin-top:3px}
   @R .fg-castrow{grid-template-columns:1fr;gap:14px}
   @R .fg-med{width:66px;height:66px}
   @R .fg-p{gap:14px}
@@ -402,6 +405,7 @@ html:not(.fg-sa) @R{margin:28px auto !important}
 /* tratteggi e ritagli condivisi tra le scene di una tavola: restano validi anche quando la scena che li definisce è nascosta */
 @R .fg-viz pattern,@R .fg-viz clipPath,@R .fg-viz mask,@R .fg-viz marker,@R .fg-viz symbol{visibility:visible}
 @media (min-width:1100px) and (max-width:1279px){html.fg-sa @R .fg-step span{font-size:12px}}
+@media (min-width:1100px) and (max-width:1399px){html.fg-sa @R .fg-ctrl{gap:5px}html.fg-sa @R .fg-ctrl .fg-nav,html.fg-sa @R .fg-ctrl .fg-inizio{width:42px}html.fg-sa @R .fg-ctrl .fg-playbtn{padding:0 14px 0 11px}html.fg-sa @R .fg-ctrl .fg-count{margin-right:7px}}
 /* mappe a strati su telefono: vedi strati() in index.html */
 @R .fg-st{position:relative;overflow:hidden;height:0;background:#0E0A09}
 @R .fg-st>.act,@R .fg-vizbox .fg-st svg,@R .fg-st img{position:absolute;left:0;top:0;width:100%!important;height:100%!important;max-width:none;max-height:none!important;margin:0;padding:0;border:0;border-radius:0}
